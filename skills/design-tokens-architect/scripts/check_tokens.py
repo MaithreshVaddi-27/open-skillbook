@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """check_tokens.py: Zero-dependency W3C DTCG & CSS token validator + WCAG 2.2 contrast calculator.
 
-Supports hex (#rgb, #rrggbb), rgb()/rgba(), and oklch(L C H) color values.
+Supports hex (#rgb, #rrggbb, #rgba, #rrggbbaa), rgb()/rgba(), hsl()/hsla(),
+oklch(L C H [/ alpha]), and DTCG srgb/oklch color objects with alpha compositing.
 """
 
 from __future__ import annotations
 
 import argparse
+import colorsys
 import json
 import math
 import re
@@ -14,12 +16,19 @@ import sys
 from pathlib import Path
 from typing import Any
 
-HEX_RE = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-RGB_RE = re.compile(r"^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)")
-OKLCH_RE = re.compile(r"^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+(?:deg)?)")
+HEX_RE = re.compile(r"^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+RGB_RE = re.compile(
+    r"^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$"
+)
+HSL_RE = re.compile(
+    r"^hsla?\(\s*([\d.]+(?:deg)?)\s*[,\s]\s*([\d.]+)%\s*[,\s]\s*([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)$"
+)
+OKLCH_RE = re.compile(
+    r"^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+(?:deg)?)(?:\s*/\s*([\d.]+%?))?\s*\)$"
+)
 CSS_VAR_RE = re.compile(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+);")
 ALIAS_RE = re.compile(r"^\{([^{}]+)\}$")
-VAR_REF_RE = re.compile(r"var\(\s*(--[a-zA-Z0-9_-]+)\s*\)")
+VAR_REF_RE = re.compile(r"var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\s*\)")
 
 
 def _oklch_to_srgb(l_val: float, c_val: float, h_deg: float) -> tuple[float, float, float]:
@@ -47,27 +56,37 @@ def _oklch_to_srgb(l_val: float, c_val: float, h_deg: float) -> tuple[float, flo
     return encode(r_lin), encode(g_lin), encode(b_lin)
 
 
-def parse_color(val: Any) -> tuple[float, float, float]:
-    """Parse hex, rgb(), oklch(), or DTCG color object into sRGB (0..1, 0..1, 0..1)."""
+def _parse_alpha(raw: str | None) -> float:
+    if not raw:
+        return 1.0
+    val = float(raw[:-1]) / 100.0 if raw.endswith("%") else float(raw)
+    return max(0.0, min(1.0, val))
+
+
+def parse_color(val: Any) -> tuple[float, float, float, float]:
+    """Parse hex, rgb(), hsl(), oklch(), or DTCG color object into sRGBA (0..1)."""
     if isinstance(val, dict):
         space = str(val.get("colorSpace", "")).lower()
         comps = val.get("components", [])
         if len(comps) < 3:
             raise ValueError(f"Invalid DTCG color components: {val}")
         c0, c1, c2 = float(comps[0]), float(comps[1]), float(comps[2])
+        alpha = max(0.0, min(1.0, float(val.get("alpha", 1.0))))
         if space == "srgb":
-            return max(0.0, min(1.0, c0)), max(0.0, min(1.0, c1)), max(0.0, min(1.0, c2))
+            return max(0.0, min(1.0, c0)), max(0.0, min(1.0, c1)), max(0.0, min(1.0, c2)), alpha
         if space == "oklch":
-            return _oklch_to_srgb(c0, c1, c2)
+            r, g, b = _oklch_to_srgb(c0, c1, c2)
+            return r, g, b, alpha
         raise ValueError(f"Unsupported DTCG colorSpace: {space}")
 
     text = str(val).strip()
     m = HEX_RE.match(text)
     if m:
         h = m.group(1)
-        if len(h) == 3:
+        if len(h) in {3, 4}:
             h = "".join(ch * 2 for ch in h)
-        return int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0
+        a = int(h[6:8], 16) / 255.0 if len(h) == 8 else 1.0
+        return int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, a
 
     m = RGB_RE.match(text)
     if m:
@@ -75,20 +94,29 @@ def parse_color(val: Any) -> tuple[float, float, float]:
             max(0.0, min(1.0, float(m.group(1)) / 255.0)),
             max(0.0, min(1.0, float(m.group(2)) / 255.0)),
             max(0.0, min(1.0, float(m.group(3)) / 255.0)),
+            _parse_alpha(m.group(4)),
         )
+
+    m = HSL_RE.match(text)
+    if m:
+        h_raw, s_raw, l_raw = m.group(1), m.group(2), m.group(3)
+        h_deg = float(h_raw[:-3]) if h_raw.endswith("deg") else float(h_raw)
+        r, g, b = colorsys.hls_to_rgb((h_deg % 360.0) / 360.0, float(l_raw) / 100.0, float(s_raw) / 100.0)
+        return max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)), _parse_alpha(m.group(4))
 
     m = OKLCH_RE.match(text)
     if m:
         l_raw, c_raw, h_raw = m.group(1), m.group(2), m.group(3)
         l_val = float(l_raw[:-1]) / 100.0 if l_raw.endswith("%") else float(l_raw)
         h_val = float(h_raw[:-3]) if h_raw.endswith("deg") else float(h_raw)
-        return _oklch_to_srgb(l_val, float(c_raw), h_val)
+        r, g, b = _oklch_to_srgb(l_val, float(c_raw), h_val)
+        return r, g, b, _parse_alpha(m.group(4))
 
     raise ValueError(f"Unsupported color format: {val}")
 
 
 def relative_luminance(rgb: tuple[float, float, float]) -> float:
-    """Compute WCAG 2.x relative luminance for sRGB 0..1 triple."""
+    """Compute WCAG 2.x relative luminance for opaque sRGB 0..1 triple."""
     def lin(c: float) -> float:
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -97,9 +125,20 @@ def relative_luminance(rgb: tuple[float, float, float]) -> float:
 
 
 def contrast_ratio(fg: Any, bg: Any) -> float:
-    """Compute WCAG 2.x contrast ratio between two colors (1.0 .. 21.0)."""
-    l1 = relative_luminance(parse_color(fg))
-    l2 = relative_luminance(parse_color(bg))
+    """Compute WCAG 2.x contrast ratio between foreground and background (1.0 .. 21.0)."""
+    fr, fg_g, fb, fa = parse_color(fg)
+    br, bg_g, bb, ba = parse_color(bg)
+    if ba < 1.0:
+        # Composite translucent background over white canvas when no lower surface is supplied.
+        br = (1.0 - ba) * 1.0 + ba * br
+        bg_g = (1.0 - ba) * 1.0 + ba * bg_g
+        bb = (1.0 - ba) * 1.0 + ba * bb
+    if fa < 1.0:
+        fr = (1.0 - fa) * br + fa * fr
+        fg_g = (1.0 - fa) * bg_g + fa * fg_g
+        fb = (1.0 - fa) * bb + fa * fb
+    l1 = relative_luminance((fr, fg_g, fb))
+    l2 = relative_luminance((br, bg_g, bb))
     lighter, darker = max(l1, l2), min(l1, l2)
     return (lighter + 0.05) / (darker + 0.05)
 
@@ -153,10 +192,13 @@ def parse_css_vars(css_text: str) -> dict[str, str]:
         val = raw[name]
         m = VAR_REF_RE.fullmatch(val)
         if m:
-            target = m.group(1)
-            if target in seen or target not in raw:
+            target, fallback = m.group(1), m.group(2)
+            if target in seen:
                 return val
-            return resolve_var(target, seen | {name})
+            if target in raw:
+                return resolve_var(target, seen | {name})
+            if fallback:
+                return fallback.strip()
         return val
 
     return {k: resolve_var(k, set()) for k in raw}

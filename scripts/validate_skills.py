@@ -1,77 +1,119 @@
 #!/usr/bin/env python3
-"""validate_skills.py: Validate every skill under skills/ against the Agent Skills standard."""
+"""validate_skills.py: Validate every skill under skills/ against Agent Skills + skill-creator rules."""
 
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-FORBIDDEN_PATH_RE = re.compile(r"(?:/Users/|~/.claude/|~/.cursor/|AskUserQuestionTool)")
+FORBIDDEN_PATH_RE = re.compile(r"(?:/Users/|~/.claude/|~/.cursor/|CLAUDE_SKILL_DIR|AskUserQuestionTool)")
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "allowed-tools", "metadata"}
+MAX_SKILL_MD_BYTES = 1024 * 1024
+
+try:
+    import yaml  # type: ignore
+except ImportError:
+    yaml = None
 
 
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Parse minimal YAML frontmatter without external dependencies."""
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
+def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
+    """Parse YAML frontmatter using PyYAML when installed, or strict stdlib fallback."""
+    normalized = text.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
         raise ValueError("SKILL.md must start with YAML frontmatter `---`.")
-    end_idx = None
-    for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
-            end_idx = idx
-            break
-    if end_idx is None:
+    match = re.match(r"^---\n(.*?)\n---\n?(.*)$", normalized, re.DOTALL)
+    if not match:
         raise ValueError("SKILL.md frontmatter is missing closing `---`.")
+    fm_text, body = match.group(1), match.group(2)
 
-    fm: dict[str, str] = {}
-    for line in lines[1:end_idx]:
-        if not line.strip() or line.lstrip().startswith("#") or line.startswith((" ", "\t")):
+    if yaml is not None:
+        loaded = yaml.safe_load(fm_text)
+        if not isinstance(loaded, dict):
+            raise ValueError("Frontmatter must be a YAML mapping/dictionary.")
+        return loaded, body
+
+    fm: dict[str, Any] = {}
+    current_map: str | None = None
+    for line in fm_text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line.startswith(("  ", "\t")) and current_map is not None:
+            if ":" not in line:
+                raise ValueError(f"Malformed nested YAML line: {line}")
+            k, v = line.strip().split(":", 1)
+            fm[current_map][k.strip()] = v.strip().strip("\"'")
             continue
         if ":" not in line:
             raise ValueError(f"Malformed frontmatter line: {line}")
         key, val = line.split(":", 1)
-        fm[key.strip()] = val.strip().strip("\"'")
-    body = "\n".join(lines[end_idx + 1 :])
+        key = key.strip()
+        val = val.strip()
+        if not val:
+            fm[key] = {}
+            current_map = key
+        else:
+            fm[key] = val.strip("\"'")
+            current_map = None
     return fm, body
 
 
 def validate_skill(skill_dir: Path) -> list[str]:
-    """Return a list of validation errors for a single skill directory."""
+    """Return validation errors for a single skill directory."""
     errors: list[str] = []
     skill_md = skill_dir / "SKILL.md"
-    if not skill_md.is_file():
-        return [f"{skill_dir.name}: Missing required SKILL.md"]
+    if not skill_md.is_file() or skill_md.is_symlink():
+        return [f"{skill_dir.name}: Missing non-symlink SKILL.md"]
+    if skill_md.stat().st_size > MAX_SKILL_MD_BYTES:
+        return [f"{skill_dir.name}: SKILL.md exceeds 1 MiB"]
 
     raw = skill_md.read_text(encoding="utf-8")
     try:
         fm, body = parse_frontmatter(raw)
-    except ValueError as exc:
+    except Exception as exc:  # noqa: BLE001
         return [f"{skill_dir.name}: {exc}"]
 
-    name = fm.get("name", "")
-    desc = fm.get("description", "")
-    if not name:
-        errors.append(f"{skill_dir.name}: Missing `name` in frontmatter")
+    unexpected = set(fm.keys()) - ALLOWED_FRONTMATTER_KEYS
+    if unexpected:
+        errors.append(
+            f"{skill_dir.name}: Unexpected frontmatter key(s): {', '.join(sorted(unexpected))}. "
+            f"Allowed: {', '.join(sorted(ALLOWED_FRONTMATTER_KEYS))}"
+        )
+
+    name = fm.get("name")
+    if not isinstance(name, str) or not name.strip():
+        errors.append(f"{skill_dir.name}: Missing non-empty string `name` in frontmatter")
     else:
-        if len(name) > 64 or not NAME_RE.match(name):
-            errors.append(f"{skill_dir.name}: Invalid `name` `{name}` (must be <=64 chars, lowercase alphanumeric + single hyphens)")
+        name = name.strip()
+        if len(name) > 64 or not NAME_RE.match(name) or "--" in name:
+            errors.append(f"{skill_dir.name}: Invalid `name` `{name}` (<=64 chars, lowercase alphanumeric + single hyphens)")
         if name != skill_dir.name:
             errors.append(f"{skill_dir.name}: Frontmatter `name` (`{name}`) must match directory name")
 
-    if not desc:
-        errors.append(f"{skill_dir.name}: Missing `description` in frontmatter")
-    elif len(desc) > 1024:
-        errors.append(f"{skill_dir.name}: `description` exceeds 1024 chars ({len(desc)})")
-    elif "use when" not in desc.lower():
-        errors.append(f"{skill_dir.name}: `description` should state when to trigger (`Use when...`)")
+    desc = fm.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        errors.append(f"{skill_dir.name}: Missing non-empty string `description` in frontmatter")
+    else:
+        desc = desc.strip()
+        if "<" in desc or ">" in desc:
+            errors.append(f"{skill_dir.name}: `description` must not contain `<` or `>`")
+        if len(desc) > 1024:
+            errors.append(f"{skill_dir.name}: `description` exceeds 1024 chars ({len(desc)})")
+        if "use when" not in desc.lower():
+            errors.append(f"{skill_dir.name}: `description` should state when to trigger (`Use when...`)")
 
-    compat = fm.get("compatibility", "")
-    if compat and len(compat) > 500:
-        errors.append(f"{skill_dir.name}: `compatibility` exceeds 500 chars ({len(compat)})")
+    meta = fm.get("metadata")
+    if meta is not None and not isinstance(meta, dict):
+        errors.append(f"{skill_dir.name}: `metadata` must be a YAML dictionary")
+    elif isinstance(meta, dict):
+        compat = meta.get("compatibility", "")
+        if isinstance(compat, str) and len(compat) > 500:
+            errors.append(f"{skill_dir.name}: `metadata.compatibility` exceeds 500 chars ({len(compat)})")
 
     if len(raw.splitlines()) > 500:
         errors.append(f"{skill_dir.name}: SKILL.md exceeds 500-line progressive disclosure guideline ({len(raw.splitlines())} lines)")
@@ -79,12 +121,30 @@ def validate_skill(skill_dir: Path) -> list[str]:
     if FORBIDDEN_PATH_RE.search(raw):
         errors.append(f"{skill_dir.name}: Found hardcoded user path or proprietary tool identifier in SKILL.md")
 
-    # Verify relative Markdown links and backticked local paths inside SKILL.md
-    for target in LINK_RE.findall(body):
-        if target.startswith(("http://", "https://", "#")):
-            continue
-        if not (skill_dir / target.split("#", 1)[0]).exists():
-            errors.append(f"{skill_dir.name}: Broken relative link `{target}`")
+    if "TODO:" in raw or "[TODO:" in raw:
+        errors.append(f"{skill_dir.name}: Leftover template TODO in SKILL.md")
+
+    if "## Examples" not in body:
+        errors.append(f"{skill_dir.name}: Missing `## Examples` section for cross-model behavioral grounding")
+
+    if "Limitations" not in body:
+        errors.append(f"{skill_dir.name}: Missing `Limitations` disclosure section")
+
+    # Verify relative Markdown links and backticked local paths inside SKILL.md and references/
+    md_files = [skill_md]
+    refs_dir = skill_dir / "references"
+    if refs_dir.is_dir():
+        md_files.extend(sorted(refs_dir.glob("*.md")))
+
+    for md in md_files:
+        text = md.read_text(encoding="utf-8")
+        rel_base = md.parent
+        for target in LINK_RE.findall(text):
+            if target.startswith(("http://", "https://", "#")):
+                continue
+            target_path = target.split("#", 1)[0]
+            if not (rel_base / target_path).exists():
+                errors.append(f"{skill_dir.name}/{md.name}: Broken relative link `{target}`")
 
     for ref_match in re.findall(r"`((?:references|scripts|assets)/[^`\s]+)`", body):
         if "*" in ref_match or "?" in ref_match:

@@ -2,10 +2,10 @@
 name: design-tokens-architect
 description: Design, audit, migrate, and validate 3-tier design token systems (primitive, semantic, component) across W3C DTCG 2025.10 JSON, CSS custom properties, and Tailwind v4 @theme. Use when creating a color palette, OKLCH ramp, light/dark/high-contrast theme, fluid typography scale, spacing/radius/elevation tokens, or verifying WCAG contrast math. Do not use for writing marketing copy, animating layouts, or overriding an existing working brand palette without request.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Core token architecture and audit workflows require only file reading and text search. Optional deterministic WCAG contrast math and DTCG alias validation use Python 3.9+ stdlib via scripts/check_tokens.py."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Core token architecture and audit workflows require only file reading and text search. Optional deterministic WCAG contrast math and DTCG alias validation use Python 3.9+ stdlib via scripts/check_tokens.py."
 ---
 
 # Design Tokens Architect
@@ -67,3 +67,22 @@ When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on 
 1. Ensure every semantic text/background pair meets `>= 4.5:1` (`>= 3:1` for large text `>= 24px` or `>= 18.67px` bold, and UI borders/focus rings).
 2. Verify dark mode flips surface elevation cleanly (base darkest -> raised -> overlay lighter, avoiding muddy gray-on-gray text or glowing neon borders).
 3. Re-run `check_tokens.py` after edits and confirm build/CSS compilation succeeds.
+
+---
+
+## Examples
+
+**Example 1 — Audit CSS tokens and verify contrast mathematically:**
+Input: `"Check styles/tokens.css for WCAG contrast failures and hardcoded hex values."`
+Action: Run `<PY> scripts/check_tokens.py --css styles/tokens.css --fg color-text-muted --bg color-bg-canvas` (plus all semantic pairs), report exact numeric ratios (`3.42:1 FAIL < 4.5:1`), and list components bypassing semantic tokens.
+
+**Example 2 — Generate a W3C DTCG 2025.10 + CSS light/dark token set:**
+Input: `"Create a minimal 3-tier token system in OKLCH for a light and dark SaaS dashboard."`
+Action: Generate Primitive -> Semantic tokens (`text`, `surface`, `border`, `brand`, `status`) with dark-mode overrides at the Semantic tier only, fluid `clamp()` typography, and verified contrast pairs via `check_tokens.py`.
+
+---
+
+## Limitations
+
+- `scripts/check_tokens.py` evaluates hex (`#rgb`, `#rrggbb`, `#rrggbbaa`), `rgb()`, `hsl()`, `oklch()`, and DTCG `srgb`/`oklch` objects; images, CSS gradients, and backdrop-filter blends require browser contrast inspection.
+- Wide-gamut OKLCH colors outside sRGB are clamped in software conversion; verify final appearance on target displays.

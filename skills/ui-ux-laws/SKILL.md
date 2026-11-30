@@ -2,10 +2,10 @@
 name: ui-ux-laws
 description: Audit, improve, and engineer website and web-app interfaces using 20 foundational UX laws, Gestalt psychology, Nielsen usability heuristics, and WCAG 2.2 AA criteria. Use when auditing website UX, reducing cognitive load, fixing visual hierarchy, navigation, responsive layouts, forms, micro-interactions, or designing accessible user flows. Do not use for backend-only APIs, purely decorative brand illustrations, or automated visual theme cloning.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Core audit and implementation require only file reading and text search. Optional rendered verification (narrow overflow, computed WCAG contrast, keyboard focus order, latency states) uses Playwright, browser DevTools, or Lighthouse when available."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Core audit and implementation require only file reading and text search. Optional rendered verification (narrow overflow, computed WCAG contrast, keyboard focus order, latency states) uses Playwright, browser DevTools, or Lighthouse when available."
 ---
 
 # Universal UX Laws & Interface Engineering
@@ -83,6 +83,25 @@ Verify changes against real rendered output or mark unverified gates honestly:
 | **WCAG 2.2 AA Contrast & Focus** | Browser DevTools / Lighthouse / axe check + `Tab` walk verifying `:focus-visible` and no sticky header obscuring focus (`2.4.11`) | Audit CSS color tokens, `:focus-visible` rules, and `scroll-padding-top`; mark computed contrast `UNVERIFIED`. |
 | **Interactive Targets (`2.5.8`)** | Inspect rendered bounding boxes (`>=24x24` CSS px AA minimum; `~44x44` px ergonomic touch target) | Check button/link padding & icon dimensions in CSS; mark rendered hit-box `UNVERIFIED`. |
 | **Latency & Feedback States** | Exercise async/form flows (`<=400ms` feel, delayed skeleton >300ms, inline validation, error recovery) | Inspect loading/error/empty branches in component code; mark timing `UNVERIFIED`. |
+
+---
+
+## Examples
+
+**Example 1 — Read-only UX audit of a checkout form:**
+Input: `"Audit src/pages/Checkout.tsx using UX laws without editing code."`
+Action: Check Hick's Law (choice overload), Miller's Law (chunking), Recognition over Recall (persistent labels vs placeholders), Postel's Law (whitespace trimming/inputmode), and WCAG `2.5.8`/`3.3.7`; return prioritized findings (`P0`–`P3`) per `references/audit-report-template.md` and mark runtime overflow/timing `UNVERIFIED` if no browser ran.
+
+**Example 2 — Surgical UX improvement preserving existing tokens:**
+Input: `"Improve our settings modal UX so destructive delete isn't next to Save."`
+Action: Preserve existing CSS/component tokens, separate `Delete` visually and spatially (Fitts's Law reverse + Visual Hierarchy), add explicit confirmation + keyboard `Esc` / focus restore, and define loading/error/success feedback states.
+
+---
+
+## Limitations
+
+- Static code inspection alone cannot certify rendered `scrollWidth === 0`, computed contrast over gradients/images, or real-user `<400ms` latency; mark unexecuted browser checks `UNVERIFIED / MANUAL`.
+- Principles have boundaries (e.g., do not hide scannable directory links to chase a dogmatic Hick's Law item count).
 
 ---
 

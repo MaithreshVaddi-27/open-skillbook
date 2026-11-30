@@ -45,6 +45,8 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         for name in DESIGN_SKILLS:
             text = (SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md too long")
+            self.assertIn("## Examples", text, f"{name} missing ## Examples")
+            self.assertIn("## Limitations", text, f"{name} missing ## Limitations")
             for marker in forbidden:
                 self.assertNotIn(marker, text, f"{name} contains non-portable marker {marker}")
 
@@ -53,6 +55,11 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         self.assertGreaterEqual(tokens_mod.contrast_ratio("#767676", "#ffffff"), 4.5)
         self.assertLess(tokens_mod.contrast_ratio("#999999", "#ffffff"), 4.5)
         self.assertGreaterEqual(tokens_mod.contrast_ratio("oklch(0.15 0.01 250)", "oklch(0.99 0 0)"), 12.0)
+        self.assertAlmostEqual(tokens_mod.contrast_ratio("hsl(0, 0%, 0%)", "hsl(0 0% 100%)"), 21.0, places=2)
+        # Translucent black (#00000080 -> ~50% alpha) over white composites to ~#808080 -> ~4.00:1 (fails 4.5:1)
+        ratio_alpha = tokens_mod.contrast_ratio("#00000080", "#ffffff")
+        self.assertAlmostEqual(ratio_alpha, 4.00, places=2)
+        self.assertGreater(tokens_mod.contrast_ratio("#00000099", "#ffffff"), 4.5)
 
     def test_dtcg_and_css_cli_verification(self) -> None:
         dtcg = {
@@ -83,7 +90,7 @@ class DesignSkillsSuiteTests(unittest.TestCase):
             tok_file.write_text(json.dumps(dtcg), encoding="utf-8")
             pass_file.write_text(json.dumps(pairs_pass), encoding="utf-8")
             fail_file.write_text(json.dumps(pairs_fail), encoding="utf-8")
-            css_file.write_text(":root { --bg: #ffffff; --fg: var(--ink); --ink: #111111; }", encoding="utf-8")
+            css_file.write_text(":root { --bg: #ffffff; --fg: var(--ink, #111111); --ink: hsl(0, 0%, 10%); }", encoding="utf-8")
 
             ok_res = subprocess.run(
                 [sys.executable, str(CHECK_TOKENS), "--file", str(tok_file), "--pairs", str(pass_file)],

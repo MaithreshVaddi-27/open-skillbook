@@ -2,10 +2,10 @@
 name: web-motion-engineering
 description: Design, audit, and optimize purposeful web animations, micro-interactions, View Transitions, and reduced-motion fallbacks. Use when adding interactive state transitions, loading skeletons, modals/drawers, or fixing janky, layout-thrashing, or inaccessible animations. Do not use for 3D WebGL scene authoring, video rendering pipelines, or decorative scroll-hijacking effects.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with CSS transitions/keyframes, Web Animations API, View Transitions API, or any UI motion library."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with CSS transitions/keyframes, Web Animations API, View Transitions API, or any UI motion library."
 ---
 
 # Web Motion & Micro-Interaction Engineering
@@ -58,3 +58,22 @@ Check existing CSS variables/motion library conventions, and classify each anima
 - Verify zero `width`/`height`/`top`/`left` transitions on interactive UI.
 - Verify reduced-motion rules cover CSS transitions, `@keyframes`, JS animations, and `::view-transition-*` pseudo-elements.
 - Mark runtime FPS/INP frame timing `UNVERIFIED (No Browser Trace)` when no browser profiler ran.
+
+---
+
+## Examples
+
+**Example 1 — Fix janky accordion & add reduced-motion parity:**
+Input: `"Optimize Accordion.css (animates height: 0 -> 300px over 450ms; no reduced-motion rule)."`
+Action: Replace `height` animation with compositor-safe opacity/transform or `grid-template-rows: 0fr -> 1fr` transition (`180ms ease-out`), add `inert`/`hidden` when collapsed, and wrap motion in `@media (prefers-reduced-motion: reduce)`.
+
+**Example 2 — Add View Transitions progressively on tab filter changes:**
+Input: `"Smoothly transition list filtering using View Transitions without breaking older browsers or reduced motion."`
+Action: Guard with `document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches`, assign unique `view-transition-name`s, and disable `::view-transition-*` animations under reduced motion.
+
+---
+
+## Limitations
+
+- Frame drops, INP impact, and GPU layer memory require live browser DevTools traces; static review identifies layout-thrash properties only.
+- Cross-document MPA View Transitions depend on same-origin opt-in and current browser support.

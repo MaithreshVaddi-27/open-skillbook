@@ -2,10 +2,10 @@
 name: responsive-and-i18n-layout
 description: Engineer and audit resilient, fluid web layouts using intrinsic CSS Grid/Flexbox, Container Queries, logical properties, RTL/bidirectional mirroring, and multilingual text-expansion tolerance. Use when fixing mobile/tablet overflow, building reusable responsive components, supporting RTL languages (Arabic/Hebrew), or testing WCAG 1.4.10 Reflow and 1.4.12 Text Spacing. Do not use for translation-file string management or visual color/brand theming.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional narrow-viewport and RTL rendering checks use browser DevTools or Playwright when available."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional narrow-viewport and RTL rendering checks use browser DevTools or Playwright when available."
 ---
 
 # Responsive & Internationalized Layout Engineering
@@ -56,3 +56,22 @@ Inspect stylesheets and components for fixed pixel widths, `100vw`, `100vh`, `no
 ### Step 4: Verify Multi-Width, Text-Spacing & RTL
 - **With Browser:** Test `320px`/`375px`, `768px`, `1440px` (`scrollWidth - clientWidth === 0`), test `dir="rtl"`, and test long/pseudo-localized strings.
 - **Without Browser:** Verify static CSS defenses above and explicitly report rendered `scrollWidth`, zoom reflow, and RTL visual alignment as `UNVERIFIED (No Browser)`.
+
+---
+
+## Examples
+
+**Example 1 — Fix mobile overflow and RTL breakage in a navbar + card grid:**
+Input: `"Fix Header.css (uses width: 100vw, flex-wrap: nowrap, margin-left: 16px, height: 48px) for 375px mobile and Arabic RTL."`
+Action: Replace `100vw` with `100%`, change `nowrap` to `wrap`, swap `height: 48px` to `min-height: 48px`, convert `margin-left` to `margin-inline-start`, flip directional chevrons via `[dir="rtl"]`, and keep URLs/phone numbers `dir="ltr"`.
+
+**Example 2 — Refactor a card component using Container Queries:**
+Input: `"Make PricingCard adapt when placed inside a narrow sidebar vs. main grid."`
+Action: Wrap host with `container-type: inline-size` and replace viewport media queries with `@container (min-width: 30rem)` plus `minmax(min(100%, 18rem), 1fr)` on the parent grid.
+
+---
+
+## Limitations
+
+- Static CSS audits cannot verify rendered `scrollWidth`, overlapping text at `200%` zoom, or WCAG `1.4.12` user text-spacing overrides without a browser render.
+- Legacy embedded webviews without CSS Container Query support require a graceful single-column default layout.

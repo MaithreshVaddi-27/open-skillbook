@@ -2,10 +2,10 @@
 name: web-data-viz-and-dashboards
 description: Design, audit, and implement accessible, responsive web dashboards, KPI cards, charts, and data-dense tables. Use when choosing chart types, applying colorblind-safe palettes, formatting tabular numbers, making SVG/Canvas charts keyboard- and screen-reader-accessible, or handling empty, sparse, and loading data states in web UIs. Do not use for Python notebook plotting (matplotlib/seaborn) or backend SQL/ETL pipelines.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with plain HTML/SVG/CSS or any chart/table library (Recharts, Chart.js, ECharts, Visx, D3, TanStack Table)."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with plain HTML/SVG/CSS or any chart/table library (Recharts, Chart.js, ECharts, Visx, D3, TanStack Table)."
 ---
 
 # Web Data Visualization & Dashboard Engineering
@@ -57,3 +57,22 @@ Before picking a widget, name the exact question (`trend`, `comparison`, `rankin
 - Confirm narrow viewports (`375px`) do not trigger page-level horizontal overflow (`scrollWidth === clientWidth`): tables scroll inside an isolated container or reflow cleanly; charts resize via `viewBox` / responsive container without clipping axis labels.
 - Verify tooltips/legends work on **tap and keyboard focus**, not pointer hover alone.
 - Mark runtime contrast or screen-reader announcements `UNVERIFIED` if no browser/AT ran.
+
+---
+
+## Examples
+
+**Example 1 — Fix an inaccessible pie chart in a SaaS analytics dashboard:**
+Input: `"Audit RevenueByPlan.tsx (7-slice pie chart using red/green colors and hover-only tooltips)."`
+Action: Recommend switching to a sorted horizontal bar chart, apply Okabe-Ito series colors with direct value labels + `tabular-nums`, add an accessible `<details>` HTML `<table>` fallback (`aria-hidden="true"` on visual SVG), and ensure tap/keyboard tooltip focus.
+
+**Example 2 — Make a dense financial table mobile-safe:**
+Input: `"Our OrdersTable overflows 375px screens and numbers jitter vertically."`
+Action: Add `font-variant-numeric: tabular-nums` and right alignment on numeric columns, wrap `<table>` in a keyboard-focusable (`tabindex="0"`, `role="region"`) `overflow-x: auto` container, and define empty/loading/partial-error states.
+
+---
+
+## Limitations
+
+- Automated/static inspection cannot substitute for screen-reader testing (NVDA/VoiceOver/JAWS) or real color-vision-deficiency rendering checks.
+- Does not perform statistical validation of underlying backend aggregations or ETL pipelines.

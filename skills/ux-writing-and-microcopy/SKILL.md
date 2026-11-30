@@ -2,10 +2,10 @@
 name: ux-writing-and-microcopy
 description: Write, audit, and refine interface microcopy including button labels, form labels, error messages, empty states, toasts, onboarding hints, and destructive confirmations. Use when creating or reviewing UI copy, replacing generic AI/placeholder text, or making error and confirmation flows clear, inclusive, and localization-safe. Do not use for long-form blog/SEO articles, legal policy drafting, or visual layout/CSS styling.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with any frontend framework, template engine, or i18n JSON/YAML catalog."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with any frontend framework, template engine, or i18n JSON/YAML catalog."
 ---
 
 # UX Writing & Interface Microcopy
@@ -64,3 +64,22 @@ Match tone and explicitness to the user's state:
 - Check that no placeholder strings (`Lorem ipsum`, `TBD`, `Submit`, `Click here`, `Something went wrong`) remain.
 - Check that parameterized i18n keys preserve placeholders and avoid concatenated fragments.
 - Confirm no code logic, handlers, or legal disclaimers were altered unintentionally.
+
+---
+
+## Examples
+
+**Example 1 — Rewrite vague error & destructive dialog copy:**
+Input: `"Fix error text 'Invalid input' on Work Email and modal 'Are you sure? [Yes] [Cancel]' for deleting a workspace."`
+Action: Apply `What -> Why -> How` (`"Enter a work email address in the format name@company.com."`) and WCAG `3.3.4` confirmation (`"Delete 'Acme Workspace'?"`, body stating permanent loss, action button `"Delete workspace"`, `"Cancel"`).
+
+**Example 2 — Audit locale files for i18n concatenation hazards:**
+Input: `"Audit src/locales/en.json and Header.tsx for localization-breaking copy."`
+Action: Flag concatenated fragments (`"You have " + n + " items"`) and `"item(s)"` strings with exact `file:line`, and propose single parameterized ICU templates (`"{count, plural, one {# item} other {# items}}"`).
+
+---
+
+## Limitations
+
+- Does not verify legal compliance of terms/privacy statements or replace native-speaker translation review for target locales.
+- Product-specific brand nouns or regulated domain terminology require owner confirmation before renaming.

@@ -2,10 +2,10 @@
 name: website-launch-readiness
 description: Audit and prepare websites for production launch across security, jurisdiction-aware privacy compliance, SEO, social previews, Core Web Vitals, WCAG 2.2 AA accessibility, responsive UX, forms, bot protection, analytics, conversion CTAs, and DNS/deployment operations. Use when preparing a site, marketing page, storefront, or web app for go-live, diagnosing launch blockers, or verifying a deployed URL. Do not use for backend-only APIs without a web surface, active penetration testing, or formal legal certification.
 license: MIT
-compatibility: "Portable across coding agents and LLMs. Core audit requires only file reading and text search. Live HTTP/TLS/DNS checks optionally use curl, openssl, dig, or Python 3.9+ (scripts/preflight_probe.py). Rendered layout, contrast, and Core Web Vitals checks optionally use Playwright, Lighthouse CLI, or browser DevTools."
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
+  compatibility: "Portable across coding agents and LLMs. Core audit requires only file reading and text search. Live HTTP/TLS/DNS checks optionally use curl, openssl, dig, or Python 3.9+ (scripts/preflight_probe.py). Rendered layout, contrast, and Core Web Vitals checks optionally use Playwright, Lighthouse CLI, or browser DevTools."
 ---
 
 # Website Launch Readiness & Production Audit
@@ -134,6 +134,18 @@ Before delivering the final audit report, verify:
 - [ ] Zero raw secrets, tokens, or `Set-Cookie` values appear anywhere in the report.
 - [ ] Legal/privacy findings specify jurisdiction assumptions and include a non-legal-advice notice.
 - [ ] Any unavailable tool (e.g., no Playwright/Lighthouse, no network, HTTP 403 bot block on target) caused affected checks to be marked `BLOCKED` with exact manual/CLI fallback instructions—never `PASS`.
+
+---
+
+## Examples
+
+**Example 1 — Pre-launch repo + staging URL audit:**
+Input: `"Audit ./my-saas and https://staging.example.com for production launch (EU + US users)."`
+Action: Detect stack (`Next.js` + `Vercel`), run `scripts/preflight_probe.py`, verify headers/secrets/consent-before-opt-in/GPC/`noindex`/404/DNS checklist, and output the 25-domain scorecard with `NO-GO` if any `P0` blocker exists (`[REDACTED]` for secrets).
+
+**Example 2 — Tool-constrained environment (no browser/network):**
+Input: `"Check our static HTML repo before launch; no Playwright or internet access available."`
+Action: Inspect local HTML/CSS/JS/configs statically, report verified code findings (`PASS`/`FAIL`), mark live TLS/headers/CWV/contrast as `BLOCKED` with exact CLI fallback commands, and output `CONDITIONAL` or `NO-GO`—never claim `PASS` for unrun checks.
 
 ---
 
