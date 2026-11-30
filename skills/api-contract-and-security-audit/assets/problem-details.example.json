@@ -1,0 +1,14 @@
+{
+  "type": "https://api.example.com/errors/validation-error",
+  "title": "Validation Failed",
+  "status": 422,
+  "detail": "One or more request fields failed validation.",
+  "instance": "/v1/invoices",
+  "request_id": "req_01J9EXAMPLE",
+  "errors": [
+    {
+      "pointer": "/amount_cents",
+      "message": "Must be a positive integer greater than 0."
+    }
+  ]
+}
