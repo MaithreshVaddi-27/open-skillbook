@@ -18,6 +18,7 @@ Portable, model-agnostic, and agent-agnostic skills built on the open [Agent Ski
 | Skill | Purpose | Portability |
 | :--- | :--- | :--- |
 | [website-launch-readiness](skills/website-launch-readiness/SKILL.md) | Evidence-led 25-domain website pre-launch and production readiness audit (security, jurisdiction-aware privacy, SEO/social, Core Web Vitals, WCAG 2.2 AA, forms/anti-abuse, UX, DNS/deployment ops). | Pure Markdown core; optional zero-dependency Python 3.9+ probe (`scripts/preflight_probe.py`); optional browser/Lighthouse adapters. |
+| [ui-ux-laws](skills/ui-ux-laws/SKILL.md) | Audit, improve, and engineer websites/web apps using 20 UX laws, Gestalt psychology, Nielsen heuristics, and WCAG 2.2 AA criteria with tradeoff resolution and minimal-diff preservation. | Pure portable Markdown + lazy-loaded references; optional browser/DevTools verification. |
 
 ## Installing a Skill
 
