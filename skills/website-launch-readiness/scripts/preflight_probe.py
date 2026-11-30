@@ -427,7 +427,7 @@ def audit_repo(repo_path: Path, report: ProbeReport) -> None:
         if any(part in SKIP_DIRS for part in path.parts) or not path.is_file():
             continue
         if path.name.startswith(".env") and path.name not in {".env.example", ".env.sample", ".env.template"}:
-            report.add(2, "P0", "FAIL", "Environment file present in workspace", str(path.relative_to(repo_path)), "Ensure `.env*` files are untracked, gitignored, and never bundled.")
+            report.add(2, "P0", "FAIL", "Environment file present in workspace", path.relative_to(repo_path).as_posix(), "Ensure `.env*` files are untracked, gitignored, and never bundled.")
             continue
         if path.suffix.lower() not in TEXT_EXTENSIONS:
             continue
@@ -435,7 +435,7 @@ def audit_repo(repo_path: Path, report: ProbeReport) -> None:
             continue
         scanned += 1
         content = path.read_text(encoding="utf-8", errors="replace")
-        rel = str(path.relative_to(repo_path))
+        rel = path.relative_to(repo_path).as_posix()
         scan_text_for_secrets(content, rel, report)
         if path.suffix.lower() in {".html", ".htm"}:
             audit_html_content(content, rel, report)

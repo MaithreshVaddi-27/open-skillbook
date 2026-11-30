@@ -1,8 +1,84 @@
 # Open Skillbook
 
-Portable, model-agnostic, and agent-agnostic AI skills built on the open [Agent Skills specification](https://agentskills.io).
+Portable, model-agnostic, and agent-agnostic AI skills built on the open [Agent Skills specification](https://agentskills.io) and structured for direct installation via **[skills.sh](https://skills.sh/)** (`npx skills`).
 
-Designed to run consistently across **Claude Code, OpenCode, Droid, Antigravity CLI, Cursor, Codex, Gemini CLI, Windsurf, Cline, Roo Code, and Aider**, and across **Anthropic, OpenAI, Google, DeepSeek, Qwen, Meta, and Mistral** models.
+Tested across **macOS, Windows, and Linux**, and designed for **Claude Code, OpenCode, Codex, Cursor, Gemini CLI, Droid, Antigravity CLI, GitHub Copilot, Windsurf, Cline, Roo Code, and Aider** across **Anthropic, OpenAI, Google, DeepSeek, Qwen, Meta, and Mistral** models.
+
+---
+
+## Quick Install via `skills.sh` (Recommended — macOS, Windows, Linux)
+
+Requires Node.js (`npx`). Works identically in macOS Terminal, Linux shells, and Windows PowerShell / Command Prompt.
+
+```bash
+# 1. Preview all available skills without installing
+npx skills add MaithreshVaddi-27/open-skillbook --list
+
+# 2. Install interactively (choose skills, target agents, and project vs. global scope)
+npx skills add MaithreshVaddi-27/open-skillbook
+
+# 3. Install all skills globally without prompts
+npx skills add MaithreshVaddi-27/open-skillbook -g -y
+
+# 4. Install specific skill(s) only
+npx skills add MaithreshVaddi-27/open-skillbook --skill website-launch-readiness --skill ui-ux-laws
+```
+
+---
+
+## Install for Specific Agents
+
+### Claude Code
+```bash
+# Project-local (.claude/skills/)
+npx skills add MaithreshVaddi-27/open-skillbook -a claude-code
+
+# Global (~/.claude/skills/)
+npx skills add MaithreshVaddi-27/open-skillbook -a claude-code -g
+```
+
+### OpenCode
+```bash
+# Project-local (.opencode/skills/)
+npx skills add MaithreshVaddi-27/open-skillbook -a opencode
+
+# Global (~/.config/opencode/skills/)
+npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
+```
+
+### Other Popular Agents (`npx skills` & Manual Paths)
+
+Use `-a <agent>` with `npx skills add MaithreshVaddi-27/open-skillbook` (run `npx skills add --help` or omit `-a` for the interactive agent selector if your installed `skills` CLI uses a different slug), or copy any folder from `skills/` directly:
+
+| Agent | CLI Target (`-a`) | Project-Local Path | Global Path (macOS / Linux) | Global Path (Windows) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Claude Code** | `claude-code` | `.claude/skills/` | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` |
+| **OpenCode** | `opencode` | `.opencode/skills/` | `~/.config/opencode/skills/` | `%USERPROFILE%\.config\opencode\skills\` |
+| **Cursor** | `cursor` | `.cursor/skills/` *(or `.agents/skills/`)* | `~/.cursor/skills/` | `%USERPROFILE%\.cursor\skills\` |
+| **Codex** | `codex` | `.agents/skills/` *(or `.codex/skills/`)* | `~/.codex/skills/` | `%USERPROFILE%\.codex\skills\` |
+| **Gemini CLI** | `gemini-cli` | `.gemini/skills/` *(or `.agents/skills/`)* | `~/.gemini/skills/` | `%USERPROFILE%\.gemini\skills\` |
+| **Droid (Factory)** | `droid` | `.agents/skills/` | `~/.factory/skills/` | `%USERPROFILE%\.factory\skills\` |
+| **Antigravity CLI** | `antigravity` | `.agents/skills/` | `~/.gemini/antigravity-cli/skills/` | `%USERPROFILE%\.gemini\antigravity-cli\skills\` |
+
+### Manual Install (No Node.js / Offline)
+
+**macOS & Linux (`bash`/`zsh`):**
+```bash
+git clone https://github.com/MaithreshVaddi-27/open-skillbook.git
+mkdir -p .agents/skills
+cp -R open-skillbook/skills/* .agents/skills/
+```
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/MaithreshVaddi-27/open-skillbook.git
+New-Item -ItemType Directory -Force -Path .agents\skills | Out-Null
+Copy-Item -Recurse -Force open-skillbook\skills\* .agents\skills\
+```
+
+*(Swap `.agents/skills` for `.claude/skills` or `.opencode/skills` if targeting a single harness.)*
+
+---
 
 ## Skill Catalog
 
@@ -16,14 +92,24 @@ Designed to run consistently across **Claude Code, OpenCode, Droid, Antigravity 
 | [responsive-and-i18n-layout](skills/responsive-and-i18n-layout/SKILL.md) | Layout & i18n | Intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, bidirectional icons, and WCAG `1.4.10` / `1.4.12` resilience. | Pure portable Markdown + lazy-loaded references. |
 | [web-motion-engineering](skills/web-motion-engineering/SKILL.md) | Motion & A11y | Compositor-only animations, interruptible transitions, View Transitions API, skeleton timing, and `prefers-reduced-motion` / WCAG `2.2.2` / `2.3.1` compliance. | Pure portable Markdown + lazy-loaded references. |
 
+---
+
+## Cross-OS Notes (macOS, Windows, Linux)
+
+- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+- **Consistent line endings:** `.gitattributes` normalizes text files to LF across Windows, macOS, and Linux.
+- **3-OS CI verification:** [validate.yml](.github/workflows/validate.yml) runs specification checks and unit tests on `ubuntu-latest`, `macos-latest`, and `windows-latest`.
+
+---
+
 ## Repository Layout
 
 ```text
 open-skillbook/
 ├── .github/
 │   └── workflows/
-│       └── validate.yml                  # CI validation for skills & tests
-├── skills/                               # Installable, self-contained skills
+│       └── validate.yml                  # Ubuntu + macOS + Windows CI matrix
+├── skills/                               # Discoverable by skills.sh & Agent Skills loaders
 │   ├── design-tokens-architect/
 │   ├── responsive-and-i18n-layout/
 │   ├── ui-ux-laws/
@@ -34,34 +120,26 @@ open-skillbook/
 ├── scripts/
 │   └── validate_skills.py                # Agent Skills spec, link & portability linter
 ├── tests/                                # Automated verification suites
+├── .gitattributes
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
 ```
 
-## Installation
-
-### Cross-Agent Project Install
-Copy or symlink any skill directory under `skills/` into your project's agent skills folder:
-
-```bash
-# Example: install into project-local cross-agent .agents/skills/
-mkdir -p .agents/skills
-cp -R skills/design-tokens-architect .agents/skills/
-cp -R skills/ui-ux-laws .agents/skills/
-```
-
-Compatible target paths by tool:
-- **Cross-agent standard:** `.agents/skills/<skill-name>/`
-- **Tool-specific project folders:** `.claude/skills/`, `.cursor/skills/`, `.gemini/skills/`, `.codex/skills/`, `.opencode/skills/`
+---
 
 ## Validation & Testing
 
-Every skill is validated against the `agentskills.io` specification, portability rules (no hardcoded user paths or proprietary tool lock-in), and automated unit tests:
-
+**macOS & Linux:**
 ```bash
 python3 scripts/validate_skills.py
 python3 -m unittest discover -s tests -v
+```
+
+**Windows (PowerShell):**
+```powershell
+py -3 scripts/validate_skills.py
+py -3 -m unittest discover -s tests -v
 ```
 
 ## Contributing & License

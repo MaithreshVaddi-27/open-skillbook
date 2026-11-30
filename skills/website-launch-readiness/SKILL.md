@@ -79,7 +79,7 @@ Use the highest-fidelity available tier; fall back gracefully without failing th
 | Tier | Capability | How to Run | Fallback if Unavailable |
 | :--- | :--- | :--- | :--- |
 | **1. Static FS** *(Always)* | File read, pattern search | Inspect HTML/JSX/templates, configs, headers, env schemas, `package.json`, `public/`, `.gitignore`. | Request pasted files/config snippets from user. |
-| **2. Passive Probe** *(Optional CLI)* | Python 3.9+ stdlib or `curl`/`dig`/`openssl` | Run `python3 <skill-dir>/scripts/preflight_probe.py` (`--repo .` and/or `--url https://... --json`), or `curl -I`, `openssl s_client`, `dig`. | Perform manual `curl` header/TLS/DNS checks or mark live checks `BLOCKED`. |
+| **2. Passive Probe** *(Optional CLI)* | Python 3.9+ stdlib or `curl`/`dig`/`openssl` | Run `<PY> <skill-dir>/scripts/preflight_probe.py` (`python3` on macOS/Linux, `py -3` or `python` on Windows) with `--repo .` and/or `--url https://... --json`, or `curl -I`, `openssl s_client`, `dig`/`Resolve-DnsName`. | Perform manual `curl` header/TLS/DNS checks or mark live checks `BLOCKED`. |
 | **3. Rendered Browser** *(Optional)* | Playwright, Lighthouse CLI, or Browser DevTools | Inspect computed WCAG 2.2 AA contrast, 375px/768px/1440px overflow, 24×24px tap targets, LCP/INP/CLS, console errors, pre-consent cookies/storage. | Inspect CSS/HTML statically; mark runtime CWV/contrast/cookie-jar checks `BLOCKED` or `MANUAL`. |
 
 ### Phase 3: Execute the 25-Domain Audit (Progressive Disclosure)

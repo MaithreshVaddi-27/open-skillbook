@@ -55,11 +55,11 @@ Load **only** the reference needed for the task:
 | Fluid typography, spacing, radii, shadows, z-index scales | `references/typography-spacing-and-surfaces.md` | Fluid `clamp()` scales, unitless line-height, `tabular-nums`, nested radius rule (`inner = outer - padding`), elevation |
 
 ### Phase 3: Compute & Verify Contrast / Aliases
-When Python 3.9+ is available, run the zero-dependency verifier:
+When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run the zero-dependency verifier:
 ```bash
-python3 <skill-dir>/scripts/check_tokens.py --file path/to/tokens.json --pairs path/to/pairs.json
+<PY> <skill-dir>/scripts/check_tokens.py --file path/to/tokens.json --pairs path/to/pairs.json
 # Or check CSS custom properties directly (omit leading `--` or pass `--fg=--var`):
-python3 <skill-dir>/scripts/check_tokens.py --css path/to/globals.css --fg color-text-primary --bg color-bg-base
+<PY> <skill-dir>/scripts/check_tokens.py --css path/to/globals.css --fg color-text-primary --bg color-bg-base
 ```
 - **Fallback (No Python/Shell):** Inspect alias chains manually for circular references, missing dark-mode overrides, and hardcoded literals; report contrast compliance as `UNVERIFIED (Contrast math not executed)`.
 
