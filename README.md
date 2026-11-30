@@ -89,10 +89,12 @@ Copy-Item -Recurse -Force open-skillbook\skills\* .agents\skills\
 | [design-tokens-architect](skills/design-tokens-architect/SKILL.md) | Design Systems | Build and validate 3-tier token systems (W3C DTCG 2025.10, OKLCH, CSS vars, Tailwind v4 `@theme`), light/dark themes, and fluid type/spacing scales. | Portable Markdown core + optional Python 3.9+ stdlib WCAG contrast & alias verifier (`scripts/check_tokens.py`). |
 | [ux-writing-and-microcopy](skills/ux-writing-and-microcopy/SKILL.md) | UX Content & i18n | Action-verb CTAs, What->Why->How error recovery, empty states, WCAG `3.3.4` destructive confirmations, and localization-safe parameterized templates. | Pure portable Markdown + lazy-loaded references. |
 | [web-data-viz-and-dashboards](skills/web-data-viz-and-dashboards/SKILL.md) | Data Viz & Dashboards | Chart vs. table selection, Okabe-Ito colorblind-safe palettes, SVG `<table>` fallbacks, `tabular-nums`, responsive tables, and edge data states. | Pure portable Markdown + lazy-loaded references. |
-| [responsive-and-i18n-layout](skills/responsive-and-i18n-layout/SKILL.md) | Layout & i18n | Intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, bidirectional icons, and WCAG `1.4.10` / `1.4.12` resilience. | Pure portable Markdown + lazy-loaded references. |
+| [responsive-and-i18n-layout](skills/responsive-and-i18n-layout/SKILL.md) | Layout & i18n | Intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, bidirectional icons, and WCAG `1.4.10` / `1.4.12` resilience. | Portable Markdown core + optional Python 3.9+ stdlib CSS auditor (`scripts/audit_css_layout.py`). |
 | [web-motion-engineering](skills/web-motion-engineering/SKILL.md) | Motion & A11y | Compositor-only animations, interruptible transitions, View Transitions API, skeleton timing, and `prefers-reduced-motion` / WCAG `2.2.2` / `2.3.1` compliance. | Pure portable Markdown + lazy-loaded references. |
-
----
+| [ai-slop-cleaner](skills/ai-slop-cleaner/SKILL.md) | Code & Content Quality | Detect and strip AI slop across prose, docs, code, comments, UI tropes, and commits while preserving facts, voice, and working code. | Portable Markdown core + optional Python 3.9+ stdlib scanner (`scripts/scan_slop.py`). |
+| [api-contract-and-security-audit](skills/api-contract-and-security-audit/SKILL.md) | API & AppSec | REST/GraphQL/webhook contract design, RFC 9457 errors, cursor pagination, idempotency, and OWASP API Top 10 checks (`BOLA`, `SSRF`, HMAC webhooks). | Pure portable Markdown + starter JSON asset (`assets/problem-details.example.json`). |
+| [change-verification-gate](skills/change-verification-gate/SKILL.md) | Engineering QA | Strict pre-completion / pre-PR gate verifying diff scope, trust boundaries, silent failures, behavioral tests, and fresh post-edit command proof. | Pure portable Markdown + lazy-loaded references. |
+| [root-cause-debugger](skills/root-cause-debugger/SKILL.md) | Debugging & Reliability | Evidence-first Reproduce → Isolate → Trace → Fix Once → Prove Regression debugging workflow across languages and test suites. | Pure portable Markdown + lazy-loaded references. |
 
 ## Cross-OS Notes (macOS, Windows, Linux)
 
@@ -110,8 +112,12 @@ open-skillbook/
 │   └── workflows/
 │       └── validate.yml                  # Ubuntu + macOS + Windows CI matrix
 ├── skills/                               # Discoverable by skills.sh & Agent Skills loaders
+│   ├── ai-slop-cleaner/
+│   ├── api-contract-and-security-audit/
+│   ├── change-verification-gate/
 │   ├── design-tokens-architect/
 │   ├── responsive-and-i18n-layout/
+│   ├── root-cause-debugger/
 │   ├── ui-ux-laws/
 │   ├── ux-writing-and-microcopy/
 │   ├── web-data-viz-and-dashboards/
