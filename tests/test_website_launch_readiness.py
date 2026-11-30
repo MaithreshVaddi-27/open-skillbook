@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+sys.dont_write_bytecode = True
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills" / "website-launch-readiness"
 PROBE = SKILL_DIR / "scripts" / "preflight_probe.py"
