@@ -1,0 +1,25 @@
+# Diff Scope, Trust Boundary & Test Integrity Checklist
+
+## 1. Surgical Scope & Simplicity
+- [ ] Every modified file and hunk maps directly to the requested task.
+- [ ] Zero unrequested edits to unrelated comments, formatting, or working functions.
+- [ ] No speculative abstractions, unused config flags, or duplicated copy-paste blocks introduced by the diff.
+- [ ] Any imports, helpers, or files orphaned by this change were cleaned up.
+
+## 2. Trust Boundaries & Silent Failures
+- [ ] Input validation, authZ/authN checks, path traversal guards, and size/timeout bounds remain intact or strengthened.
+- [ ] Errors are never silently swallowed (`except: pass`, empty `catch`, unchecked error returns).
+- [ ] Fallback values never mask corrupted state, missing auth, or failed persistence.
+- [ ] External/untrusted inputs (HTML, webhooks, filenames, URLs) are treated as untrusted data.
+
+## 3. Test Quality & Anti-Tautology
+- [ ] New or changed behavior has runnable verification (unit, integration, or assert-based check).
+- [ ] Tests cover at least one **failure/boundary path**, not only the happy path.
+- [ ] Mocks replace external I/O boundaries only—never the core logic under test.
+- [ ] Assertions verify real outputs/side effects (no relaxed `assert True`, skipped assertions, or timing sleeps).
+- [ ] When fixing a bug, the test fails without the fix and passes with it.
+
+## 4. Fresh Verification Honesty
+- [ ] Commands ran **after** the final edit to code/tests/configs.
+- [ ] Full exit code (`0`) and exact test counts/skips inspected directly.
+- [ ] Filtered, mocked, or skipped suites are explicitly labeled as partial scope.
