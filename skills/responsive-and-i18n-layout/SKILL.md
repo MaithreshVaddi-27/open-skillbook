@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: Maithresh Vaddi
   version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional narrow-viewport and RTL rendering checks use browser DevTools or Playwright when available."
+  compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional static CSS scanning uses Python 3.9+ stdlib via scripts/audit_css_layout.py; narrow-viewport and RTL rendering checks optionally use browser DevTools or Playwright."
 ---
 
 # Responsive & Internationalized Layout Engineering
@@ -42,11 +42,16 @@ outputs:
 ## 4-Step Workflow
 
 ### Step 1: Audit Layout Architecture & Locale Scope
-Inspect stylesheets and components for fixed pixel widths, `100vw`, `100vh`, `nowrap` flex bars, rigid heights, physical `left`/`right` properties, and missing `<html lang>` / `dir`.
+When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run the optional static scanner:
+```bash
+<PY> <skill-dir>/scripts/audit_css_layout.py path/to/styles --json
+```
+*(Fallback if Python/shell is unavailable: inspect stylesheets manually for `100vw`, `100vh`, `flex-wrap: nowrap`, rigid `height`, and physical `left`/`right` properties.)*
 
 ### Step 2: Load Targeted Layout Guides (Progressive Disclosure)
 - Read `references/intrinsic-and-container-layout.md` for intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, `safe-area-inset`, and `WCAG 1.4.10` / `1.4.12` checks.
 - Read `references/rtl-and-multilingual-resilience.md` for logical property mapping, RTL icon/media rules, and +35% text-expansion / CJK wrapping defenses.
+- Format `audit` deliverables using `references/audit-template.md`.
 
 ### Step 3: Refactor Surgically
 - Replace rigid breakpoints inside reusable cards/widgets with `@container (min-width: ...)` (`container-type: inline-size`).

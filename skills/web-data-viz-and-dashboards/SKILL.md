@@ -44,9 +44,10 @@ outputs:
 ### Step 1: Identify User Question & Data Relationship
 Before picking a widget, name the exact question (`trend`, `comparison`, `ranking`, `part-to-whole`, `distribution`, `correlation`, or `exact lookup`). Often a **sorted horizontal bar chart** or **well-aligned table** beats a complex chart.
 
-### Step 2: Load Domain References (Progressive Disclosure)
+### Step 2: Load Domain References & Starters (Progressive Disclosure)
 - Read `references/chart-selection-and-palettes.md` for chart choice, KPI card hierarchy, Okabe-Ito colorblind-safe palettes, and dishonest-scale checks.
 - Read `references/accessible-charts-and-tables.md` for SVG/Canvas accessibility (`aria-hidden` + HTML `<table>` fallback, keyboard tooltips), `tabular-nums`, responsive tables, and edge states.
+- Use `references/audit-template.md` for structured audits, and adapt `assets/accessible-bar-chart.html` or `assets/responsive-data-table.html` when implementing accessible web views.
 
 ### Step 3: Enforce Scannable Formatting & Edge States
 - Format all aligned numbers, percentages, currencies, and timestamps with `font-variant-numeric: tabular-nums`.

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -151,6 +152,14 @@ def validate_skill(skill_dir: Path) -> list[str]:
             continue
         if not (skill_dir / ref_match).exists():
             errors.append(f"{skill_dir.name}: Referenced path `{ref_match}` does not exist")
+
+    assets_dir = skill_dir / "assets"
+    if assets_dir.is_dir():
+        for asset_json in sorted(assets_dir.glob("*.json")):
+            try:
+                json.loads(asset_json.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                errors.append(f"{skill_dir.name}/assets/{asset_json.name}: Invalid JSON ({exc})")
 
     return errors
 

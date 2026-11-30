@@ -140,6 +140,73 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         self.assertIn("2.2.2 Pause, Stop, Hide", motion)
         self.assertIn("2.3.1 Three Flashes", motion)
 
+    def test_bundled_token_assets_pass_wcag_aa(self) -> None:
+        assets_dir = SKILLS_DIR / "design-tokens-architect" / "assets"
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(CHECK_TOKENS),
+                "--file",
+                str(assets_dir / "tokens.dtcg.template.json"),
+                "--pairs",
+                str(assets_dir / "contrast-pairs.template.json"),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        checks = json.loads(res.stdout)["contrast_checks"]
+        self.assertEqual(len(checks), 8)
+        self.assertTrue(all(c["pass"] for c in checks))
+
+        css_res = subprocess.run(
+            [
+                sys.executable,
+                str(CHECK_TOKENS),
+                "--css",
+                str(assets_dir / "tokens.css"),
+                "--fg",
+                "color-text-primary",
+                "--bg",
+                "color-bg-canvas",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(css_res.returncode, 0, css_res.stdout + css_res.stderr)
+
+    def test_audit_templates_and_css_layout_auditor(self) -> None:
+        for name in DESIGN_SKILLS:
+            self.assertTrue((SKILLS_DIR / name / "references" / "audit-template.md").is_file())
+        self.assertTrue((SKILLS_DIR / "website-launch-readiness" / "references" / "stack-remediation-recipes.md").is_file())
+
+        css_auditor = SKILLS_DIR / "responsive-and-i18n-layout" / "scripts" / "audit_css_layout.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_css = Path(tmp) / "bad.css"
+            bad_css.write_text(
+                ".hero { width: 100vw; height: 100vh; }\n"
+                "/* margin-left: 10px; */\n"
+                ".nav { display: flex; flex-wrap: nowrap; margin-left: 16px; text-align: left; }\n",
+                encoding="utf-8",
+            )
+            res = subprocess.run(
+                [sys.executable, str(css_auditor), str(bad_css), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 1)
+            payload = json.loads(res.stdout)
+            rules = {f["rule"] for f in payload["findings"]}
+            self.assertEqual(
+                rules,
+                {"overflow-100vw", "mobile-100vh", "flex-nowrap", "physical-direction", "physical-text-align"},
+            )
+            # Commented-out line 2 should be ignored
+            self.assertTrue(all(":2" not in f["location"] for f in payload["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

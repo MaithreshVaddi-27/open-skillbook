@@ -49,10 +49,12 @@ outputs:
 ### Phase 2: Route to Detailed Specifications (Progressive Disclosure)
 Load **only** the reference needed for the task:
 
-| Need | Reference | Covers |
+| Need | Reference / Asset | Covers |
 | :--- | :--- | :--- |
 | Token schema, OKLCH ramps, semantic aliasing, DTCG 2025.10, CSS/Tailwind output | `references/token-architecture-and-color.md` | 3-tier hierarchy, W3C DTCG `$type`/`$value`/`colorSpace`, OKLCH ramps, dark-mode semantic inversion, WCAG AA vs AAA targets |
 | Fluid typography, spacing, radii, shadows, z-index scales | `references/typography-spacing-and-surfaces.md` | Fluid `clamp()` scales, unitless line-height, `tabular-nums`, nested radius rule (`inner = outer - padding`), elevation |
+| Report & contrast verification output | `references/audit-template.md` | Standardized audit report format and `UNVERIFIED` limits |
+| Ready-to-adapt token & pair starters | `assets/tokens.dtcg.template.json`, `assets/tokens.css`, `assets/contrast-pairs.template.json` | Verified light/dark OKLCH starter tokens and `check_tokens.py` pair schema |
 
 ### Phase 3: Compute & Verify Contrast / Aliases
 When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run the zero-dependency verifier:

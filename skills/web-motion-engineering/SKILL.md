@@ -47,6 +47,7 @@ Check existing CSS variables/motion library conventions, and classify each anima
 ### Step 2: Load Domain References (Progressive Disclosure)
 - Read `references/motion-patterns-and-performance.md` for compositor-only recipes, interruptible transitions vs. keyframes, View Transitions API, and duration/easing calibration.
 - Read `references/reduced-motion-and-accessibility.md` for `prefers-reduced-motion`, WCAG `2.2.2 Pause, Stop, Hide`, `2.3.1 Three Flashes`, and `2.3.3` vestibular safety.
+- Format `audit` deliverables using `references/audit-template.md`.
 
 ### Step 3: Implement Cleanly & Preserve Interactivity
 - Prefer CSS `transition` (or physics springs) for interactive toggles/drawers so rapid user reversal retargets smoothly mid-flight.

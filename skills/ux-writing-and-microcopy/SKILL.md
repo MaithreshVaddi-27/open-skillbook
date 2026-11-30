@@ -54,6 +54,7 @@ Match tone and explicitness to the user's state:
 ### Step 2: Load Targeted Formula Guide (Progressive Disclosure)
 - Read `references/copy-formulas.md` for exact button, error, empty-state, confirmation, tooltip, and toast formulas.
 - Read `references/i18n-and-copy-audit.md` when auditing locale files, pluralization, inclusive language, or running a pre-ship copy pass.
+- Format `audit` deliverables using `references/audit-template.md`.
 
 ### Step 3: Apply Formula & Accessibility Alignment
 - Verify error copy references the exact visible field label (never `"Invalid input"`).

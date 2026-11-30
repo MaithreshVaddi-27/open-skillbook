@@ -1,0 +1,10 @@
+[
+  { "fg": "color.semantic.light.text-primary", "bg": "color.semantic.light.bg-canvas", "min_ratio": 4.5 },
+  { "fg": "color.semantic.light.text-secondary", "bg": "color.semantic.light.bg-surface", "min_ratio": 4.5 },
+  { "fg": "color.semantic.light.border-ui", "bg": "color.semantic.light.bg-surface", "min_ratio": 3.0 },
+  { "fg": "color.semantic.light.accent-text", "bg": "color.semantic.light.accent-solid", "min_ratio": 4.5 },
+  { "fg": "color.semantic.dark.text-primary", "bg": "color.semantic.dark.bg-canvas", "min_ratio": 4.5 },
+  { "fg": "color.semantic.dark.text-secondary", "bg": "color.semantic.dark.bg-surface", "min_ratio": 4.5 },
+  { "fg": "color.semantic.dark.border-ui", "bg": "color.semantic.dark.bg-surface", "min_ratio": 3.0 },
+  { "fg": "color.semantic.dark.accent-text", "bg": "color.semantic.dark.accent-solid", "min_ratio": 4.5 }
+]

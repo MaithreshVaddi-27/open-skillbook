@@ -121,7 +121,7 @@ Format the output strictly per `references/report-template.md`. Separate:
 
 ### Phase 5: Optional Remediation & Re-Verification
 If the user requests fixes:
-1. Apply minimal, stack-idiomatic changes for code/config items (`P0` first).
+1. Apply minimal, stack-idiomatic changes for code/config items (`P0` first); consult `references/stack-remediation-recipes.md` for verified Vercel/Netlify/Cloudflare/Next.js/Nginx baselines.
 2. Hand the user an explicit checklist for non-code items (key rotation, DNS records, hosting env vars, legal counsel review).
 3. Re-run the exact failed checks (`preflight_probe.py`, `curl`, Lighthouse/Playwright, build/test) and record updated before/after evidence.
 

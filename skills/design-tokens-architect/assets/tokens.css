@@ -1,0 +1,44 @@
+/* Starter 3-tier semantic CSS tokens (Light + Dark) */
+:root {
+  /* Tier 1: Primitives */
+  --neutral-50: oklch(0.985 0.004 250);
+  --neutral-100: oklch(0.96 0.006 250);
+  --neutral-400: oklch(0.55 0.014 250);
+  --neutral-700: oklch(0.38 0.014 250);
+  --neutral-900: oklch(0.21 0.012 250);
+  --neutral-950: oklch(0.145 0.01 250);
+  --brand-600: oklch(0.49 0.19 255);
+  --brand-300: oklch(0.76 0.13 255);
+  --pure-white: #ffffff;
+
+  /* Tier 2: Semantic (Light Default) */
+  --color-bg-canvas: var(--neutral-50);
+  --color-bg-surface: var(--pure-white);
+  --color-text-primary: var(--neutral-950);
+  --color-text-secondary: var(--neutral-700);
+  --color-border-ui: var(--neutral-400);
+  --color-accent-solid: var(--brand-600);
+  --color-accent-text: var(--pure-white);
+
+  /* Typography, Spacing, Radii, Elevation */
+  --text-h1: clamp(1.75rem, 1.4rem + 1.4vi, 2.5rem);
+  --text-body: 1rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.55;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --radius-md: 0.5rem;
+  --z-sticky: 20;
+  --z-modal: 50;
+}
+
+[data-theme="dark"] {
+  --color-bg-canvas: var(--neutral-950);
+  --color-bg-surface: var(--neutral-900);
+  --color-text-primary: var(--neutral-50);
+  --color-text-secondary: var(--neutral-100);
+  --color-border-ui: var(--neutral-400);
+  --color-accent-solid: var(--brand-300);
+  --color-accent-text: var(--neutral-950);
+}

@@ -1,0 +1,44 @@
+<!-- Accessible Horizontal Bar Chart with Okabe-Ito Palette + Semantic Table Fallback -->
+<section class="chart-card" aria-labelledby="chart-title-q4">
+  <h2 id="chart-title-q4">Q4 Regional Revenue (USD)</h2>
+
+  <!-- Visual chart hidden from screen readers; full data parity lives in the table below -->
+  <div class="chart-visual" aria-hidden="true">
+    <svg viewBox="0 0 520 180" width="100%" height="auto" focusable="false">
+      <text x="10" y="34" font-size="13" fill="#111827">East</text>
+      <rect x="90" y="16" width="320" height="24" rx="4" fill="#0072B2" />
+      <text x="420" y="33" font-size="13" fill="#111827" style="font-variant-numeric: tabular-nums;">$15,000</text>
+
+      <text x="10" y="74" font-size="13" fill="#111827">North</text>
+      <rect x="90" y="56" width="235" height="24" rx="4" fill="#E69F00" />
+      <text x="335" y="73" font-size="13" fill="#111827" style="font-variant-numeric: tabular-nums;">$11,000</text>
+
+      <text x="10" y="114" font-size="13" fill="#111827">South</text>
+      <rect x="90" y="96" width="170" height="24" rx="4" fill="#009E73" />
+      <text x="270" y="113" font-size="13" fill="#111827" style="font-variant-numeric: tabular-nums;">$8,000</text>
+
+      <text x="10" y="154" font-size="13" fill="#111827">West</text>
+      <rect x="90" y="136" width="107" height="24" rx="4" fill="#D55E00" />
+      <text x="207" y="153" font-size="13" fill="#111827" style="font-variant-numeric: tabular-nums;">$5,000</text>
+    </svg>
+  </div>
+
+  <details>
+    <summary>View data table</summary>
+    <table>
+      <caption>Q4 Regional Revenue (USD)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Region</th>
+          <th scope="col" style="text-align: end;">Revenue (USD)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">East</th><td style="text-align: end; font-variant-numeric: tabular-nums;">$15,000</td></tr>
+        <tr><th scope="row">North</th><td style="text-align: end; font-variant-numeric: tabular-nums;">$11,000</td></tr>
+        <tr><th scope="row">South</th><td style="text-align: end; font-variant-numeric: tabular-nums;">$8,000</td></tr>
+        <tr><th scope="row">West</th><td style="text-align: end; font-variant-numeric: tabular-nums;">$5,000</td></tr>
+      </tbody>
+    </table>
+  </details>
+</section>
