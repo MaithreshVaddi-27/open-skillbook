@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verification tests for ai-slop-cleaner, api-contract-and-security-audit,
+"""Automated verification tests for zero-slop, api-contract-and-security-audit,
 change-verification-gate, and root-cause-debugger.
 """
 
@@ -17,10 +17,10 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
-SLOP_SCANNER = SKILLS_DIR / "ai-slop-cleaner" / "scripts" / "scan_slop.py"
+CRAFT_CHECKER = SKILLS_DIR / "zero-slop" / "scripts" / "check_craft.py"
 
 NEW_SKILLS = [
-    "ai-slop-cleaner",
+    "zero-slop",
     "api-contract-and-security-audit",
     "change-verification-gate",
     "root-cause-debugger",
@@ -66,7 +66,7 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
                 encoding="utf-8",
             )
             res = subprocess.run(
-                [sys.executable, str(SLOP_SCANNER), str(tpath), "--json"],
+                [sys.executable, str(CRAFT_CHECKER), str(tpath), "--json"],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -87,7 +87,7 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
             (tpath / "README.md").write_text("# Tool\n\nValidates JSON schemas in CI.\n", encoding="utf-8")
             (tpath / "main.py").write_text("def add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
             res = subprocess.run(
-                [sys.executable, str(SLOP_SCANNER), str(tpath), "--json"],
+                [sys.executable, str(CRAFT_CHECKER), str(tpath), "--json"],
                 capture_output=True,
                 text=True,
                 check=False,

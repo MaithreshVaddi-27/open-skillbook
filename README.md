@@ -91,14 +91,14 @@ Copy-Item -Recurse -Force open-skillbook\skills\* .agents\skills\
 | [web-data-viz-and-dashboards](skills/web-data-viz-and-dashboards/SKILL.md) | Data Viz & Dashboards | Chart vs. table selection, Okabe-Ito colorblind-safe palettes, SVG `<table>` fallbacks, `tabular-nums`, responsive tables, and edge data states. | Pure portable Markdown + lazy-loaded references. |
 | [responsive-and-i18n-layout](skills/responsive-and-i18n-layout/SKILL.md) | Layout & i18n | Intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, bidirectional icons, and WCAG `1.4.10` / `1.4.12` resilience. | Portable Markdown core + optional Python 3.9+ stdlib CSS auditor (`scripts/audit_css_layout.py`). |
 | [web-motion-engineering](skills/web-motion-engineering/SKILL.md) | Motion & A11y | Compositor-only animations, interruptible transitions, View Transitions API, skeleton timing, and `prefers-reduced-motion` / WCAG `2.2.2` / `2.3.1` compliance. | Pure portable Markdown + lazy-loaded references. |
-| [ai-slop-cleaner](skills/ai-slop-cleaner/SKILL.md) | Code & Content Quality | Detect and strip AI slop across prose, docs, code, comments, UI tropes, and commits while preserving facts, voice, and working code. | Portable Markdown core + optional Python 3.9+ stdlib scanner (`scripts/scan_slop.py`). |
+| [zero-slop](skills/zero-slop/SKILL.md) | Code & Content Quality | Eliminate synthetic AI filler across prose, docs, code, comments, UI tropes, and commits—delivering top-1% human-engineered output while preserving facts and working code. | Portable Markdown core + optional Python 3.9+ stdlib checker (`scripts/check_craft.py`). |
 | [api-contract-and-security-audit](skills/api-contract-and-security-audit/SKILL.md) | API & AppSec | REST/GraphQL/webhook contract design, RFC 9457 errors, cursor pagination, idempotency, and OWASP API Top 10 checks (`BOLA`, `SSRF`, HMAC webhooks). | Pure portable Markdown + starter JSON asset (`assets/problem-details.example.json`). |
 | [change-verification-gate](skills/change-verification-gate/SKILL.md) | Engineering QA | Strict pre-completion / pre-PR gate verifying diff scope, trust boundaries, silent failures, behavioral tests, and fresh post-edit command proof. | Pure portable Markdown + lazy-loaded references. |
 | [root-cause-debugger](skills/root-cause-debugger/SKILL.md) | Debugging & Reliability | Evidence-first Reproduce → Isolate → Trace → Fix Once → Prove Regression debugging workflow across languages and test suites. | Pure portable Markdown + lazy-loaded references. |
 
 ## Cross-OS Notes (macOS, Windows, Linux)
 
-- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`, `audit_css_layout.py`, `check_craft.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 - **Consistent line endings:** `.gitattributes` normalizes text files to LF across Windows, macOS, and Linux.
 - **3-OS CI verification:** [validate.yml](.github/workflows/validate.yml) runs specification checks and unit tests on `ubuntu-latest`, `macos-latest`, and `windows-latest`.
 
@@ -112,7 +112,6 @@ open-skillbook/
 │   └── workflows/
 │       └── validate.yml                  # Ubuntu + macOS + Windows CI matrix
 ├── skills/                               # Discoverable by skills.sh & Agent Skills loaders
-│   ├── ai-slop-cleaner/
 │   ├── api-contract-and-security-audit/
 │   ├── change-verification-gate/
 │   ├── design-tokens-architect/
@@ -122,7 +121,8 @@ open-skillbook/
 │   ├── ux-writing-and-microcopy/
 │   ├── web-data-viz-and-dashboards/
 │   ├── web-motion-engineering/
-│   └── website-launch-readiness/
+│   ├── website-launch-readiness/
+│   └── zero-slop/
 ├── scripts/
 │   └── validate_skills.py                # Agent Skills spec, link & portability linter
 ├── tests/                                # Automated verification suites

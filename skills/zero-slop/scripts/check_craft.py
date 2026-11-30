@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scan_slop.py: Zero-dependency static AI-slop detector for prose (Markdown) and code.
+"""check_craft.py: Zero-dependency static detector for synthetic AI filler in prose and code.
 
 Scans Markdown outside fenced code blocks for stock AI-writing tells, and scans
 source code for swallowed exceptions, unfinished stubs, debug dumps, and narrator comments.
@@ -120,7 +120,7 @@ def scan_target(target: Path) -> list[SlopFinding]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Static AI-slop detector for prose and code.")
+    parser = argparse.ArgumentParser(description="Static craft checker for synthetic prose and code patterns.")
     parser.add_argument("target", type=Path, help="File or directory to scan.")
     parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     args = parser.parse_args(argv)
@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps({"count": len(findings), "findings": [asdict(f) for f in findings]}, indent=2))
     else:
-        print(f"AI Slop Scan: {len(findings)} finding(s)")
+        print(f"Craft Check: {len(findings)} finding(s)")
         for f in findings:
             print(f"[{f.severity}] ({f.surface}/{f.rule}) {f.location} -- {f.message}")
 

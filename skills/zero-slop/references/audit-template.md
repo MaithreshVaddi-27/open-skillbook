@@ -1,14 +1,14 @@
-# AI Slop Audit & Cleanup Report Template
+# Zero Slop Audit & Polish Report Template
 
 Use this structure in `audit` mode or as a summary after `clean` mode.
 
 ```markdown
-# AI Slop Audit & Cleanup Report
+# Zero Slop Audit & Polish Report
 
 - **Target:** `<files, repo path, or pasted text>`
 - **Mode:** `Audit (Read-Only) | Clean (In-Place)`
 - **Surfaces Inspected:** `<Prose/Docs | Code/Comments | UI | Commits>`
-- **Verification Tool:** `<scripts/scan_slop.py | Static Inspection>`
+- **Verification Tool:** `<scripts/check_craft.py | Static Inspection>`
 
 ---
 
