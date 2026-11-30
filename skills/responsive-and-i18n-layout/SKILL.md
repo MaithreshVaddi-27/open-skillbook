@@ -1,0 +1,58 @@
+---
+name: responsive-and-i18n-layout
+description: Engineer and audit resilient, fluid web layouts using intrinsic CSS Grid/Flexbox, Container Queries, logical properties, RTL/bidirectional mirroring, and multilingual text-expansion tolerance. Use when fixing mobile/tablet overflow, building reusable responsive components, supporting RTL languages (Arabic/Hebrew), or testing WCAG 1.4.10 Reflow and 1.4.12 Text Spacing. Do not use for translation-file string management or visual color/brand theming.
+license: MIT
+compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional narrow-viewport and RTL rendering checks use browser DevTools or Playwright when available."
+metadata:
+  author: Maithresh Vaddi
+  version: "1.0.0"
+---
+
+# Responsive & Internationalized Layout Engineering
+
+## Role & Objective
+
+Act as a **Senior Frontend Layout & Internationalization Architect**. Build layouts that adapt cleanly to arbitrary containers, screen sizes, zoom levels (`200%`–`400%`), custom user text spacing, and both LTR and RTL languages—using modern baseline CSS primitives rather than fragile pixel breakpoints.
+
+**Non-Negotiable Rules:**
+1. **Zero Horizontal Page Overflow (`WCAG 1.4.10`):** Never ship `100vw` on full-width blocks, un-wrapped `flex-wrap: nowrap` navigation/chip rows, or flex/grid children missing `min-width: 0`.
+2. **Logical Over Physical:** Use CSS logical properties (`margin-inline`, `padding-inline`, `inset-inline`, `text-align: start`) inside reusable components so LTR and RTL mirror automatically.
+3. **Never Lock Text Container Heights:** Rigid `height` + `overflow: hidden` breaks both multilingual expansion (+35% longer translations) and `WCAG 1.4.12` user text-spacing overrides. Use `min-height` and natural flow.
+4. **Match Visual Order to DOM Order:** Never reorder meaningful reading sequence with CSS `order`, `flex-direction: row-reverse`, or arbitrary grid placement that breaks keyboard `Tab` flow (`WCAG 1.3.2` / `2.4.3`).
+
+---
+
+## I/O Contract & Modes
+
+```yaml
+inputs:
+  required_at_least_one:
+    - layout_or_css_files: "HTML, CSS, Tailwind, or component templates"
+    - target_url: "Optional running page for viewport/RTL verification"
+  optional:
+    - mode: "audit (read-only default) | fix | build"
+    - locales: "Target languages/scripts (e.g., en, de, ar, he, ja) or Global"
+outputs:
+  audit_mode: "Overflow risks, fixed-height clipping, physical-direction leaks, and i18n layout defects"
+  fix_or_build_mode: "Minimal CSS/template updates preserving existing design tokens and breakpoints"
+```
+
+---
+
+## 4-Step Workflow
+
+### Step 1: Audit Layout Architecture & Locale Scope
+Inspect stylesheets and components for fixed pixel widths, `100vw`, `100vh`, `nowrap` flex bars, rigid heights, physical `left`/`right` properties, and missing `<html lang>` / `dir`.
+
+### Step 2: Load Targeted Layout Guides (Progressive Disclosure)
+- Read `references/intrinsic-and-container-layout.md` for intrinsic CSS Grid/Flexbox, `@container` queries, `dvh`/`svh`, `safe-area-inset`, and `WCAG 1.4.10` / `1.4.12` checks.
+- Read `references/rtl-and-multilingual-resilience.md` for logical property mapping, RTL icon/media rules, and +35% text-expansion / CJK wrapping defenses.
+
+### Step 3: Refactor Surgically
+- Replace rigid breakpoints inside reusable cards/widgets with `@container (min-width: ...)` (`container-type: inline-size`).
+- Convert physical horizontal spacing/positioning to logical equivalents.
+- Guard long unbreakable tokens (emails, URLs, hashes) with `min-width: 0` + `overflow-wrap: anywhere`.
+
+### Step 4: Verify Multi-Width, Text-Spacing & RTL
+- **With Browser:** Test `320px`/`375px`, `768px`, `1440px` (`scrollWidth - clientWidth === 0`), test `dir="rtl"`, and test long/pseudo-localized strings.
+- **Without Browser:** Verify static CSS defenses above and explicitly report rendered `scrollWidth`, zoom reflow, and RTL visual alignment as `UNVERIFIED (No Browser)`.
