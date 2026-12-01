@@ -28,6 +28,9 @@ jobs:
       - name: Validate Agent Skills specification
         run: python scripts/validate_skills.py
 
+      - name: Validate benchmark cases coverage
+        run: python evals/score_ablation.py
+
       - name: Audit workflows cleanly with repo security linter
         run: python skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py .
 

@@ -1,11 +1,15 @@
 # Open Skillbook
 
-Portable skills for coding agents across UI/UX, web launch, RAG, backend databases, AppSec, testing, and SRE. Built on the [Agent Skills specification](https://agentskills.io) and installed with `npx skills` via [skills.sh](https://skills.sh/).
+[![Validate Skills](https://github.com/MaithreshVaddi-27/open-skillbook/actions/workflows/validate.yml/badge.svg)](https://github.com/MaithreshVaddi-27/open-skillbook/actions/workflows/validate.yml)
+[![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-spec_compliant-2ea44f)](https://agentskills.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Portable skills for coding agents across UI/UX, web launch, RAG/evals, backend/DB, security/IaC, testing/E2E, and SRE. Built on the [Agent Skills specification](https://agentskills.io) and installed with `npx skills` via [skills.sh](https://skills.sh/).
 
 Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 20 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
 
 > [!NOTE]
-> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 30 skills, 46 unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 30 skills, 30 golden eval cases, 49 unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
@@ -154,20 +158,23 @@ open-skillbook/
 │   ├── backend/                          # database-and-migration-safety, resilient-backend-workflows, realtime-streaming-and-ws, feature-flags-and-experimentation, payments-ledger-and-billing-safety, observability-and-slo-engineering
 │   ├── security/                         # api-contract-and-security-audit, auth-session-and-rbac-architect, file-uploads-and-storage-safety, ai-agent-and-llm-security, cicd-and-container-hardening, iac-and-kubernetes-hardening
 │   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
+├── evals/                                # 30-case ablation suite (cases.jsonl) + score_ablation.py
 ├── scripts/validate_skills.py            # Recursive spec, link, duplicate-name & manifest validator
-├── tests/                                # Automated unit & script tests (46 checks)
+├── tests/                                # Automated unit & script tests (49 checks)
 ├── AGENTS.md
-└── CONTRIBUTING.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── SECURITY.md
 ```
 
 ## Local Verification
 
 ```bash
 # macOS / Linux
-python3 scripts/validate_skills.py && python3 -m unittest discover -s tests -v
+python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 -m unittest discover -s tests -v
 
 # Windows (PowerShell)
-py -3 scripts/validate_skills.py; if ($?) { py -3 -m unittest discover -s tests -v }
+py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
 All 20 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows). Released under the [MIT License](LICENSE).
