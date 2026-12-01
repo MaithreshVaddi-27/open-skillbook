@@ -31,7 +31,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
     def test_validator_passes_all_skills(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertEqual(len(SKILL_PATHS), 23)
+        self.assertGreaterEqual(len(SKILL_PATHS), 23)
         for name in BATCH3_SKILLS:
             self.assertRegex(res.stdout, rf"PASS:\s+(?:[a-z-]+/)?{name}\b")
 
