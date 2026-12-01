@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+SKILL_PATHS = {p.parent.name: p.parent for p in SKILLS_DIR.rglob("SKILL.md")}
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
 
 BATCH3_SKILLS = [
@@ -27,16 +28,17 @@ BATCH3_SKILLS = [
 
 
 class InvariantAndOpsSkillsTests(unittest.TestCase):
-    def test_validator_passes_all_22_skills(self) -> None:
+    def test_validator_passes_all_skills(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+        self.assertEqual(len(SKILL_PATHS), 23)
         for name in BATCH3_SKILLS:
-            self.assertIn(f"PASS: {name}", res.stdout)
+            self.assertRegex(res.stdout, rf"PASS:\s+(?:[a-z-]+/)?{name}\b")
 
     def test_portability_line_budget_and_templates(self) -> None:
         forbidden = ["CLAUDE_SKILL_DIR", "AskUserQuestionTool", "/ss-", "~/.claude", "KIT_MISSING"]
         for name in BATCH3_SKILLS:
-            sdir = SKILLS_DIR / name
+            sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds compact target")
             self.assertIn("## Examples", text)
@@ -46,7 +48,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
                 self.assertNotIn(marker, text)
 
     def test_audit_auth_detects_jwt_cookie_and_compare_hazards(self) -> None:
-        script = SKILLS_DIR / "auth-session-and-rbac-architect" / "scripts" / "audit_auth.py"
+        script = SKILL_PATHS["auth-session-and-rbac-architect"] / "scripts" / "audit_auth.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bad = tpath / "auth.py"
@@ -74,7 +76,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
     def test_audit_pipeline_and_docker_detects_pwn_request_and_layer_secrets(self) -> None:
-        script = SKILLS_DIR / "cicd-and-container-hardening" / "scripts" / "audit_pipeline_and_docker.py"
+        script = SKILL_PATHS["cicd-and-container-hardening"] / "scripts" / "audit_pipeline_and_docker.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             wf = tpath / ".github" / "workflows" / "pr.yml"
@@ -120,7 +122,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
     def test_check_money_safety_detects_float_and_client_price(self) -> None:
-        script = SKILLS_DIR / "payments-ledger-and-billing-safety" / "scripts" / "check_money_safety.py"
+        script = SKILL_PATHS["payments-ledger-and-billing-safety"] / "scripts" / "check_money_safety.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bad = tpath / "checkout.ts"
@@ -145,7 +147,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
     def test_audit_tests_flags_tautology_skips_and_sleep(self) -> None:
-        script = SKILLS_DIR / "behavioral-test-and-mutation-audit" / "scripts" / "audit_tests.py"
+        script = SKILL_PATHS["behavioral-test-and-mutation-audit"] / "scripts" / "audit_tests.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bad = tpath / "test_bad.py"
@@ -169,7 +171,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
     def test_audit_perf_hazards_ast_sync_in_async(self) -> None:
-        script = SKILLS_DIR / "performance-and-concurrency-laws" / "scripts" / "audit_perf_hazards.py"
+        script = SKILL_PATHS["performance-and-concurrency-laws"] / "scripts" / "audit_perf_hazards.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bad = tpath / "svc.py"
@@ -196,7 +198,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
     def test_check_data_hazards_encoding_utcnow_and_sort(self) -> None:
-        script = SKILLS_DIR / "data-correctness-and-invariants" / "scripts" / "check_data_hazards.py"
+        script = SKILL_PATHS["data-correctness-and-invariants"] / "scripts" / "check_data_hazards.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             (tpath / "io_bad.py").write_text(

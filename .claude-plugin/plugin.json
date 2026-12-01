@@ -1,0 +1,37 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "open-skillbook",
+  "version": "1.0.0",
+  "description": "23 cross-agent skills across UI/UX, web launch, RAG, backend/DB, security, testing, and SRE with optional Python stdlib linters.",
+  "author": {
+    "name": "Maithresh Vaddi",
+    "url": "https://github.com/MaithreshVaddi-27"
+  },
+  "repository": "https://github.com/MaithreshVaddi-27/open-skillbook",
+  "license": "MIT",
+  "skills": [
+    "./skills/ui-ux/ui-ux-laws",
+    "./skills/ui-ux/ux-writing-and-microcopy",
+    "./skills/ui-ux/design-tokens-architect",
+    "./skills/web/website-launch-readiness",
+    "./skills/web/responsive-and-i18n-layout",
+    "./skills/web/web-data-viz-and-dashboards",
+    "./skills/web/web-motion-engineering",
+    "./skills/rag/rag-and-retrieval-architect",
+    "./skills/backend/database-and-migration-safety",
+    "./skills/backend/resilient-backend-workflows",
+    "./skills/backend/payments-ledger-and-billing-safety",
+    "./skills/backend/observability-and-slo-engineering",
+    "./skills/security/api-contract-and-security-audit",
+    "./skills/security/auth-session-and-rbac-architect",
+    "./skills/security/ai-agent-and-llm-security",
+    "./skills/security/cicd-and-container-hardening",
+    "./skills/engineering/using-skillbook",
+    "./skills/engineering/change-verification-gate",
+    "./skills/engineering/root-cause-debugger",
+    "./skills/engineering/behavioral-test-and-mutation-audit",
+    "./skills/engineering/performance-and-concurrency-laws",
+    "./skills/engineering/data-correctness-and-invariants",
+    "./skills/engineering/zero-slop"
+  ]
+}

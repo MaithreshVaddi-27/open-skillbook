@@ -164,22 +164,75 @@ def validate_skill(skill_dir: Path) -> list[str]:
     return errors
 
 
+def discover_skill_dirs(skills_root: Path) -> tuple[list[Path], list[str]]:
+    """Discover skill folders up to 1 category level deep under skills/, detecting stray folders/duplicates."""
+    skill_dirs: list[Path] = []
+    errors: list[str] = []
+    seen_names: dict[str, Path] = {}
+
+    for entry in sorted(skills_root.iterdir()):
+        if not entry.is_dir() or entry.name.startswith("."):
+            continue
+        if (entry / "SKILL.md").is_file():
+            candidates = [entry]
+        else:
+            candidates = sorted(p for p in entry.iterdir() if p.is_dir() and not p.name.startswith("."))
+            if not candidates:
+                errors.append(f"{entry.name}: Category directory under skills/ has no skill subdirectories")
+                continue
+        for c in candidates:
+            if c.name in seen_names:
+                errors.append(f"{c.name}: Duplicate skill folder also exists at {seen_names[c.name].relative_to(ROOT)}")
+            else:
+                seen_names[c.name] = c
+                skill_dirs.append(c)
+    return skill_dirs, errors
+
+
+def validate_plugin_manifest(skill_dirs: list[Path]) -> list[str]:
+    """Verify optional .claude-plugin/plugin.json references valid skill paths cleanly."""
+    manifest = ROOT / ".claude-plugin" / "plugin.json"
+    if not manifest.is_file():
+        return []
+    errors: list[str] = []
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f".claude-plugin/plugin.json: Invalid JSON ({exc})"]
+    declared = data.get("skills", [])
+    if not isinstance(declared, list):
+        return [".claude-plugin/plugin.json: `skills` must be a JSON list"]
+    resolved_set = {p.resolve() for p in skill_dirs}
+    seen: set[Path] = set()
+    for rel in declared:
+        target = (ROOT / rel).resolve()
+        if not (target / "SKILL.md").is_file():
+            errors.append(f".claude-plugin/plugin.json: Referenced skill path `{rel}` lacks SKILL.md")
+        seen.add(target)
+    missing = resolved_set - seen
+    for m in sorted(missing):
+        errors.append(f".claude-plugin/plugin.json: Missing skill registration `{m.relative_to(ROOT).as_posix()}`")
+    return errors
+
+
 def main() -> int:
     if not SKILLS_DIR.is_dir():
         print(f"ERROR: Missing skills directory at {SKILLS_DIR}", file=sys.stderr)
         return 1
-    skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir())
-    if not skill_dirs:
+    skill_dirs, discovery_errors = discover_skill_dirs(SKILLS_DIR)
+    if not skill_dirs and not discovery_errors:
         print("ERROR: No skill directories found under skills/", file=sys.stderr)
         return 1
 
-    all_errors: list[str] = []
+    all_errors: list[str] = list(discovery_errors)
     for sdir in skill_dirs:
         errs = validate_skill(sdir)
         if errs:
             all_errors.extend(errs)
         else:
-            print(f"PASS: {sdir.name}")
+            print(f"PASS: {sdir.relative_to(SKILLS_DIR).as_posix()}")
+
+    all_errors.extend(validate_plugin_manifest(skill_dirs))
 
     if all_errors:
         for err in all_errors:

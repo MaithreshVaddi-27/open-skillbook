@@ -15,8 +15,9 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+SKILL_PATHS = {p.parent.name: p.parent for p in SKILLS_DIR.rglob("SKILL.md")}
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
-CHECK_TOKENS = SKILLS_DIR / "design-tokens-architect" / "scripts" / "check_tokens.py"
+CHECK_TOKENS = SKILL_PATHS["design-tokens-architect"] / "scripts" / "check_tokens.py"
 
 SPEC = importlib.util.spec_from_file_location("check_tokens", CHECK_TOKENS)
 assert SPEC and SPEC.loader
@@ -38,12 +39,12 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         for name in DESIGN_SKILLS:
-            self.assertIn(f"PASS: {name}", res.stdout)
+            self.assertRegex(res.stdout, rf"PASS:\s+(?:[a-z-]+/)?{name}\b")
 
     def test_portability_and_line_budget(self) -> None:
         forbidden = ["CLAUDE_SKILL_DIR", "AskUserQuestionTool", "/ss-", "~/.claude", "KIT_MISSING"]
         for name in DESIGN_SKILLS:
-            text = (SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8")
+            text = (SKILL_PATHS[name] / "SKILL.md").read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md too long")
             self.assertIn("## Examples", text, f"{name} missing ## Examples")
             self.assertIn("## Limitations", text, f"{name} missing ## Limitations")
@@ -123,25 +124,25 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         self.assertTrue(any("Circular alias" in e for e in errors))
 
     def test_domain_accuracy_markers_across_references(self) -> None:
-        writing = (SKILLS_DIR / "ux-writing-and-microcopy" / "references" / "copy-formulas.md").read_text(encoding="utf-8")
+        writing = (SKILL_PATHS["ux-writing-and-microcopy"] / "references" / "copy-formulas.md").read_text(encoding="utf-8")
         self.assertIn("What -> Why -> How", writing)
         self.assertIn("WCAG 3.3.4", writing)
 
-        viz = (SKILLS_DIR / "web-data-viz-and-dashboards" / "references" / "chart-selection-and-palettes.md").read_text(encoding="utf-8")
+        viz = (SKILL_PATHS["web-data-viz-and-dashboards"] / "references" / "chart-selection-and-palettes.md").read_text(encoding="utf-8")
         for hex_code in ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#000000"]:
             self.assertIn(hex_code, viz)
 
-        layout = (SKILLS_DIR / "responsive-and-i18n-layout" / "references" / "intrinsic-and-container-layout.md").read_text(encoding="utf-8")
+        layout = (SKILL_PATHS["responsive-and-i18n-layout"] / "references" / "intrinsic-and-container-layout.md").read_text(encoding="utf-8")
         self.assertIn("@container", layout)
         self.assertIn("1.4.12", layout)
 
-        motion = (SKILLS_DIR / "web-motion-engineering" / "references" / "reduced-motion-and-accessibility.md").read_text(encoding="utf-8")
+        motion = (SKILL_PATHS["web-motion-engineering"] / "references" / "reduced-motion-and-accessibility.md").read_text(encoding="utf-8")
         self.assertIn("prefers-reduced-motion: reduce", motion)
         self.assertIn("2.2.2 Pause, Stop, Hide", motion)
         self.assertIn("2.3.1 Three Flashes", motion)
 
     def test_bundled_token_assets_pass_wcag_aa(self) -> None:
-        assets_dir = SKILLS_DIR / "design-tokens-architect" / "assets"
+        assets_dir = SKILL_PATHS["design-tokens-architect"] / "assets"
         res = subprocess.run(
             [
                 sys.executable,
@@ -179,10 +180,10 @@ class DesignSkillsSuiteTests(unittest.TestCase):
 
     def test_audit_templates_and_css_layout_auditor(self) -> None:
         for name in DESIGN_SKILLS:
-            self.assertTrue((SKILLS_DIR / name / "references" / "audit-template.md").is_file())
-        self.assertTrue((SKILLS_DIR / "website-launch-readiness" / "references" / "stack-remediation-recipes.md").is_file())
+            self.assertTrue((SKILL_PATHS[name] / "references" / "audit-template.md").is_file())
+        self.assertTrue((SKILL_PATHS["website-launch-readiness"] / "references" / "stack-remediation-recipes.md").is_file())
 
-        css_auditor = SKILLS_DIR / "responsive-and-i18n-layout" / "scripts" / "audit_css_layout.py"
+        css_auditor = SKILL_PATHS["responsive-and-i18n-layout"] / "scripts" / "audit_css_layout.py"
         with tempfile.TemporaryDirectory() as tmp:
             bad_css = Path(tmp) / "bad.css"
             bad_css.write_text(

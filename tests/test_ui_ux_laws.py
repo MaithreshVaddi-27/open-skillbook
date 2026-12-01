@@ -9,7 +9,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / "skills" / "ui-ux-laws"
+SKILLS_DIR = ROOT / "skills"
+SKILL_DIR = SKILLS_DIR / "ui-ux" / "ui-ux-laws"
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
 
 REQUIRED_20_LAWS = [
@@ -48,7 +49,7 @@ class UiUxLawsTests(unittest.TestCase):
     def test_validator_passes(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertIn("PASS: ui-ux-laws", res.stdout)
+        self.assertRegex(res.stdout, r"PASS:\s+(?:ui-ux/)?ui-ux-laws\b")
 
     def test_skill_md_compact_and_portable(self) -> None:
         skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")

@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+SKILL_PATHS = {p.parent.name: p.parent for p in SKILLS_DIR.rglob("SKILL.md")}
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
 
 CROSS_DOMAIN_SKILLS = [
@@ -24,10 +25,10 @@ CROSS_DOMAIN_SKILLS = [
     "observability-and-slo-engineering",
 ]
 
-EVAL_RETRIEVAL = SKILLS_DIR / "rag-and-retrieval-architect" / "scripts" / "eval_retrieval.py"
-LINT_MIGRATIONS = SKILLS_DIR / "database-and-migration-safety" / "scripts" / "lint_migrations.py"
-AUDIT_AGENT = SKILLS_DIR / "ai-agent-and-llm-security" / "scripts" / "audit_agent_surface.py"
-CHECK_TELEMETRY = SKILLS_DIR / "observability-and-slo-engineering" / "scripts" / "check_telemetry.py"
+EVAL_RETRIEVAL = SKILL_PATHS["rag-and-retrieval-architect"] / "scripts" / "eval_retrieval.py"
+LINT_MIGRATIONS = SKILL_PATHS["database-and-migration-safety"] / "scripts" / "lint_migrations.py"
+AUDIT_AGENT = SKILL_PATHS["ai-agent-and-llm-security"] / "scripts" / "audit_agent_surface.py"
+CHECK_TELEMETRY = SKILL_PATHS["observability-and-slo-engineering"] / "scripts" / "check_telemetry.py"
 
 
 class CrossDomainSkillsTests(unittest.TestCase):
@@ -35,12 +36,12 @@ class CrossDomainSkillsTests(unittest.TestCase):
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         for name in CROSS_DOMAIN_SKILLS:
-            self.assertIn(f"PASS: {name}", res.stdout)
+            self.assertRegex(res.stdout, rf"PASS:\s+(?:[a-z-]+/)?{name}\b")
 
     def test_portability_line_budget_and_templates(self) -> None:
         forbidden = ["CLAUDE_SKILL_DIR", "AskUserQuestionTool", "/ss-", "~/.claude", "KIT_MISSING"]
         for name in CROSS_DOMAIN_SKILLS:
-            sdir = SKILLS_DIR / name
+            sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds compact target")
             self.assertIn("## Examples", text)
@@ -50,7 +51,7 @@ class CrossDomainSkillsTests(unittest.TestCase):
                 self.assertNotIn(marker, text)
 
     def test_eval_retrieval_metrics_and_tenant_leak_detection(self) -> None:
-        fixture = SKILLS_DIR / "rag-and-retrieval-architect" / "assets" / "retrieval-eval.example.json"
+        fixture = SKILL_PATHS["rag-and-retrieval-architect"] / "assets" / "retrieval-eval.example.json"
         clean = subprocess.run(
             [sys.executable, str(EVAL_RETRIEVAL), "--eval", str(fixture), "--k", "5", "--min-recall", "0.9", "--json"],
             capture_output=True,

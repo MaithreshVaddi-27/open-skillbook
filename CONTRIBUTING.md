@@ -1,16 +1,17 @@
 # Contributing to Open Skillbook
 
-Every skill in `skills/` must be **model-agnostic**, **agent-agnostic**, and verified before committing.
+Every skill under `skills/<category>/<skill-name>/` must be **model-agnostic**, **agent-agnostic**, and verified before committing.
 
 ## Structure Standards
-- Keep skills flat under `skills/<skill-name>/SKILL.md` so cross-agent loaders discover them automatically.
-- Follow both the [Agent Skills specification](https://agentskills.io) and strict `skill-creator` frontmatter compatibility:
-  - Top-level frontmatter keys: `name`, `description`, `license`, `metadata` (place `compatibility` under `metadata.compatibility` so strict validators like `quick_validate.py` also pass).
-  - `name`: lowercase alphanumeric + single hyphens (`<=64` chars), matching the folder name.
-  - `description`: clear WHAT + WHEN + negative triggers (`<=1024` chars, no `<` or `>`).
-  - Include `## Examples` (realistic input/output pairs) and `Limitations` in `SKILL.md`, and place deep domain rules in `references/`.
+- Organize skills one category level deep under `skills/` (`ui-ux`, `web`, `rag`, `backend`, `security`, `engineering`) so `npx skills` (`skills.sh`) and cross-agent loaders discover every `SKILL.md` automatically.
+- Keep `.claude-plugin/plugin.json` in sync when adding, renaming, or moving skills.
+- Follow both the [Agent Skills specification](https://agentskills.io) and strict `skill-creator` frontmatter rules:
+  - Top-level frontmatter keys: `name`, `description`, `license`, `allowed-tools`, `metadata` (place `compatibility` under `metadata.compatibility`).
+  - `name`: lowercase alphanumeric + single hyphens (`<=64` chars), matching the leaf skill directory name and unique across all categories.
+  - `description`: crisp WHAT + `Use when...` triggers + negative `Do not use...` scope (`<=1024` chars, no `<` or `>`).
+  - Include `## Examples` (realistic input/output pairs), `Limitations`, and `references/audit-template.md` (or `references/*-template.md`) in `SKILL.md`, pushing deep details to `references/`.
 - Avoid proprietary tool names, hardcoded home/editor paths (`~/.claude/`, `/Users/...`), and provider-specific prompt syntax in core workflows.
-- Isolate any optional script/browser integrations with documented zero-dependency fallbacks.
+- Isolate any optional Python helper scripts to Python 3.9+ stdlib only (no POSIX-only modules) with documented static fallbacks.
 
 ## Verification Before Commit
 

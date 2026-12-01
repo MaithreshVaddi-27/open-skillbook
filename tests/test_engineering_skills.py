@@ -16,10 +16,12 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+SKILL_PATHS = {p.parent.name: p.parent for p in SKILLS_DIR.rglob("SKILL.md")}
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
-CRAFT_CHECKER = SKILLS_DIR / "zero-slop" / "scripts" / "check_craft.py"
+CRAFT_CHECKER = SKILL_PATHS["zero-slop"] / "scripts" / "check_craft.py"
 
 NEW_SKILLS = [
+    "using-skillbook",
     "zero-slop",
     "api-contract-and-security-audit",
     "change-verification-gate",
@@ -28,16 +30,16 @@ NEW_SKILLS = [
 
 
 class EngineeringSkillsSuiteTests(unittest.TestCase):
-    def test_validator_passes_all_11_skills(self) -> None:
+    def test_validator_passes_all_skills(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         for name in NEW_SKILLS:
-            self.assertIn(f"PASS: {name}", res.stdout)
+            self.assertRegex(res.stdout, rf"PASS:\s+(?:[a-z-]+/)?{name}\b")
 
     def test_portability_examples_limitations_and_templates(self) -> None:
         forbidden = ["CLAUDE_SKILL_DIR", "AskUserQuestionTool", "/ss-", "~/.claude", "KIT_MISSING"]
         for name in NEW_SKILLS:
-            sdir = SKILLS_DIR / name
+            sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds compact line target")
             self.assertIn("## Examples", text)
@@ -104,10 +106,16 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
             self.assertEqual(json.loads(res.stdout)["count"], 0)
 
     def test_problem_details_asset_is_valid_rfc9457(self) -> None:
-        asset = SKILLS_DIR / "api-contract-and-security-audit" / "assets" / "problem-details.example.json"
+        asset = SKILL_PATHS["api-contract-and-security-audit"] / "assets" / "problem-details.example.json"
         data = json.loads(asset.read_text(encoding="utf-8"))
         for key in ("type", "title", "status", "detail", "errors"):
             self.assertIn(key, data)
+
+    def test_using_skillbook_routes_every_domain_skill(self) -> None:
+        router = (SKILL_PATHS["using-skillbook"] / "SKILL.md").read_text(encoding="utf-8")
+        for skill_name in SKILL_PATHS:
+            if skill_name != "using-skillbook":
+                self.assertIn(skill_name, router, f"Router missing skill: {skill_name}")
 
 
 if __name__ == "__main__":

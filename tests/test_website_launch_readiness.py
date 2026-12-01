@@ -15,7 +15,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / "skills" / "website-launch-readiness"
+SKILL_DIR = ROOT / "skills" / "web" / "website-launch-readiness"
 PROBE = SKILL_DIR / "scripts" / "preflight_probe.py"
 VALIDATOR = ROOT / "scripts" / "validate_skills.py"
 
