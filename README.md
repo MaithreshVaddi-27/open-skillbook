@@ -16,14 +16,35 @@ Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, f
 Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 30 automatically without extra flags.
 
 ```bash
-# Preview all 30 skills
+# Preview all 30 skills before installing
 npx skills add MaithreshVaddi-27/open-skillbook --list
 
 # Install interactively (pick skills, agents, and project vs. global scope)
 npx skills add MaithreshVaddi-27/open-skillbook
 
-# Install everything globally without prompts
+# Install everything globally without prompts (add --all for every detected agent)
 npx skills add MaithreshVaddi-27/open-skillbook -g -y
+```
+
+### Update, Upgrade & Manage
+
+`npx skills update` (alias `upgrade`) updates skills you already installed; to pull **brand-new skills added in newer releases** (such as the 7 skills added in `v1.1.0`), re-run `add` with `--skill '*'` or pick them interactively:
+
+```bash
+# Upgrade previously installed skills (project or global)
+npx skills update -p -y
+npx skills update -g -y
+npx skills upgrade -g -y              # `upgrade` is an alias for `update`
+
+# Upgrade one specific skill
+npx skills update ui-ux-laws
+
+# Add any new skills released since your last install (e.g. v1.0.0 -> v1.1.0)
+npx skills add MaithreshVaddi-27/open-skillbook -g -y --skill '*'
+
+# Inspect or remove installed skills
+npx skills list -g
+npx skills remove <skill-name>
 ```
 
 ### Role Presets (`--skill`)
@@ -167,7 +188,7 @@ open-skillbook/
 └── SECURITY.md
 ```
 
-## Local Verification
+## Local Verification & Benchmarks
 
 ```bash
 # macOS / Linux
@@ -177,4 +198,8 @@ python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3
 py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
-All 20 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows). Released under the [MIT License](LICENSE).
+All 20 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+
+- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.1.0`).
+- **Model Ablation Evals:** See [evals/README.md](evals/README.md) to benchmark any LLM with vs. without skills across the 30-case suite.
+- **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).
