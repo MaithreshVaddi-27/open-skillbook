@@ -1,0 +1,18 @@
+{
+  "queries": [
+    {
+      "id": "auth-err-code",
+      "tenant_id": "acme",
+      "relevant_ids": ["auth-errors#02", "oauth-pkce#01"],
+      "retrieved_ids": ["auth-errors#02", "rate-limits#01", "oauth-pkce#01", "faq#04", "billing#02"],
+      "retrieved_tenants": ["acme", "acme", "acme", "acme", "acme"]
+    },
+    {
+      "id": "webhook-hmac",
+      "tenant_id": "acme",
+      "relevant_ids": ["webhooks#03"],
+      "retrieved_ids": ["events#01", "webhooks#03", "retries#02", "faq#01", "orders#01"],
+      "retrieved_tenants": ["acme", "acme", "acme", "acme", "acme"]
+    }
+  ]
+}
