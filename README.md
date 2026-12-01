@@ -6,17 +6,17 @@
 
 Portable skills for coding agents across UI/UX, web launch, RAG/evals, backend/DB, security/IaC, testing/E2E, and SRE. Built on the [Agent Skills specification](https://agentskills.io) and installed with `npx skills` via [skills.sh](https://skills.sh/).
 
-Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 20 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
+Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 26 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
 
 > [!NOTE]
-> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 30 skills, 30 golden eval cases, 49 unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 36 skills, 36 golden eval cases, 57 unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
-Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 30 automatically without extra flags.
+Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 36 automatically without extra flags.
 
 ```bash
-# Preview all 30 skills before installing
+# Preview all 36 skills before installing
 npx skills add MaithreshVaddi-27/open-skillbook --list
 
 # Install interactively (pick skills, agents, and project vs. global scope)
@@ -28,7 +28,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -g -y
 
 ### Update, Upgrade & Manage
 
-`npx skills update` (alias `upgrade`) updates skills you already installed; to pull **brand-new skills added in newer releases** (such as the 7 skills added in `v1.1.0`), re-run `add` with `--skill '*'` or pick them interactively:
+`npx skills update` (alias `upgrade`) updates skills you already installed; to pull **brand-new skills added in newer releases** (such as the new skills in `v1.2.0`), re-run `add` with `--skill '*'` or pick them interactively:
 
 ```bash
 # Upgrade previously installed skills (project or global)
@@ -39,7 +39,7 @@ npx skills upgrade -g -y              # `upgrade` is an alias for `update`
 # Upgrade one specific skill
 npx skills update ui-ux-laws
 
-# Add any new skills released since your last install (e.g. v1.0.0 -> v1.1.0)
+# Add any new skills released since your last install (e.g. v1.0.0 -> v1.2.0)
 npx skills add MaithreshVaddi-27/open-skillbook -g -y --skill '*'
 
 # Inspect or remove installed skills
@@ -50,26 +50,28 @@ npx skills remove <skill-name>
 ### Role Presets (`--skill`)
 
 ```bash
-# Frontend, design systems & web launch
+# Frontend, accessibility, design systems & web launch
 npx skills add MaithreshVaddi-27/open-skillbook \
-  --skill using-skillbook --skill ui-ux-laws --skill design-tokens-architect \
-  --skill ux-writing-and-microcopy --skill responsive-and-i18n-layout \
-  --skill e2e-and-browser-testing --skill website-launch-readiness
+  --skill using-skillbook --skill ui-ux-laws --skill aria-widgets-and-keyboard-a11y \
+  --skill design-tokens-architect --skill ux-writing-and-microcopy \
+  --skill frontend-state-and-data-fetching --skill web-performance-and-cwv \
+  --skill responsive-and-i18n-layout --skill e2e-and-browser-testing --skill website-launch-readiness
 
-# RAG, AI evals & backend services
+# RAG, AI agents, evals & backend services
 npx skills add MaithreshVaddi-27/open-skillbook \
   --skill using-skillbook --skill rag-and-retrieval-architect --skill llm-eval-and-structured-outputs \
-  --skill ai-agent-and-llm-security --skill database-and-migration-safety \
-  --skill resilient-backend-workflows --skill realtime-streaming-and-ws \
-  --skill feature-flags-and-experimentation --skill observability-and-slo-engineering
+  --skill agent-context-and-tool-design --skill ai-agent-and-llm-security \
+  --skill database-and-migration-safety --skill resilient-backend-workflows \
+  --skill realtime-streaming-and-ws --skill feature-flags-and-experimentation \
+  --skill observability-and-slo-engineering --skill incident-postmortem-and-runbooks
 
-# Security, IaC, refactoring & QA
+# Security, IaC, refactoring, CLI & QA
 npx skills add MaithreshVaddi-27/open-skillbook \
   --skill using-skillbook --skill spec-grilling-and-safe-refactor \
   --skill api-contract-and-security-audit --skill auth-session-and-rbac-architect \
   --skill file-uploads-and-storage-safety --skill cicd-and-container-hardening \
-  --skill iac-and-kubernetes-hardening --skill root-cause-debugger \
-  --skill behavioral-test-and-mutation-audit --skill change-verification-gate
+  --skill iac-and-kubernetes-hardening --skill cli-and-sdk-ergonomics \
+  --skill root-cause-debugger --skill behavioral-test-and-mutation-audit --skill change-verification-gate
 ```
 
 ## Target Specific Agents
@@ -94,7 +96,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>
 
-- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 30 categorized skill folders for plugin/marketplace discovery while leaving `npx skills` as the default CLI path.
+- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 36 categorized skill folders for plugin/marketplace discovery while leaving `npx skills` as the default CLI path.
 - **Offline copy (macOS & Linux):**
   ```bash
   git clone https://github.com/MaithreshVaddi-27/open-skillbook.git
@@ -110,28 +112,32 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 
 </details>
 
-## Skill Catalog (30 Skills)
+## Skill Catalog (36 Skills)
 
-### UI/UX & Design Systems (`skills/ui-ux/`)
+### UI/UX, Accessibility & Design Systems (`skills/ui-ux/`)
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [ui-ux-laws](skills/ui-ux/ui-ux-laws/SKILL.md) | 6-tier conflict hierarchy, 20 UX laws, thumb zone, URL state, JIT permissions, WCAG 2.2 AA, dark-pattern bans. | Markdown rules + component matrix + browser/static fallback |
+| [aria-widgets-and-keyboard-a11y](skills/ui-ux/aria-widgets-and-keyboard-a11y/SKILL.md) | Native semantics, modal focus traps + `inert` + return focus, WAI-ARIA APG keys, pre-mounted `aria-live` regions. | Stdlib ARIA & focus auditor (`scripts/audit_aria_widgets.py`) |
 | [ux-writing-and-microcopy](skills/ui-ux/ux-writing-and-microcopy/SKILL.md) | Action-verb CTAs, What->Why->How error recovery, empty states, stake-matched undo/confirm, ICU i18n safety. | Markdown formulas + anti-confirmshaming rules |
 | [design-tokens-architect](skills/ui-ux/design-tokens-architect/SKILL.md) | 3-tier tokens (W3C DTCG 2025.10, OKLCH, CSS vars, Tailwind v4 `@theme`) and dark-mode inversion. | Stdlib contrast & alias checker (`scripts/check_tokens.py`) |
 
-### Web Architecture & Launch (`skills/web/`)
+### Web Architecture, Performance & Launch (`skills/web/`)
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [website-launch-readiness](skills/web/website-launch-readiness/SKILL.md) | 25-domain go-live audit covering headers, jurisdiction privacy, SEO, CWV, WCAG 2.2 AA, forms, and DNS/ops. | Stdlib SSRF-safe HTTP/TLS probe (`scripts/preflight_probe.py`) |
+| [frontend-state-and-data-fetching](skills/web/frontend-state-and-data-fetching/SKILL.md) | Server vs. client state boundaries, `AbortController` race cancellation, SSR hydration determinism, optimistic rollback. | Stdlib frontend state auditor (`scripts/audit_frontend_state.py`) |
+| [web-performance-and-cwv](skills/web/web-performance-and-cwv/SKILL.md) | Core Web Vitals (`LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`), eager hero priority, font/media geometry, bundle splitting. | Stdlib CWV & bundle auditor (`scripts/audit_web_perf.py`) |
 | [responsive-and-i18n-layout](skills/web/responsive-and-i18n-layout/SKILL.md) | Intrinsic Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, WCAG `1.4.10`/`1.4.12` checks. | Stdlib CSS layout linter (`scripts/audit_css_layout.py`) |
 | [web-data-viz-and-dashboards](skills/web/web-data-viz-and-dashboards/SKILL.md) | Chart selection, zero-baseline bars, Okabe-Ito colorblind palettes, SVG `<table>` parity, `tabular-nums`, edge states. | Accessible HTML/SVG starters (`assets/`) |
 | [web-motion-engineering](skills/web/web-motion-engineering/SKILL.md) | Compositor-only `transform`/`opacity` transitions, View Transitions API, delayed skeletons, reduced motion. | WCAG `2.2.2` / `2.3.1` safeguards |
 
-### RAG, Search & AI Evals (`skills/rag/`)
+### RAG, Agents & AI Evals (`skills/rag/`)
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [rag-and-retrieval-architect](skills/rag/rag-and-retrieval-architect/SKILL.md) | Structure-aware chunking, hybrid BM25+dense+RRF retrieval, tenant ACL pre-filters, reranking, grounded citations. | Stdlib eval & chunk auditor (`scripts/eval_retrieval.py`) |
 | [llm-eval-and-structured-outputs](skills/rag/llm-eval-and-structured-outputs/SKILL.md) | Constrained JSON Schema design, abstention hatches, zero few-shot eval leakage, swap-consistent LLM-as-judge, `pass^k`. | Stdlib JSONL eval suite auditor (`scripts/check_eval_suite.py`) |
+| [agent-context-and-tool-design](skills/rag/agent-context-and-tool-design/SKILL.md) | Workflow-consolidated tools, self-correcting error recovery, bounded payloads, observation masking, loss-safe compaction. | Stdlib tool-schema auditor (`scripts/audit_tool_schemas.py`) |
 
 ### Backend, Data, Realtime & SRE (`skills/backend/`)
 | Skill | Scope | Verification & Tooling |
@@ -142,6 +148,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 | [feature-flags-and-experimentation](skills/backend/feature-flags-and-experimentation/SKILL.md) | 4-flag separation, fail-safe defaults, SSR hydration snapshot, salted entity hashing, peeking & SRM guards. | Stdlib SRM chi-square & flag auditor (`scripts/check_srm_and_flags.py`) |
 | [payments-ledger-and-billing-safety](skills/backend/payments-ledger-and-billing-safety/SKILL.md) | Integer minor-unit/`Decimal` math (`JPY=0`), server pricing, webhook entitlements, out-of-order state guards, ledgers. | Stdlib money-safety checker (`scripts/check_money_safety.py`) |
 | [observability-and-slo-engineering](skills/backend/observability-and-slo-engineering/SKILL.md) | OTel trace correlation, secret-free JSON logs, metric cardinality budgets, RED/USE dashboards, SLO burn alerts. | Stdlib telemetry linter (`scripts/check_telemetry.py`) |
+| [incident-postmortem-and-runbooks](skills/backend/incident-postmortem-and-runbooks/SKILL.md) | Live SEV outage mitigation/rollback first, executable SRE runbooks, blameless postmortems, guardrail action items. | Stdlib incident/runbook auditor (`scripts/audit_postmortem.py`) |
 
 ### Security, AppSec & Cloud Infra (`skills/security/`)
 | Skill | Scope | Verification & Tooling |
@@ -162,6 +169,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 | [root-cause-debugger](skills/engineering/root-cause-debugger/SKILL.md) | Reproduce, instrument boundaries, trace backward, fix once, and prove regression across CI flakes and bugs. | Failure playbooks |
 | [behavioral-test-and-mutation-audit](skills/engineering/behavioral-test-and-mutation-audit/SKILL.md) | Mutant-flip coverage, boundary-only mocks, revert-to-verify proofs, algebraic properties, flake removal. | Stdlib AST test-hygiene auditor (`scripts/audit_tests.py`) |
 | [e2e-and-browser-testing](skills/engineering/e2e-and-browser-testing/SKILL.md) | Semantic locators, zero sleep/`networkidle` flakes, per-worker isolation, real-stack journeys, failure traces. | Stdlib E2E spec linter (`scripts/audit_e2e.py`) |
+| [cli-and-sdk-ergonomics](skills/engineering/cli-and-sdk-ergonomics/SKILL.md) | `stdout`/`stderr` separation, `--json` pipe safety, CI non-TTY prompt guards, `NO_COLOR`, POSIX exit codes. | Stdlib CLI ergonomics auditor (`scripts/audit_cli_ergonomics.py`) |
 | [performance-and-concurrency-laws](skills/engineering/performance-and-concurrency-laws/SKILL.md) | Async loop protection, bounded fan-out, shared connection pools, streaming I/O, linear data structures. | Stdlib AST/perf auditor (`scripts/audit_perf_hazards.py`) |
 | [data-correctness-and-invariants](skills/engineering/data-correctness-and-invariants/SKILL.md) | UTC past instants vs. `(wall_time, IANA)` schedules, UTF-8/grapheme bounds, `0`/falsy checks, CSV formulas, state machines. | Stdlib data-hazard checker (`scripts/check_data_hazards.py`) |
 | [zero-slop](skills/engineering/zero-slop/SKILL.md) | Cuts synthetic AI prose, narrator comments, swallowed errors, template UI clichés, and bloated commits. | Stdlib craft checker (`scripts/check_craft.py`) |
@@ -173,15 +181,15 @@ open-skillbook/
 ├── .claude-plugin/plugin.json            # Optional Claude Code plugin manifest
 ├── .github/workflows/validate.yml        # SHA-pinned 3-OS CI matrix
 ├── skills/
-│   ├── ui-ux/                            # ui-ux-laws, ux-writing-and-microcopy, design-tokens-architect
-│   ├── web/                              # website-launch-readiness, responsive-and-i18n-layout, web-data-viz-and-dashboards, web-motion-engineering
-│   ├── rag/                              # rag-and-retrieval-architect, llm-eval-and-structured-outputs
-│   ├── backend/                          # database-and-migration-safety, resilient-backend-workflows, realtime-streaming-and-ws, feature-flags-and-experimentation, payments-ledger-and-billing-safety, observability-and-slo-engineering
+│   ├── ui-ux/                            # ui-ux-laws, aria-widgets-and-keyboard-a11y, ux-writing-and-microcopy, design-tokens-architect
+│   ├── web/                              # website-launch-readiness, frontend-state-and-data-fetching, web-performance-and-cwv, responsive-and-i18n-layout, web-data-viz-and-dashboards, web-motion-engineering
+│   ├── rag/                              # rag-and-retrieval-architect, llm-eval-and-structured-outputs, agent-context-and-tool-design
+│   ├── backend/                          # database-and-migration-safety, resilient-backend-workflows, realtime-streaming-and-ws, feature-flags-and-experimentation, payments-ledger-and-billing-safety, observability-and-slo-engineering, incident-postmortem-and-runbooks
 │   ├── security/                         # api-contract-and-security-audit, auth-session-and-rbac-architect, file-uploads-and-storage-safety, ai-agent-and-llm-security, cicd-and-container-hardening, iac-and-kubernetes-hardening
-│   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
-├── evals/                                # 30-case ablation suite (cases.jsonl) + score_ablation.py
+│   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, cli-and-sdk-ergonomics, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
+├── evals/                                # 36-case ablation suite (cases.jsonl) + score_ablation.py
 ├── scripts/validate_skills.py            # Recursive spec, link, duplicate-name & manifest validator
-├── tests/                                # Automated unit & script tests (49 checks)
+├── tests/                                # Automated unit & script tests (57 checks)
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -198,8 +206,8 @@ python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3
 py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
-All 20 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+All 26 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 
-- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.1.0`).
+- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.2.0`).
 - **Model Ablation Evals:** See [evals/README.md](evals/README.md) to benchmark any LLM with vs. without skills across the 30-case suite.
 - **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).

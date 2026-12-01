@@ -1,6 +1,6 @@
 # Skill Benchmark & Ablation Evals
 
-This directory holds a reproducible 30-case benchmark suite (`cases.jsonl`) — one high-signal failure scenario for every skill in `open-skillbook` — plus an offline validation and paired-scoring utility (`score_ablation.py`).
+This directory holds a reproducible 36-case benchmark suite (`cases.jsonl`) — one high-signal failure scenario for every skill in `open-skillbook` — plus an offline validation and paired-scoring utility (`score_ablation.py`).
 
 ## What Runs in CI (Zero API Keys)
 

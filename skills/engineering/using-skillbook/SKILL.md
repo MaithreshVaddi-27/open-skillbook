@@ -27,20 +27,25 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | If the Task Touches... | Load Skill (Category) | What It Guarantees |
 | :--- | :--- | :--- |
 | **Screen UX, flows, forms, dark-pattern check** | `ui-ux-laws` (`ui-ux`) | 6-tier priority hierarchy, 20 laws, thumb zone, URL state |
+| **Modals, tabs, menus, comboboxes, live regions** | `aria-widgets-and-keyboard-a11y` (`ui-ux`) | Native semantics, focus traps, APG keys (`audit_aria_widgets.py`) |
 | **Buttons, errors, CTAs, empty states, i18n copy** | `ux-writing-and-microcopy` (`ui-ux`) | What->Why->How recovery, WCAG `3.3.4`, no confirmshaming |
 | **Colors, themes, OKLCH, DTCG, Tailwind `@theme`** | `design-tokens-architect` (`ui-ux`) | 3-tier isolation + deterministic contrast math (`check_tokens.py`) |
 | **Go-live readiness, SEO, headers, legal/CWV** | `website-launch-readiness` (`web`) | 25-domain evidence gate (`preflight_probe.py`) |
+| **SSR hydration, fetch races, optimistic mutations** | `frontend-state-and-data-fetching` (`web`) | `AbortController` races, snapshot rollback (`audit_frontend_state.py`) |
+| **LCP, INP, CLS, bundles, third-party scripts** | `web-performance-and-cwv` (`web`) | Hero priority, geometry, tree-shaking (`audit_web_perf.py`) |
 | **Mobile overflow, CSS Grid, `@container`, RTL** | `responsive-and-i18n-layout` (`web`) | `scrollWidth == 0`, logical properties (`audit_css_layout.py`) |
 | **Charts, KPI cards, dense data tables** | `web-data-viz-and-dashboards` (`web`) | Zero-baseline bars, Okabe-Ito palettes, `<table>` parity |
 | **CSS/JS motion, skeletons, `prefers-reduced-motion`** | `web-motion-engineering` (`web`) | Compositor-only `transform`/`opacity`, WCAG `2.2.2`/`2.3.1` |
 | **Vector/BM25 search, chunking, RAG evals, ACLs** | `rag-and-retrieval-architect` (`rag`) | Tenant pre-filters, RRF hybrid retrieval (`eval_retrieval.py`) |
 | **JSON schemas, LLM evals, LLM-as-judge** | `llm-eval-and-structured-outputs` (`rag`) | Constrained decoding, swap-consistent evals (`check_eval_suite.py`) |
+| **Agent tools, MCP schemas, context compaction** | `agent-context-and-tool-design` (`rag`) | Workflow consolidation, error recovery (`audit_tool_schemas.py`) |
 | **SQL indexes, `EXPLAIN`, locks, schema migrations** | `database-and-migration-safety` (`backend`) | Zero-downtime expand-contract (`lint_migrations.py`) |
 | **Queues, outbox, retries, caching, fencing locks** | `resilient-backend-workflows` (`backend`) | At-least-once idempotency, jitter + DLQ, stampede defense |
 | **WebSockets, SSE, live streams, reconnects** | `realtime-streaming-and-ws` (`backend`) | SSE vs WS fit, CSWSH Origin, jitter (`audit_realtime.py`) |
 | **Feature flags, kill switches, A/B experiments** | `feature-flags-and-experimentation` (`backend`) | Fail-safe defaults, SSR hydration, SRM math (`check_srm_and_flags.py`) |
 | **Stripe, checkout totals, subscriptions, ledgers** | `payments-ledger-and-billing-safety` (`backend`) | Minor-unit/`Decimal` math, `JPY=0`, webhook (`check_money_safety.py`) |
 | **OTel traces, structured logs, Prometheus, SLOs** | `observability-and-slo-engineering` (`backend`) | Zero secret logs, bounded labels (`check_telemetry.py`) |
+| **Live SEV outages, SRE runbooks, postmortems** | `incident-postmortem-and-runbooks` (`backend`) | Mitigate first, blameless guardrails (`audit_postmortem.py`) |
 | **REST/GraphQL specs, RFC 9457, OWASP API Top 10** | `api-contract-and-security-audit` (`security`) | BOLA/BFLA, SSRF, idempotency, HMAC webhooks |
 | **Login, OAuth2 PKCE, JWT, cookies, multi-tenant RBAC** | `auth-session-and-rbac-architect` (`security`) | Refresh family rotation, tenant isolation (`audit_auth.py`) |
 | **File uploads, archives, SVGs, presigned storage** | `file-uploads-and-storage-safety` (`security`) | Magic bytes, Zip Slip, pixel caps (`audit_upload_paths.py`) |
@@ -51,6 +56,7 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **Flaky tests, bugs, crashes, build regressions** | `root-cause-debugger` (`engineering`) | Reproduce -> Trace -> Fix Once -> Prove |
 | **Writing/auditing unit or integration tests** | `behavioral-test-and-mutation-audit` (`engineering`) | Anti-tautology, mutant flip (`audit_tests.py`) |
 | **Playwright/Cypress/Selenium browser E2E suites** | `e2e-and-browser-testing` (`engineering`) | Semantic locators, no sleeps, worker isolation (`audit_e2e.py`) |
+| **CLI tools, stdout/stderr pipes, `--json`, exit codes** | `cli-and-sdk-ergonomics` (`engineering`) | CI non-TTY safety, `NO_COLOR`, exits (`audit_cli_ergonomics.py`) |
 | **Slow loops, async event-loop blocks, OOMs** | `performance-and-concurrency-laws` (`engineering`) | Bounded fan-out, AST blocking check (`audit_perf_hazards.py`) |
 | **Timezones, DST, Unicode, CSV, zero/falsy bugs** | `data-correctness-and-invariants` (`engineering`) | UTC vs `(wall_time, IANA)`, UTF-8 (`check_data_hazards.py`) |
 | **Bloated READMEs, narrator comments, template slop** | `zero-slop` (`engineering`) | Top-1% human prose, code & commits (`check_craft.py`) |

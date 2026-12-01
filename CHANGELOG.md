@@ -2,6 +2,21 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- **6 new cross-domain skills & 6 Python 3.9+ stdlib auditors** (`30 -> 36` skills, `20 -> 26` scripts):
+  - `skills/web/frontend-state-and-data-fetching/` + `scripts/audit_frontend_state.py`
+  - `skills/web/web-performance-and-cwv/` + `scripts/audit_web_perf.py`
+  - `skills/ui-ux/aria-widgets-and-keyboard-a11y/` + `scripts/audit_aria_widgets.py`
+  - `skills/rag/agent-context-and-tool-design/` + `scripts/audit_tool_schemas.py`
+  - `skills/engineering/cli-and-sdk-ergonomics/` + `scripts/audit_cli_ergonomics.py`
+  - `skills/backend/incident-postmortem-and-runbooks/` + `scripts/audit_postmortem.py`
+- Expanded `evals/cases.jsonl` (`30 -> 36` cases covering 100% of skills) and added `tests/test_tier3_skills.py` (`57` total tests).
+
+### Changed
+- Updated `using-skillbook`, `references/skill-routing-map.md`, `.claude-plugin/plugin.json` (`1.2.0`), and `README.md` (`npx skills update`/`upgrade` commands and 36-skill catalog).
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
