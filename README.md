@@ -95,10 +95,15 @@ Copy-Item -Recurse -Force open-skillbook\skills\* .agents\skills\
 | [api-contract-and-security-audit](skills/api-contract-and-security-audit/SKILL.md) | API & AppSec | REST/GraphQL/webhook contract design, RFC 9457 errors, cursor pagination, idempotency, and OWASP API Top 10 checks (`BOLA`, `SSRF`, HMAC webhooks). | Pure portable Markdown + starter JSON asset (`assets/problem-details.example.json`). |
 | [change-verification-gate](skills/change-verification-gate/SKILL.md) | Engineering QA | Strict pre-completion / pre-PR gate verifying diff scope, trust boundaries, silent failures, behavioral tests, and fresh post-edit command proof. | Pure portable Markdown + lazy-loaded references. |
 | [root-cause-debugger](skills/root-cause-debugger/SKILL.md) | Debugging & Reliability | Evidence-first Reproduce → Isolate → Trace → Fix Once → Prove Regression debugging workflow across languages and test suites. | Pure portable Markdown + lazy-loaded references. |
+| [rag-and-retrieval-architect](skills/rag-and-retrieval-architect/SKILL.md) | RAG & AI Systems | Structure-aware chunking, hybrid BM25+dense+RRF retrieval, tenant ACL pre-filtering, reranking, grounded citations, and offline retrieval evaluation. | Portable Markdown core + optional Python 3.9+ stdlib eval/hygiene checker (`scripts/eval_retrieval.py`). |
+| [database-and-migration-safety](skills/database-and-migration-safety/SKILL.md) | Backend & Data Engineering | SQL/ORM indexing, `EXPLAIN (ANALYZE, BUFFERS)` tuning, keyset pagination, atomic concurrency, and expand-contract zero-downtime schema migrations. | Portable Markdown core + optional Python 3.9+ stdlib SQL lock-hazard linter (`scripts/lint_migrations.py`). |
+| [ai-agent-and-llm-security](skills/ai-agent-and-llm-security/SKILL.md) | Security & AI AppSec | Prompt/RAG isolation, server-side tool authorization, blast-radius controls, secret hygiene, output-sink sanitization, and runaway loop bounds. | Portable Markdown core + optional Python 3.9+ stdlib boundary auditor (`scripts/audit_agent_surface.py`). |
+| [resilient-backend-workflows](skills/resilient-backend-workflows/SKILL.md) | Distributed Backend Systems | Transactional outbox, consumer idempotency, exponential backoff + jitter + DLQs, fencing locks, cache stampede defense, and graceful drain. | Pure portable Markdown + lazy-loaded references. |
+| [observability-and-slo-engineering](skills/observability-and-slo-engineering/SKILL.md) | SRE, Reliability & Perf | OpenTelemetry trace correlation, privacy-safe JSON logs, metric cardinality budgets, RED/USE dashboards, and multi-window SLO burn alerts. | Portable Markdown core + optional Python 3.9+ stdlib telemetry linter (`scripts/check_telemetry.py`). |
 
 ## Cross-OS Notes (macOS, Windows, Linux)
 
-- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`, `audit_css_layout.py`, `check_craft.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`, `audit_css_layout.py`, `check_craft.py`, `eval_retrieval.py`, `lint_migrations.py`, `audit_agent_surface.py`, `check_telemetry.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 - **Consistent line endings:** `.gitattributes` normalizes text files to LF across Windows, macOS, and Linux.
 - **3-OS CI verification:** [validate.yml](.github/workflows/validate.yml) runs specification checks and unit tests on `ubuntu-latest`, `macos-latest`, and `windows-latest`.
 
@@ -112,9 +117,14 @@ open-skillbook/
 │   └── workflows/
 │       └── validate.yml                  # Ubuntu + macOS + Windows CI matrix
 ├── skills/                               # Discoverable by skills.sh & Agent Skills loaders
+│   ├── ai-agent-and-llm-security/
 │   ├── api-contract-and-security-audit/
 │   ├── change-verification-gate/
+│   ├── database-and-migration-safety/
 │   ├── design-tokens-architect/
+│   ├── observability-and-slo-engineering/
+│   ├── rag-and-retrieval-architect/
+│   ├── resilient-backend-workflows/
 │   ├── responsive-and-i18n-layout/
 │   ├── root-cause-debugger/
 │   ├── ui-ux-laws/
