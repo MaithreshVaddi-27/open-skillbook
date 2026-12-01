@@ -29,8 +29,14 @@ PROSE_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "P2",
         "ai-hype-vocab",
-        re.compile(r"\b(?:delve into|testament to|game-?changer|revolutionize|paradigm shift|seamlessly|holistic solution)\b", re.I),
+        re.compile(r"\b(?:delve into|testament to|game-?changer|revolutionize|paradigm shift|seamlessly|holistic solution|unlock the full potential|embark on a journey|foster a seamless)\b", re.I),
         "Replace empty hype phrasing with plain, concrete language.",
+    ),
+    (
+        "P2",
+        "performative-closer",
+        re.compile(r"\b(?:ultimately,\s+this serves as|in conclusion,\s+it is clear|as an AI language model)\b", re.I),
+        "Delete performative summary closer; end on the last concrete fact or next step.",
     ),
     (
         "P3",
@@ -50,13 +56,13 @@ CODE_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "P1",
         "unfinished-stub",
-        re.compile(r"\b(?:TODO|FIXME)\b|NotImplementedError|throw new Error\(['\"]Not implemented", re.I),
+        re.compile(r"\b(?:TODO|FIXME)\b|NotImplementedError|throw new Error\(['\"]Not implemented|\b(?:todo|unimplemented)!\(", re.I),
         "Unfinished stub/TODO found; implement or track before shipping.",
     ),
     (
         "P2",
         "debug-leftover",
-        re.compile(r"\b(?:console\.log\(|pdb\.set_trace\(|breakpoint\()\b"),
+        re.compile(r"\b(?:console\.log\(|pdb\.set_trace\(|breakpoint\(|dbg!\()\b"),
         "Remove leftover debug statement or replace with structured logger.",
     ),
     (

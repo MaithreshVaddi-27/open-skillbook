@@ -22,3 +22,11 @@ Always return structured, consistent errors (`Content-Type: application/problem+
 - Bound query depth and complexity/cost; enforce pagination (`first`/`after` capped) on every connection/list field.
 - Solve N+1 queries with batching (`DataLoader` per request); never share per-user loaders across requests.
 - Return domain errors cleanly and enforce per-field/resolver authorization, not just top-level query auth.
+
+## 6. Contract Before/After Calibration
+
+| Defect | Broken Output | Top-1% Contract Output |
+| :--- | :--- | :--- |
+| **Inconsistent Error** | `200 OK { "ok": false, "err": "bad" }` | `422` + `application/problem+json` (`type`, `title`, `status`, `detail`, `errors[]`) |
+| **Drifting Pagination** | `?page=40&limit=500` (`OFFSET 20000`) | `?cursor=eyJ...&limit=50` capped `<=100`, ordered by `(created_at DESC, id DESC)` |
+| **Unsafe Retry** | `POST /charges` creates duplicate charge on timeout retry | Requires `Idempotency-Key`, returns stored result on matching hash or `409` on mismatch |

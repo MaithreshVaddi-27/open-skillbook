@@ -21,3 +21,11 @@
 
 ## 5. Escalation Rule (3-Strike Stop)
 If 2–3 consecutive hypotheses fail to explain the failure, **stop patching**. Re-read the architecture, verify assumptions about what code is actually executing (stale build cache, wrong virtualenv, shadowed module), and check logs at the boundary.
+
+## 6. Symptom vs. Root-Cause Anti-Patterns
+
+| Failure Symptom | Wrong Band-Aid (Reject) | Root-Cause Fix |
+| :--- | :--- | :--- |
+| **`KeyError` / `TypeError: null`** | Add `.get("k", 0)` or `?.` at the crash line | Trace upstream to why the contract violated the invariant and validate/fix at the producer boundary. |
+| **Flaky async / CI test** | Add `sleep(500)` or test-level retry wrapper | Isolate shared globals, unawaited tasks, fixed-port collisions, or wall-clock dependencies; prove determinism over N runs. |
+| **DB timeout / connection spike** | Bump pool max to 500 | Inspect slow queries (`EXPLAIN (ANALYZE, BUFFERS)`), missing transactions/unclosed clients, and N+1 loops inside request handlers. |

@@ -53,7 +53,14 @@ Run the project's actual relevant checks (`test`, `lint`, `typecheck`, `build`):
 - If any check cannot run (missing dependency, no network, missing credentials), record it as **`BLOCKED` / `UNVERIFIED`** with the exact blocker—never mark it `PASS`.
 
 ### Step 4: Deliver Exact Verdict
-Format using `references/audit-template.md`: state exact command strings, observed pass/fail/skip counts, and explicit scope limits (`mocked`, `filtered`, or `full suite`).
+Format using `references/audit-template.md` using these strict verdict rules:
+
+| Verdict | Required Condition |
+| :--- | :--- |
+| **`PASS`** | Diff stays strictly in scope, zero open `P0`/`P1` defects, and **all** relevant checks exited `0` *after* the final edit without skipped/relaxed assertions. |
+| **`CONDITIONAL`** | Code/diff checks passed for ran scopes, **only** non-critical checks remain `BLOCKED`/`UNVERIFIED` (e.g., unit passed, optional integration DB unavailable—explicitly labeled). |
+| **`FAIL`** | Any relevant check exited non-zero, stale/pre-edit test results were cited, or a `P0`/`P1` silent failure, trust-boundary gap, or tautological test exists. |
+| **`BLOCKED`** | Required runtime/env/tooling unavailable so core behavior could not be verified at all. |
 
 ---
 

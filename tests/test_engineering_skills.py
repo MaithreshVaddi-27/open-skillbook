@@ -46,12 +46,13 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
             for marker in forbidden:
                 self.assertNotIn(marker, text)
 
-    def test_scan_slop_prose_fences_and_code_rules(self) -> None:
+    def test_check_craft_prose_fences_and_code_rules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             (tpath / "README.md").write_text(
                 "# Demo\n\n"
-                "In today's rapidly evolving landscape, this tool seamlessly revolutionizes tests.\n\n"
+                "In today's rapidly evolving landscape, this tool seamlessly revolutionizes tests.\n"
+                "In conclusion, it is clear this helps teams.\n\n"
                 "```markdown\n"
                 "In today's rapidly evolving landscape inside code fence must be ignored.\n"
                 "```\n",
@@ -65,6 +66,10 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
                 "    except Exception: pass\n",
                 encoding="utf-8",
             )
+            (tpath / "lib.rs").write_text(
+                "fn calc() { todo!(); dbg!(42); }\n",
+                encoding="utf-8",
+            )
             res = subprocess.run(
                 [sys.executable, str(CRAFT_CHECKER), str(tpath), "--json"],
                 capture_output=True,
@@ -76,12 +81,15 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
             rules = {f["rule"] for f in findings}
             self.assertIn("staged-opener", rules)
             self.assertIn("ai-hype-vocab", rules)
+            self.assertIn("performative-closer", rules)
             self.assertIn("swallowed-exception", rules)
+            self.assertIn("unfinished-stub", rules)
+            self.assertIn("debug-leftover", rules)
             self.assertIn("narrator-comment", rules)
-            # Ensure fenced block line 6 was NOT flagged as prose slop
-            self.assertFalse(any(f["location"] == "README.md:6" for f in findings))
+            # Ensure fenced block line 7 was NOT flagged as prose slop
+            self.assertFalse(any(f["location"] == "README.md:7" for f in findings))
 
-    def test_scan_slop_clean_repo_returns_zero(self) -> None:
+    def test_check_craft_clean_repo_returns_zero(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             (tpath / "README.md").write_text("# Tool\n\nValidates JSON schemas in CI.\n", encoding="utf-8")

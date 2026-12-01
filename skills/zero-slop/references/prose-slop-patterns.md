@@ -24,3 +24,13 @@ Fix **structural tells** first—swapping individual words while keeping synthet
 - **Vary Sentence Length Naturally:** Mix crisp 6-word statements with concrete 18-word explanations instead of uniform 15-word symmetrical sentences.
 - **Replace Adjectives with Evidence:** Swap `"blazing-fast performance"` for `"runs in 120ms on a 10k-row fixture"` (only if observed; otherwise omit the boast).
 - **Technical Invariants (Never Touch):** Preserve fenced code blocks, inline `` `identifiers` ``, CLI flags, URLs, file paths, YAML frontmatter, numbers, and direct quotes verbatim.
+
+---
+
+## 3. Domain Voice Calibration (Generic AI vs. Top-1% Human)
+
+| Artifact | Generic AI Output | Top-1% Human-Engineered Output |
+| :--- | :--- | :--- |
+| **README Lead** | `"A robust, next-gen CLI built to seamlessly empower developers."` | `"Parses OpenAPI 3.1 specs in 40ms and exits non-zero on breaking schema diffs."` |
+| **PR Summary** | `"Refactored the auth module to enhance security and reliability."` | `"Reject expired refresh tokens before rotation; adds replay regression test."` |
+| **Failure Note** | `"Oops! Something went wrong while processing your request."` | `"Invoice #409 wasn't sent: SMTP timed out after 5s. Retry from Billing -> Queue."` |
