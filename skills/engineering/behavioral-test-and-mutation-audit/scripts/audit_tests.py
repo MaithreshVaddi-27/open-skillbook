@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """audit_tests.py: Zero-dependency static test-suite hygiene auditor.
 
-Detects:
-- P0: tautological `assert True` / `expect(true).toBe(true)` and swallowed errors (`except ...: pass`, `catch (...) {}`)
-- P1: skipped/disabled tests (`@pytest.mark.skip`, `@unittest.skip`, `.skip(`, `t.Skip(`) and hardcoded `sleep(` in tests
+Uses Python AST on .py test files (avoiding string/fixture false positives) and focused
+patterns on JS/TS/Go/Rust/Java/Ruby tests to detect:
+- P0: tautological `assert True` / `expect(true).toBe(true)` and swallowed errors (`except ...: pass`)
+- P1: skipped/disabled tests (`@pytest.mark.skip`, `@unittest.skip`, `.skip(`, `t.Skip(`) and sleep() in tests
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -19,29 +21,29 @@ SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", 
 TEST_EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".go", ".rs", ".java", ".rb"}
 MAX_BYTES = 1_500_000
 
-RULES: list[tuple[str, str, re.Pattern[str], str]] = [
+NON_PY_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "P0",
         "tautological-assertion",
-        re.compile(r"^\s*assert\s+True\b|expect\(\s*true\s*\)\.toBe\(\s*true\s*\)", re.I),
+        re.compile(r"expect\(\s*true\s*\)\.toBe\(\s*true\s*\)", re.I),
         "Assertion always succeeds regardless of product behavior; assert real output or invariant.",
     ),
     (
         "P0",
         "swallowed-error-in-test",
-        re.compile(r"^\s*except(?:\s+[\w.]+)?\s*:\s*pass\s*$|^\s*catch\s*\([^)]*\)\s*\{\s*\}\s*$"),
-        "Test swallows exception silently; use explicit assertRaises/rejects or let errors fail.",
+        re.compile(r"^\s*catch\s*\([^)]*\)\s*\{\s*\}\s*$"),
+        "Test swallows exception silently; use explicit rejects/throw checks or let errors fail.",
     ),
     (
         "P1",
         "skipped-test",
-        re.compile(r"@(?:pytest\.mark|unittest)\.skip\b|\b(?:it|test|describe)\.skip\s*\(|\bxit\s*\(|\bt\.Skip(?:f)?\s*\("),
+        re.compile(r"\b(?:it|test|describe)\.skip\s*\(|\bxit\s*\(|\bt\.Skip(?:f)?\s*\("),
         "Skipped/disabled test hides regressions; fix, remove, or document explicit environment guard.",
     ),
     (
         "P1",
         "sleep-in-test",
-        re.compile(r"\b(?:time\.sleep|asyncio\.sleep|Thread\.sleep)\s*\(|\bnew\s+Promise\([^)]*setTimeout\b"),
+        re.compile(r"\bThread\.sleep\s*\(|\bnew\s+Promise\([^)]*setTimeout\b"),
         "Hardcoded sleep causes timing flakes and slow CI; synchronize on events, futures, or injected clock.",
     ),
 ]
@@ -68,16 +70,78 @@ def is_test_file(path: Path) -> bool:
     )
 
 
-def scan_file(path: Path, root: Path) -> list[TestAuditFinding]:
-    """Scan a single test file for tautologies, skips, swallows, and sleeps."""
+def _decorator_name(dec: ast.expr) -> str:
+    node = dec.func if isinstance(dec, ast.Call) else dec
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def scan_python(path: Path, rel: str) -> list[TestAuditFinding]:
+    """Use Python AST so string fixtures inside tests never cause false positives."""
+    findings: list[TestAuditFinding] = []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"), filename=rel)
+    except SyntaxError:
+        return findings
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assert) and isinstance(node.test, ast.Constant) and node.test.value is True:
+            findings.append(
+                TestAuditFinding(
+                    "P0",
+                    "tautological-assertion",
+                    f"{rel}:{node.lineno}",
+                    "`assert True` always succeeds; assert real output or invariant.",
+                )
+            )
+        elif isinstance(node, ast.ExceptHandler) and len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
+            findings.append(
+                TestAuditFinding(
+                    "P0",
+                    "swallowed-error-in-test",
+                    f"{rel}:{node.lineno}",
+                    "Test swallows exception silently (`except: pass`); use assertRaises or let errors fail.",
+                )
+            )
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for dec in node.decorator_list:
+                dname = _decorator_name(dec)
+                if dname in {"pytest.mark.skip", "unittest.skip"} or dname.endswith(".skip"):
+                    findings.append(
+                        TestAuditFinding(
+                            "P1",
+                            "skipped-test",
+                            f"{rel}:{dec.lineno}",
+                            "Skipped test hides regressions; fix, remove, or guard explicitly.",
+                        )
+                    )
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "sleep":
+            if isinstance(node.func.value, ast.Name) and node.func.value.id in {"time", "asyncio"}:
+                findings.append(
+                    TestAuditFinding(
+                        "P1",
+                        "sleep-in-test",
+                        f"{rel}:{node.lineno}",
+                        "Hardcoded `sleep()` in test causes timing flakes; use events or injected clocks.",
+                    )
+                )
+    return findings
+
+
+def scan_non_python(path: Path, rel: str) -> list[TestAuditFinding]:
+    """Scan non-Python test files line-by-line."""
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    rel = path.relative_to(root).as_posix() if path != root else path.name
     findings: list[TestAuditFinding] = []
     for lineno, line in enumerate(lines, start=1):
         stripped = line.strip()
-        if stripped.startswith(("#", "//", "*")):
+        if stripped.startswith(("//", "*", "/*")):
             continue
-        for sev, rule_id, pat, msg in RULES:
+        for sev, rule_id, pat, msg in NON_PY_RULES:
             if pat.search(line):
                 findings.append(TestAuditFinding(sev, rule_id, f"{rel}:{lineno}", msg))
     return findings
@@ -101,7 +165,11 @@ def main(argv: list[str] | None = None) -> int:
         if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
             continue
         if args.target.is_file() or is_test_file(p):
-            findings.extend(scan_file(p, base))
+            rel = p.relative_to(base).as_posix() if p != base else p.name
+            if p.suffix.lower() == ".py":
+                findings.extend(scan_python(p, rel))
+            else:
+                findings.extend(scan_non_python(p, rel))
 
     if args.json:
         print(json.dumps({"count": len(findings), "findings": [asdict(f) for f in findings]}, indent=2))
