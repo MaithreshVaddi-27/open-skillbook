@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -64,7 +65,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     return fm, body
 
 
-def validate_skill(skill_dir: Path) -> list[str]:
+def validate_skill(skill_dir: Path, max_lines: int = 160) -> list[str]:
     """Return validation errors for a single skill directory."""
     errors: list[str] = []
     skill_md = skill_dir / "SKILL.md"
@@ -116,8 +117,8 @@ def validate_skill(skill_dir: Path) -> list[str]:
         if isinstance(compat, str) and len(compat) > 500:
             errors.append(f"{skill_dir.name}: `metadata.compatibility` exceeds 500 chars ({len(compat)})")
 
-    if len(raw.splitlines()) > 500:
-        errors.append(f"{skill_dir.name}: SKILL.md exceeds 500-line progressive disclosure guideline ({len(raw.splitlines())} lines)")
+    if len(raw.splitlines()) > max_lines:
+        errors.append(f"{skill_dir.name}: SKILL.md exceeds {max_lines}-line progressive disclosure budget ({len(raw.splitlines())} lines)")
 
     if FORBIDDEN_PATH_RE.search(raw):
         errors.append(f"{skill_dir.name}: Found hardcoded user path or proprietary tool identifier in SKILL.md")
@@ -215,7 +216,11 @@ def validate_plugin_manifest(skill_dirs: list[Path]) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate all skills under skills/ against Agent Skills rules.")
+    parser.add_argument("--max-lines", type=int, default=160, help="Max allowed SKILL.md lines (default: 160).")
+    args = parser.parse_args(argv)
+
     if not SKILLS_DIR.is_dir():
         print(f"ERROR: Missing skills directory at {SKILLS_DIR}", file=sys.stderr)
         return 1
@@ -226,7 +231,7 @@ def main() -> int:
 
     all_errors: list[str] = list(discovery_errors)
     for sdir in skill_dirs:
-        errs = validate_skill(sdir)
+        errs = validate_skill(sdir, max_lines=args.max_lines)
         if errs:
             all_errors.extend(errs)
         else:

@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""audit_project.py: Auto-detect project surfaces and run matching open-skillbook auditors.
+
+Scans a target repository/directory once to discover active file types and runs only the
+applicable Python 3.9+ stdlib scripts under `skills/*/*/scripts/`, aggregating findings
+into a unified console summary or `--json` report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS_DIR = ROOT / "skills"
+SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", "__pycache__"}
+
+
+def _script_path(category: str, skill: str, script_name: str) -> Path:
+    return SKILLS_DIR / category / skill / "scripts" / script_name
+
+
+def _discover_surfaces(target: Path) -> set[str]:
+    """Detect relevant technology/artifact surfaces under target directory."""
+    surfaces: set[str] = {"always"}
+    for p in target.rglob("*"):
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
+            continue
+        ext = p.suffix.lower()
+        name = p.name
+        parts_lower = {part.lower() for part in p.parts}
+
+        if ext in {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
+            surfaces.add("code")
+        if ext in {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"}:
+            surfaces.add("web_ui")
+        if ext in {".css", ".scss"}:
+            surfaces.add("css")
+        if ext == ".sql":
+            surfaces.add("sql")
+        if name.startswith("Dockerfile") or ".github" in p.parts or name == ".gitlab-ci.yml":
+            surfaces.add("cicd")
+        if ext in {".tf", ".tofu", ".yaml", ".yml"} or "compose" in name.lower():
+            surfaces.add("iac")
+        if name == "package.json" or name == "pyproject.toml" or (name.startswith("requirements") and ext == ".txt"):
+            surfaces.add("deps")
+        if ".spec." in name or ".e2e." in name or "e2e" in parts_lower:
+            surfaces.add("e2e")
+        if "adr" in parts_lower and ext == ".md":
+            surfaces.add("adr")
+    return surfaces
+
+
+def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, Path]]:
+    """Return list of (auditor_id, script_path, target_arg) for active surfaces."""
+    plan: list[tuple[str, Path, Path]] = []
+
+    def add(auditor_id: str, cat: str, skill: str, script: str, arg: Path = target) -> None:
+        sp = _script_path(cat, skill, script)
+        if sp.is_file():
+            plan.append((auditor_id, sp, arg))
+
+    add("git-conflicts", "engineering", "git-archaeology-and-conflict-resolution", "scan_conflict_markers.py")
+
+    if "code" in surfaces:
+        add("perf-concurrency", "engineering", "performance-and-concurrency-laws", "audit_perf_hazards.py")
+        add("data-invariants", "engineering", "data-correctness-and-invariants", "check_data_hazards.py")
+        add("env-and-cycles", "engineering", "env-config-and-monorepo-dx", "check_env_and_cycles.py")
+        add("auth-rbac", "security", "auth-session-and-rbac-architect", "audit_auth.py")
+        add("file-uploads", "security", "file-uploads-and-storage-safety", "audit_upload_paths.py")
+        add("ai-agent-security", "security", "ai-agent-and-llm-security", "audit_agent_surface.py")
+        add("realtime-ws", "backend", "realtime-streaming-and-ws", "audit_realtime.py")
+        add("payments-money", "backend", "payments-ledger-and-billing-safety", "check_money_safety.py")
+        add("observability", "backend", "observability-and-slo-engineering", "check_telemetry.py")
+        add("feature-flags", "backend", "feature-flags-and-experimentation", "check_srm_and_flags.py")
+
+    if "web_ui" in surfaces:
+        add("frontend-state", "web", "frontend-state-and-data-fetching", "audit_frontend_state.py")
+        add("web-perf-cwv", "web", "web-performance-and-cwv", "audit_web_perf.py")
+        add("aria-widgets", "ui-ux", "aria-widgets-and-keyboard-a11y", "audit_aria_widgets.py")
+
+    if "css" in surfaces:
+        add("css-layout", "web", "responsive-and-i18n-layout", "audit_css_layout.py")
+    if "sql" in surfaces:
+        add("sql-migrations", "backend", "database-and-migration-safety", "lint_migrations.py")
+    if "cicd" in surfaces:
+        add("cicd-docker", "security", "cicd-and-container-hardening", "audit_pipeline_and_docker.py")
+    if "iac" in surfaces:
+        add("iac-k8s", "security", "iac-and-kubernetes-hardening", "audit_iac.py")
+    if "deps" in surfaces:
+        add("dependencies", "engineering", "dependency-and-build-hygiene", "audit_manifest_deps.py")
+    if "e2e" in surfaces:
+        add("e2e-tests", "engineering", "e2e-and-browser-testing", "audit_e2e.py")
+    if "adr" in surfaces:
+        adr_dir = next((p for p in (target / "docs" / "adr", target / "adr") if p.is_dir()), None)
+        if adr_dir is not None:
+            add("adr-craft", "engineering", "technical-review-and-adr-craft", "audit_adrs.py", adr_dir)
+
+    return plan
+
+
+def run_project_audit(
+    target: Path,
+    only: set[str] | None = None,
+    skip: set[str] | None = None,
+) -> dict[str, Any]:
+    """Execute applicable auditors and aggregate results."""
+    surfaces = _discover_surfaces(target)
+    plan = _select_auditors(target, surfaces)
+    if only:
+        plan = [item for item in plan if item[0] in only]
+    if skip:
+        plan = [item for item in plan if item[0] not in skip]
+
+    runs: list[dict[str, Any]] = []
+    all_findings: list[dict[str, Any]] = []
+
+    for auditor_id, script, arg in plan:
+        res = subprocess.run(
+            [sys.executable, str(script), str(arg), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        findings: list[dict[str, Any]] = []
+        error_text = ""
+        if res.stdout.strip():
+            try:
+                parsed = json.loads(res.stdout)
+                findings = list(parsed.get("findings") or [])
+            except json.JSONDecodeError:
+                error_text = res.stdout.strip()[:200]
+        elif res.returncode not in (0, 1):
+            error_text = res.stderr.strip()[:200]
+
+        for f in findings:
+            item = dict(f)
+            item["auditor"] = auditor_id
+            all_findings.append(item)
+
+        runs.append(
+            {
+                "auditor": auditor_id,
+                "exit_code": res.returncode,
+                "finding_count": len(findings),
+                **({"error": error_text} if error_text else {}),
+            }
+        )
+
+    has_blocking = any(f.get("severity") in {"P0", "P1"} for f in all_findings)
+    return {
+        "target": str(target),
+        "surfaces": sorted(surfaces),
+        "auditors_run": runs,
+        "total_findings": len(all_findings),
+        "has_blocking": has_blocking,
+        "findings": all_findings,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Auto-detect repo surfaces and run matching open-skillbook auditors.")
+    parser.add_argument("target", type=Path, help="Target project directory to audit.")
+    parser.add_argument("--only", help="Comma-separated auditor IDs to include.")
+    parser.add_argument("--skip", help="Comma-separated auditor IDs to exclude.")
+    parser.add_argument("--json", action="store_true", help="Emit aggregated JSON output.")
+    args = parser.parse_args(argv)
+
+    if not args.target.is_dir():
+        print(f"ERROR: Target directory not found: {args.target}", file=sys.stderr)
+        return 2
+
+    only_set = {x.strip() for x in args.only.split(",") if x.strip()} if args.only else None
+    skip_set = {x.strip() for x in args.skip.split(",") if x.strip()} if args.skip else None
+
+    report = run_project_audit(args.target, only=only_set, skip=skip_set)
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"Open Skillbook Project Audit ({len(report['auditors_run'])} auditors): {report['total_findings']} finding(s)")
+        for f in report["findings"]:
+            print(f"[{f.get('severity', 'P?')}] ({f.get('auditor')}:{f.get('rule')}) {f.get('location')} -- {f.get('message')}")
+
+    return 1 if report["has_blocking"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

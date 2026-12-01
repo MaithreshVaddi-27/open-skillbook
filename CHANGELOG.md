@@ -2,6 +2,16 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-01
+
+### Added
+- `scripts/audit_project.py`: Auto-detecting multi-surface umbrella project scanner running applicable skill linters with `--only`, `--skip`, and `--json`.
+- `tests/test_router_and_runner.py`: Router/trigger precision checks, comment false-positive tests across 5 regex linters, and `audit_project.py` integration tests (`69` total checks).
+
+### Changed
+- Enforced strict 160-line `SKILL.md` budget (`--max-lines`) and explicit `## Limitations` check inside `scripts/validate_skills.py`.
+- Standardized `--json` CLI flag on `check_tokens.py` (`32/32` scripts now accept `--json`), `SELF_PATH` skip in `check_craft.py`, and `## Limitations` in `website-launch-readiness`.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added

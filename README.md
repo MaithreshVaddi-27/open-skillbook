@@ -11,7 +11,7 @@ Portable, model-agnostic software engineering skills for coding agents. Built on
 - **Cross-Platform & Universal:** Zero third-party Python dependencies across macOS, Windows, and Linux; works across Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Windsurf, Copilot, Droid, and any agent supporting `.agents/skills/`.
 
 > [!NOTE]
-> GitHub Actions validates every skill spec, benchmark case (`42` skills / `42` golden cases), `65` unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> GitHub Actions validates every skill spec, benchmark case (`42` skills / `42` golden cases), `69` unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
@@ -202,8 +202,10 @@ open-skillbook/
 │   ├── security/                         # api-contract-and-security-audit, auth-session-and-rbac-architect, file-uploads-and-storage-safety, ai-agent-and-llm-security, cicd-and-container-hardening, iac-and-kubernetes-hardening
 │   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, api-and-schema-evolution, git-archaeology-and-conflict-resolution, env-config-and-monorepo-dx, dependency-and-build-hygiene, technical-review-and-adr-craft, profiling-and-benchmark-rigor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, cli-and-sdk-ergonomics, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
 ├── evals/                                # 42-case ablation suite (cases.jsonl) + score_ablation.py
-├── scripts/validate_skills.py            # Recursive spec, link, duplicate-name & manifest validator
-├── tests/                                # Automated unit & script tests (65 checks)
+├── scripts/
+│   ├── validate_skills.py                # Recursive spec, link, duplicate-name, manifest & 160-line validator
+│   └── audit_project.py                  # Auto-detecting multi-surface umbrella scanner across all 32 linters
+├── tests/                                # Automated unit & script tests (69 checks)
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -213,15 +215,18 @@ open-skillbook/
 ## Local Verification & Benchmarks
 
 ```bash
-# macOS / Linux
+# Scan any target repository with matching skill linters automatically
+python3 scripts/audit_project.py path/to/project --json
+
+# Validate open-skillbook itself (macOS / Linux)
 python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 -m unittest discover -s tests -v
 
-# Windows (PowerShell)
+# Validate open-skillbook itself (Windows PowerShell)
 py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
-All 32 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+All 32 helper scripts under `skills/*/*/scripts/` accept `--json` and use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 
-- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.3.0`).
+- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.3.1`).
 - **Model Ablation Evals:** See [evals/README.md](evals/README.md) to benchmark any LLM with vs. without skills across the 30-case suite.
 - **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).
