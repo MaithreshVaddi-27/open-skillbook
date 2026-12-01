@@ -100,10 +100,16 @@ Copy-Item -Recurse -Force open-skillbook\skills\* .agents\skills\
 | [ai-agent-and-llm-security](skills/ai-agent-and-llm-security/SKILL.md) | Security & AI AppSec | Prompt/RAG isolation, server-side tool authorization, blast-radius controls, secret hygiene, output-sink sanitization, and runaway loop bounds. | Portable Markdown core + optional Python 3.9+ stdlib boundary auditor (`scripts/audit_agent_surface.py`). |
 | [resilient-backend-workflows](skills/resilient-backend-workflows/SKILL.md) | Distributed Backend Systems | Transactional outbox, consumer idempotency, exponential backoff + jitter + DLQs, fencing locks, cache stampede defense, and graceful drain. | Pure portable Markdown + lazy-loaded references. |
 | [observability-and-slo-engineering](skills/observability-and-slo-engineering/SKILL.md) | SRE, Reliability & Perf | OpenTelemetry trace correlation, privacy-safe JSON logs, metric cardinality budgets, RED/USE dashboards, and multi-window SLO burn alerts. | Portable Markdown core + optional Python 3.9+ stdlib telemetry linter (`scripts/check_telemetry.py`). |
+| [auth-session-and-rbac-architect](skills/auth-session-and-rbac-architect/SKILL.md) | Identity & Access Control | Cookie/JWT hardening, session regeneration, hashed atomic refresh rotation, OAuth2 PKCE + `state`/`nonce`, and tenant-scoped RBAC. | Portable Markdown core + optional Python 3.9+ stdlib auth linter (`scripts/audit_auth.py`). |
+| [cicd-and-container-hardening](skills/cicd-and-container-hardening/SKILL.md) | CI/CD & Supply Chain | Safe fork triggers, `env:` script-injection defense, 40-char SHA action pinning, OIDC scoping, frozen lockfiles, and non-root Dockerfiles. | Portable Markdown core + optional Python 3.9+ stdlib pipeline/Docker linter (`scripts/audit_pipeline_and_docker.py`). |
+| [payments-ledger-and-billing-safety](skills/payments-ledger-and-billing-safety/SKILL.md) | Billing & FinTech | Minor-unit integer/`Decimal` money math (`JPY=0` safety), server pricing, webhook-verified entitlements, out-of-order state guards, and immutable ledgers. | Portable Markdown core + optional Python 3.9+ stdlib money-safety checker (`scripts/check_money_safety.py`). |
+| [behavioral-test-and-mutation-audit](skills/behavioral-test-and-mutation-audit/SKILL.md) | Testing & Verification | Mutant-flip coverage, boundary-only mocks, algebraic properties, and flake elimination (no `sleep()`, fixed ports, or wall-clock drift). | Portable Markdown core + optional Python 3.9+ stdlib test-hygiene auditor (`scripts/audit_tests.py`). |
+| [performance-and-concurrency-laws](skills/performance-and-concurrency-laws/SKILL.md) | Systems & Runtime Perf | Event-loop non-blocking rules, bounded async fan-out, shared connection pools, streaming I/O, and `O(n)` data structures. | Portable Markdown core + optional Python 3.9+ stdlib AST/perf auditor (`scripts/audit_perf_hazards.py`). |
+| [data-correctness-and-invariants](skills/data-correctness-and-invariants/SKILL.md) | Data Correctness & Edge Cases | UTC past instants vs. `(wall_time, IANA)` schedules, UTF-8/grapheme bounds, `0`/falsy preservation, CSV formula safety, and atomic state transitions. | Portable Markdown core + optional Python 3.9+ stdlib data-hazard scanner (`scripts/check_data_hazards.py`). |
 
 ## Cross-OS Notes (macOS, Windows, Linux)
 
-- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`, `audit_css_layout.py`, `check_craft.py`, `eval_retrieval.py`, `lint_migrations.py`, `audit_agent_surface.py`, `check_telemetry.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+- **Zero external Python packages:** Optional scripts (`preflight_probe.py`, `check_tokens.py`, `audit_css_layout.py`, `check_craft.py`, `eval_retrieval.py`, `lint_migrations.py`, `audit_agent_surface.py`, `check_telemetry.py`, `audit_auth.py`, `audit_pipeline_and_docker.py`, `check_money_safety.py`, `audit_tests.py`, `audit_perf_hazards.py`, `check_data_hazards.py`) use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 - **Consistent line endings:** `.gitattributes` normalizes text files to LF across Windows, macOS, and Linux.
 - **3-OS CI verification:** [validate.yml](.github/workflows/validate.yml) runs specification checks and unit tests on `ubuntu-latest`, `macos-latest`, and `windows-latest`.
 
@@ -119,10 +125,16 @@ open-skillbook/
 ├── skills/                               # Discoverable by skills.sh & Agent Skills loaders
 │   ├── ai-agent-and-llm-security/
 │   ├── api-contract-and-security-audit/
+│   ├── auth-session-and-rbac-architect/
+│   ├── behavioral-test-and-mutation-audit/
 │   ├── change-verification-gate/
+│   ├── cicd-and-container-hardening/
+│   ├── data-correctness-and-invariants/
 │   ├── database-and-migration-safety/
 │   ├── design-tokens-architect/
 │   ├── observability-and-slo-engineering/
+│   ├── payments-ledger-and-billing-safety/
+│   ├── performance-and-concurrency-laws/
 │   ├── rag-and-retrieval-architect/
 │   ├── resilient-backend-workflows/
 │   ├── responsive-and-i18n-layout/
