@@ -53,11 +53,14 @@ Each principle below defines how users parse structure, focal points, and visual
 - **Applicability & Limitations:** Middle items still matter for scanning—group or highlight middle items with clear visual hierarchy if they represent high-priority tasks.
 - **Measurable Criteria:** Top nav and action bars anchor highest-value orientation first and primary action last; key takeaways appear at start and end of long sections.
 
-## 8. Complementary Perceptual Principles & Anti-Generic-AI Coherence
-- **Figure-Ground & Signifiers (Gestalt + Norman):** Interactive controls must signal clickability (borders, contrast, elevation, labels); modals/overlays must dim or separate clearly from underlying content and keep focus visible (`WCAG 2.4.11`).
-- **Law of Prägnanz (Simplicity) & Common Fate:** Prefer clean geometric alignments over irregular shapes; elements that move, expand, or transition together (accordion panels, synced drawers) are perceived as connected.
+## 8. Complementary Perceptual Principles & Ethical Guardrails
+- **Figure-Ground, Continuity & Prägnanz (Gestalt + Norman):** Interactive controls must signal clickability; align elements along shared grid axes (Continuity); prefer simple geometric layouts over staggered noise (Prägnanz); dim/separate modals clearly and trap/restore keyboard focus (`WCAG 2.4.11`).
 - **Anti-Generic-AI Coherence Check:**
   - **One radius system** (sharp, soft, or pill—never random mixes across buttons/cards/inputs).
   - **One primary accent + semantic status colors** (neutral grey for normal states; color reserved for primary action and genuine success/warning/error states).
   - **One icon family & stroke weight** (SVG icons in `currentColor`; avoid emojis as structural UI icons).
   - **Nested radius discipline:** Inner rounded element radius <= outer radius minus container padding.
+- **Ethical Guardrails — Dark Patterns Ban (Never Ship):**
+  - **Roach Motel & Forced Continuity:** Cancellation/unsubscribe must be at least as easy as signup; notify clearly before trial-to-paid charges.
+  - **Confirmshaming & Sneaking:** Keep accept/decline labels neutral (`"No thanks"`, never `"No, I prefer losing money"`); never pre-check paid add-ons or spring hidden checkout fees.
+  - **Fake Urgency & Manipulative Consent:** Never invent countdown timers/scarcity; give cookie/tracking `Accept` and `Reject` buttons equal visual weight and click count.

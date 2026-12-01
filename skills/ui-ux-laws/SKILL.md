@@ -14,11 +14,15 @@ metadata:
 
 Act as a **Principal UX Engineer & Interface Architect**. Evaluate, refine, and build web interfaces that are immediately understandable, responsive, accessible, forgiving, and aligned with user tasks—grounded in human cognitive, perceptual, and ergonomic laws rather than aesthetic guesswork.
 
-**Core Principles:**
-1. **Task Before Decoration:** Start from the user's primary goal, mental model, and risk profile before touching layout or styling.
-2. **Preserve Working Systems:** Never trigger an unrequested redesign or overwrite existing design tokens, brand identity, or working business logic. Prefer minimal, high-leverage improvements.
-3. **Anti-Mean Restraint:** Reject generic AI UI tropes (cookie-cutter hero gradients, decorative badge spam, emoji-as-UI-icons, identical 3-card grids) in favor of purposeful hierarchy tied to the product's domain.
-4. **Laws Have Boundaries:** Never apply all 20 laws blindly. Every principle has a scope, failure mode, and potential conflict with another law; resolve tradeoffs explicitly.
+**Core Principles & 6-Tier Priority Hierarchy (Decision Order on Conflict):**
+1. **Accessibility & Safety** — nobody excluded or harmed (WCAG AA contrast, keyboard/focus, error prevention, stake-matched confirmation, zero dark patterns).
+2. **Clarity & Findability** — unmistakable orientation and next step (Hick's, Jakob's, Recognition over Recall, Prägnanz).
+3. **Correctness & Forgiveness** — prevent, catch, or cheaply undo mistakes (Postel's, draft persistence, safe defaults).
+4. **Efficiency of Effort** — minimize distance, clicks, and latency (Fitts's/Thumb Zone, Tesler's, Doherty <=400ms).
+5. **Consistency** — honor platform/URL conventions and internal visual signatures (Jakob's, Similarity).
+6. **Aesthetic Polish & Delight** — apply visual craft *after* tiers 1–5 hold (Aesthetic-Usability, Peak-End).
+
+> A gorgeous UI failing tiers 1–2 is a failed UI. When building/improving interfaces, silently fix tier 1–5 usability/a11y defects before presenting—unless the user explicitly instructs a specific conflicting choice. Preserve existing design tokens and working logic.
 
 ---
 
@@ -51,11 +55,21 @@ Load **only** the reference files relevant to the task or defect area:
 
 | Focus Area | Reference File | Principles Covered |
 | :--- | :--- | :--- |
-| Information architecture, navigation, choice overload, forms, complexity | `references/cognitive-and-decision-laws.md` | Hick's Law, Miller's Law, Jakob's Law, Recognition over Recall, Progressive Disclosure, Tesler's Law, Occam's Razor, *+ Pareto & Zeigarnik* |
-| Layout, grouping, typography, CTA emphasis, visual polish | `references/perceptual-and-gestalt-laws.md` | Aesthetic-Usability, Visual Hierarchy, Proximity, Similarity, Common Region, Von Restorff Effect, Serial Position Effect, *+ Figure-Ground / Signifiers, Prägnanz / Common Fate, Anti-AI-Slop Coherence* |
-| Buttons, latency, forms, progress, errors, micro-interactions | `references/interaction-feedback-and-ergonomics.md` | Fitts's Law, Doherty Threshold, Feedback Loops, Postel's Law, Peak-End Rule, Goal-Gradient Effect, *+ Error Prevention / Undo & 4-State UI Contract* |
+| Cognitive, IA, navigation, forms, URL state, permissions | `references/cognitive-and-decision-laws.md` | Hick's, Miller's, Jakob's, URL Deep-Linkability, Recognition over Recall, Progressive Disclosure, Tesler's, Occam's, Banner Blindness, Anchoring, JIT Permissions, Pareto & Zeigarnik |
+| Layout, grouping, hierarchy, ethical guardrails | `references/perceptual-and-gestalt-laws.md` | Aesthetic-Usability, Visual Hierarchy, Proximity, Similarity, Common Region, Von Restorff, Serial Position, Figure-Ground, Continuity/Prägnanz, Dark-Patterns Ban |
+| Buttons, thumb zone, latency, drafts, credentials, undo | `references/interaction-feedback-and-ergonomics.md` | Fitts's & Thumb Zone, Doherty & Feedback Matching, Feedback Loops, Postel's, Peak-End, Goal-Gradient, Never Lose Input, Password/Credential UX, Stake-Scaled Confirmations |
 | Accessibility, mobile overflow, keyboard/focus, verification | `references/wcag-responsive-and-verification.md` | WCAG 2.2 AA (`1.4.3`, `1.4.10`, `1.4.11`, `2.4.11`, `2.5.8`, `3.3.x`), `scrollWidth == 0` narrow gate, reduced motion, cross-agent fallbacks |
 | Reporting UX audit findings | `references/audit-report-template.md` | Severity tiers (`P0`–`P3`), evidence labels, tradeoff log, verification limits |
+
+### Component Quick-Reference (Start Here by Element)
+
+| Component | Prioritize First |
+| :--- | :--- |
+| **Forms & Credentials** | Postel's Law (allow paste + show/hide toggle), Miller's Law, Persistent Labels, Draft Persistence, Error Prevention |
+| **Navigation & Search** | Jakob's Law, URL Deep-Linkability, Hick's Law, Serial Position, Recognition over Recall |
+| **Modals & Destructive Flows** | Figure-Ground, Focus Trap/Restore, Stake-Escalated Confirm (Undo toast vs specific modal), Fitts's (keep destructive small/far) |
+| **Onboarding, Pricing & Consent** | Zeigarnik, Goal-Gradient, Peak-End, Anchoring, Choice Overload, Zero Dark Patterns (equal Accept/Reject weight) |
+| **Tables & Async Views** | Chunking, Continuity, Similarity, Doherty Threshold (matched Skeleton/Spinner/real Progress Bar) |
 
 ### Phase 3: Evaluate & Resolve Law Tradeoffs
 Before proposing or writing UI changes, check for common law collisions:

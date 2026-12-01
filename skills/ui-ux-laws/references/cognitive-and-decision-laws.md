@@ -20,10 +20,10 @@ Each principle below includes its mechanism, practical web patterns, anti-patter
 
 ## 3. Jakob's Law
 - **Mechanism:** Users spend most of their time on *other* websites, so they transfer mental models and expect familiar conventions to work the same way.
-- **Design Patterns:** Logo top-left links home; primary nav at top (or standard mobile drawer); shopping cart/account top-right; underline/color signifiers for inline text links; standard `Enter` submit / `Esc` close modal; familiar form field order (email before password, card -> expiry -> CVC).
-- **Anti-Patterns:** Reinventing scroll direction (forced horizontal scroll for standard articles); hiding basic navigation behind mystery gestures or unlabeled icons; custom checkboxes that behave like toggles or vice versa.
+- **Design Patterns:** Logo top-left links home; primary nav at top (or standard mobile drawer); shopping cart/account top-right; underline/color signifiers for inline text links; standard `Enter` submit / `Esc` close modal; familiar form field order (email before password, card -> expiry -> CVC); **URL State & Deep-Linkability** so active tabs, filters, search queries, pagination, and open modals survive refresh, back/forward, and link sharing.
+- **Anti-Patterns:** Reinventing scroll direction (forced horizontal scroll for standard articles); hiding basic navigation behind mystery gestures or unlabeled icons; custom checkboxes that behave like toggles; trapping filter/tab/modal state solely in ephemeral memory.
 - **Applicability & Limitations:** Break convention **only** when the domain genuinely gains measurable efficiency and provides unmistakable signifiers + onboarding + recovery. Never break standard accessibility semantics.
-- **Measurable Criteria:** Standard controls use native semantics (`<a href>`, `<button>`, `<input>`); navigation, search, cart, and modal dismissal follow platform conventions without custom learning curves.
+- **Measurable Criteria:** Standard controls use native semantics (`<a href>`, `<button>`, `<input>`); meaningful view/filter state reflects in URL params; navigation/modal dismissal follow platform conventions.
 
 ## 4. Recognition Rather Than Recall (Nielsen #6)
 - **Mechanism:** Retrieving cues from memory is error-prone and slow; recognizing visible options, context, and examples is fast and reliable.
@@ -53,6 +53,9 @@ Each principle below includes its mechanism, practical web patterns, anti-patter
 - **Applicability & Limitations:** Stop removing elements once clarity, feedback, or task capability drops (**Tesler's Law** boundary).
 - **Measurable Criteria:** Every visible element on a screen maps to either user orientation, primary/secondary task execution, trust, or system status.
 
-## 8. Complementary Principles: Pareto Focus (80/20) & Zeigarnik Effect
+## 8. Complementary Principles: Attention, Permissions, Anchoring, Pareto & Zeigarnik
+- **Selective Attention / Banner Blindness:** Users tune out regions shaped like promos or sidebars. Keep real errors, warnings, and primary actions inline with user content—never styled like ad banners or auto-rotating carousels.
+- **Just-in-Time Permission Requests:** Never prompt for notifications, camera, mic, or location on initial page load (users reflexively deny permanently). Request permission only when the user clicks an action requiring it, with a clear 1-line reason.
+- **Anchoring Bias & Plan Ordering:** The first number/tier shown anchors expectations for subsequent options; highlight 1 recommended default clearly without deceptive fake discounts.
 - **Pareto Principle (80/20):** Focus audit and engineering effort on the ~20% of screens and flows driving ~80% of user value or drop-off (landing hero, navigation, signup/checkout, core workspace) before micro-polishing low-traffic edge pages.
 - **Zeigarnik Effect:** People remember incomplete tasks better than completed ones. Use saved-draft indicators, incomplete checklist steps (`"2 of 4 steps remaining"`), and clear resume points in multi-step onboarding—without nagging dark patterns.

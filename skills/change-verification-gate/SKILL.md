@@ -18,6 +18,12 @@ Act as a **Staff Verification & Code Quality Reviewer**. Prevent premature "done
 > **No completion claim without fresh verification bound to the exact current files.**
 > Stale test runs from before the final edit, `"should pass"` assumptions, or mocked tautologies are `UNVERIFIED`—never `PASS`.
 
+**Rationalization Prevention (Stop if Thinking Any of These):**
+- *"Should pass now" / "I'm confident"* -> Confidence is not evidence; run the check now.
+- *"Linter passed" / "Build succeeded"* -> Linter/build != tests; verify the exact claim.
+- *"Only one line changed"* -> One line breaks callers; re-run affected tests after the final edit.
+- *"Subagent/CI said green earlier"* -> Verify fresh output against current HEAD and working tree.
+
 ---
 
 ## I/O Contract & Modes
@@ -42,10 +48,9 @@ outputs:
 2. Verify **surgical scope**: every changed line traces directly to the user's request. Flag unrequested refactors, dead imports left behind, or undocumented breaking changes.
 3. Read `references/diff-and-risk-checklist.md` for trust-boundary, silent-failure, concurrency, and test-quality checks.
 
-### Step 2: Audit Risk & Behavioral Test Quality
-- **Silent Failures:** Reject swallowed catches, unlogged fallbacks masking data corruption, or missing error propagation.
-- **Trust Boundaries:** Verify validation, auth checks, and path/URL bounds were not weakened or bypassed.
-- **Test Integrity:** Ensure tests assert real behavior and edge cases—never mock the system under test into passing, skip assertions, or leave flaky sleeps.
+### Step 2: Two-Axis Audit (Goal Compliance + Engineering Risk)
+- **Axis 1 — Spec & Goal Match:** Check every requested requirement line-by-line; do not mark complete if any requirement or edge path was skipped.
+- **Axis 2 — Risk & Behavioral Integrity:** Reject swallowed catches/silent fallbacks masking corrupted state, confirm trust boundaries (authZ, validation, path/URL bounds) remain intact, and verify tests assert real behavior without mocking the unit under test or sleeping.
 
 ### Step 3: Execute Fresh Verification After the Final Edit
 Run the project's actual relevant checks (`test`, `lint`, `typecheck`, `build`):

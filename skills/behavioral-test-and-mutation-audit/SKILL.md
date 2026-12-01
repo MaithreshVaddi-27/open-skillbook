@@ -29,7 +29,9 @@ Act as a **Principal Test & Verification Architect**. Replace fragile, "greenwas
 | **Pure logic / parser / pricing / formatter** | Direct unit + **property/roundtrip checks** (`encode -> decode == x`, idempotence, boundary values) | Exact returned values, invariants (`sum(parts) == total`), and explicit exceptions |
 | **API route / auth / DB repository** | In-process/temp-DB integration test exercising real SQL/schema & middleware | Status code + persisted DB state + unauthorized/cross-tenant rejection |
 | **External webhook / LLM / payment client** | Contract fixture + fake/local stub server verifying signed payload & error handling | Request signature/headers, retry backoff, and non-2xx/timeout failure handling |
-| **Bug fix** | **Red -> Green** regression test failing before patch, passing after patch | Exact failing boundary condition reproduced deterministically |
+| **Bug fix** | **Red -> Green (Revert-to-Verify)** regression test | Fails before fix (or when fix is temporarily reverted) and passes after fix |
+
+**Rationalization Stop Signs:** Reject *"too simple to test"*, *"I'll add tests after shipping"*, or *"mocking the internal repository makes the test cleaner"*. If no test turns red when you break the logic, delete or strengthen the test.
 
 ---
 

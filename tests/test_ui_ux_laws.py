@@ -79,6 +79,21 @@ class UiUxLawsTests(unittest.TestCase):
         self.assertIn("24×24", wcag_text)
         self.assertIn("scrollWidth", wcag_text)
 
+    def test_priority_hierarchy_components_and_ethical_guardrails(self) -> None:
+        skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("6-Tier Priority Hierarchy", skill_text)
+        self.assertIn("Component Quick-Reference", skill_text)
+        all_refs = "\n".join(p.read_text(encoding="utf-8") for p in (SKILL_DIR / "references").glob("*.md"))
+        for marker in (
+            "URL State & Deep-Linkability",
+            "Just-in-Time Permission Requests",
+            "Dark Patterns Ban",
+            "Thumb Zone",
+            "Security & Credential Fields",
+            "Escalate Confirmation to the Stakes",
+        ):
+            self.assertIn(marker, all_refs, f"Missing upgraded UX safeguard: {marker}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -26,12 +26,15 @@ Every error must answer up to three questions in 1–2 short sentences without j
 
 ---
 
-## 3. Destructive & High-Stakes Confirmations (`WCAG 3.3.4`)
-Never ask `"Are you sure?"` with `"Yes"` / `"Cancel"` buttons.
-- **Title:** Ask the exact consequence: `"Delete 'Marketing Site'?"`
-- **Body:** State what happens, whether it is reversible, and what data disappears (`"This permanently deletes 14 pages and 3 API keys. Team members will lose access immediately."`).
-- **Buttons:** Primary destructive button restates `[Verb] + [Object]` (`"Delete project"`); safe escape stays `"Cancel"`.
-- **Irreversible / High-Blast-Radius:** Add an explicit type-to-confirm gate (e.g., `"Type DELETE or the project name to confirm"`).
+## 3. Destructive & High-Stakes Confirmations (`WCAG 3.3.4`) & Anti-Dark-Pattern Copy
+Never ask `"Are you sure?"` with `"Yes"` / `"Cancel"` buttons, and match friction to stakes:
+- **Reversible Actions:** Use an inline status/toast with immediate `"Undo"` instead of blocking modals (`"Archived thread [Undo]"`).
+- **Irreversible Confirmations:**
+  - **Title:** Ask the exact consequence: `"Delete 'Marketing Site'?"`
+  - **Body:** State what happens, whether it is reversible, and what data disappears (`"This permanently deletes 14 pages and 3 API keys. Team members will lose access immediately."`).
+  - **Buttons:** Primary destructive button restates `[Verb] + [Object]` (`"Delete project"`); safe escape stays `"Cancel"`.
+  - **High-Blast-Radius:** Add an explicit type-to-confirm gate (e.g., `"Type DELETE or the project name to confirm"`).
+- **Zero Confirmshaming / Manipulative Consent:** Keep opt-out and decline options neutral (`"Reject non-essential"`, `"No thanks"`, never `"No, I prefer paying full price"`), giving `Accept` and `Reject` equal clarity and weight.
 
 ---
 
