@@ -149,8 +149,8 @@ Action: Inspect local HTML/CSS/JS/configs statically, report verified code findi
 
 ---
 
-## Cross-Platform Compatibility & Known Limitations
+## Limitations
 
-- **Tested / Verified:** File-structure, specification compliance, and `scripts/preflight_probe.py` behavior verified on macOS + Python 3.12 against synthetic fixtures.
-- **Untested Harnesses:** Not runtime-executed inside external agent binaries (Claude Code, OpenCode, Codex, Cursor, Windsurf, Cline, Roo Code, Aider, Droid) in this repository; portability relies on adherence to the open `agentskills.io` Markdown standard and zero-dependency core instructions.
+- **Tested / Verified:** Spec, structure, and `scripts/preflight_probe.py` behavior verified across Linux, macOS, and Windows in CI against synthetic fixtures.
+- **Untested Harnesses:** Not runtime-executed inside external agent binaries (Claude Code, OpenCode, Codex, Cursor, Windsurf, Cline, Roo Code, Aider, Droid) in this repository; portability relies on the open `agentskills.io` Markdown standard and zero-dependency core instructions.
 - **Inherent Audit Limits:** Passive checks cannot test authenticated user flows, backend RLS policies without owner-approved read checks, real-user CrUX field data on unlaunched domains, or legal sufficiency of policy prose.

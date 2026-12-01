@@ -18,6 +18,7 @@ SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", "out", ".venv", "
 PROSE_EXTS = {".md", ".mdx", ".txt"}
 CODE_EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java", ".rb", ".php"}
 MAX_BYTES = 1_000_000
+SELF_PATH = Path(__file__).resolve()
 
 PROSE_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
@@ -115,7 +116,7 @@ def scan_target(target: Path) -> list[SlopFinding]:
     files = [target] if target.is_file() else sorted(target.rglob("*"))
     base = target.parent if target.is_file() else target
     for p in files:
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
+        if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
             continue
         ext = p.suffix.lower()
         if ext in PROSE_EXTS:

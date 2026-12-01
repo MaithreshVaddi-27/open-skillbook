@@ -128,8 +128,8 @@ def validate_skill(skill_dir: Path) -> list[str]:
     if "## Examples" not in body:
         errors.append(f"{skill_dir.name}: Missing `## Examples` section for cross-model behavioral grounding")
 
-    if "Limitations" not in body:
-        errors.append(f"{skill_dir.name}: Missing `Limitations` disclosure section")
+    if not re.search(r"^##\s+Limitations\b", body, re.M):
+        errors.append(f"{skill_dir.name}: Missing `## Limitations` disclosure section")
 
     # Verify relative Markdown links and backticked local paths inside SKILL.md and references/
     md_files = [skill_md]

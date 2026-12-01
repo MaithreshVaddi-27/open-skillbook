@@ -212,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fg", help="Foreground CSS variable or color literal.")
     parser.add_argument("--bg", help="Background CSS variable or color literal.")
     parser.add_argument("--min-ratio", type=float, default=4.5, help="Minimum required WCAG ratio (default: 4.5).")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output (default).")
     args = parser.parse_args(argv)
 
     if not args.file and not args.css and not (args.fg and args.bg):
