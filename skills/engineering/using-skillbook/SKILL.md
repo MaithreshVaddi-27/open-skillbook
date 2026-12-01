@@ -53,6 +53,12 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **GitHub Actions, lockfiles, OIDC, Dockerfiles** | `cicd-and-container-hardening` (`security`) | Pwn-Request, SHA pins, non-root (`audit_pipeline_and_docker.py`) |
 | **Terraform/OpenTofu, K8s manifests, Compose** | `iac-and-kubernetes-hardening` (`security`) | Restricted pods, `for_each`, RBAC, CIDRs (`audit_iac.py`) |
 | **Vague specs, decision trees, legacy refactoring** | `spec-grilling-and-safe-refactor` (`engineering`) | One-way-door grilling, Strangler parity, dead-code deletion |
+| **DTO, OpenAPI, Protobuf, webhook schema changes** | `api-and-schema-evolution` (`engineering`) | Request/response variance, 3-deploy (`diff_wire_contracts.py`) |
+| **Git merge/rebase conflicts, lockfiles, `git bisect`** | `git-archaeology-and-conflict-resolution` (`engineering`) | Intent-preserving merges (`scan_conflict_markers.py`) |
+| **Startup config, `.env.example` drift, import cycles** | `env-config-and-monorepo-dx` (`engineering`) | Fail-fast config, AST cycle check (`check_env_and_cycles.py`) |
+| **Package upgrades, lockfiles, dev/prod split** | `dependency-and-build-hygiene` (`engineering`) | 1-major bumps, zero `*`/`latest` (`audit_manifest_deps.py`) |
+| **PR code review pushback, signal triage, ADRs** | `technical-review-and-adr-craft` (`engineering`) | Evidence-first pushback, `Blocking` vs `[nit]` (`audit_adrs.py`) |
+| **CPU/memory profiling, microbenchmarks, `p99`** | `profiling-and-benchmark-rigor` (`engineering`) | Warmup/DCE safety, tail stats (`compare_benchmarks.py`) |
 | **Flaky tests, bugs, crashes, build regressions** | `root-cause-debugger` (`engineering`) | Reproduce -> Trace -> Fix Once -> Prove |
 | **Writing/auditing unit or integration tests** | `behavioral-test-and-mutation-audit` (`engineering`) | Anti-tautology, mutant flip (`audit_tests.py`) |
 | **Playwright/Cypress/Selenium browser E2E suites** | `e2e-and-browser-testing` (`engineering`) | Semantic locators, no sleeps, worker isolation (`audit_e2e.py`) |

@@ -2,6 +2,21 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-01
+
+### Added
+- **6 new pure-engineering skills & 6 Python 3.9+ stdlib auditors** (`36 -> 42` skills, `26 -> 32` scripts):
+  - `skills/engineering/api-and-schema-evolution/` + `scripts/diff_wire_contracts.py`
+  - `skills/engineering/git-archaeology-and-conflict-resolution/` + `scripts/scan_conflict_markers.py`
+  - `skills/engineering/env-config-and-monorepo-dx/` + `scripts/check_env_and_cycles.py`
+  - `skills/engineering/profiling-and-benchmark-rigor/` + `scripts/compare_benchmarks.py`
+  - `skills/engineering/dependency-and-build-hygiene/` + `scripts/audit_manifest_deps.py`
+  - `skills/engineering/technical-review-and-adr-craft/` + `scripts/audit_adrs.py`
+- Expanded `evals/cases.jsonl` (`36 -> 42` cases covering 100% of skills) and added `tests/test_tier4_skills.py` (`65` total tests).
+
+### Changed
+- Updated `using-skillbook`, `references/skill-routing-map.md`, `.claude-plugin/plugin.json` (`1.3.0`), and `README.md` (`42` skills, `32` stdlib linters).
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

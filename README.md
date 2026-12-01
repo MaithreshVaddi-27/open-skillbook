@@ -6,17 +6,17 @@
 
 Portable skills for coding agents across UI/UX, web launch, RAG/evals, backend/DB, security/IaC, testing/E2E, and SRE. Built on the [Agent Skills specification](https://agentskills.io) and installed with `npx skills` via [skills.sh](https://skills.sh/).
 
-Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 26 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
+Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 32 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
 
 > [!NOTE]
-> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 36 skills, 36 golden eval cases, 57 unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 42 skills, 42 golden eval cases, 65 unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
-Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 36 automatically without extra flags.
+Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 42 automatically without extra flags.
 
 ```bash
-# Preview all 36 skills before installing
+# Preview all 42 skills before installing
 npx skills add MaithreshVaddi-27/open-skillbook --list
 
 # Install interactively (pick skills, agents, and project vs. global scope)
@@ -28,7 +28,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -g -y
 
 ### Update, Upgrade & Manage
 
-`npx skills update` (alias `upgrade`) updates skills you already installed; to pull **brand-new skills added in newer releases** (such as the new skills in `v1.2.0`), re-run `add` with `--skill '*'` or pick them interactively:
+`npx skills update` (alias `upgrade`) updates skills you already installed; to pull **brand-new skills added in newer releases** (such as the new skills in `v1.3.0`), re-run `add` with `--skill '*'` or pick them interactively:
 
 ```bash
 # Upgrade previously installed skills (project or global)
@@ -39,7 +39,7 @@ npx skills upgrade -g -y              # `upgrade` is an alias for `update`
 # Upgrade one specific skill
 npx skills update ui-ux-laws
 
-# Add any new skills released since your last install (e.g. v1.0.0 -> v1.2.0)
+# Add any new skills released since your last install (e.g. v1.0.0 -> v1.3.0)
 npx skills add MaithreshVaddi-27/open-skillbook -g -y --skill '*'
 
 # Inspect or remove installed skills
@@ -65,13 +65,16 @@ npx skills add MaithreshVaddi-27/open-skillbook \
   --skill realtime-streaming-and-ws --skill feature-flags-and-experimentation \
   --skill observability-and-slo-engineering --skill incident-postmortem-and-runbooks
 
-# Security, IaC, refactoring, CLI & QA
+# Security, IaC, contracts, builds, CLI & QA
 npx skills add MaithreshVaddi-27/open-skillbook \
-  --skill using-skillbook --skill spec-grilling-and-safe-refactor \
-  --skill api-contract-and-security-audit --skill auth-session-and-rbac-architect \
-  --skill file-uploads-and-storage-safety --skill cicd-and-container-hardening \
-  --skill iac-and-kubernetes-hardening --skill cli-and-sdk-ergonomics \
-  --skill root-cause-debugger --skill behavioral-test-and-mutation-audit --skill change-verification-gate
+  --skill using-skillbook --skill spec-grilling-and-safe-refactor --skill technical-review-and-adr-craft \
+  --skill api-contract-and-security-audit --skill api-and-schema-evolution \
+  --skill auth-session-and-rbac-architect --skill file-uploads-and-storage-safety \
+  --skill cicd-and-container-hardening --skill iac-and-kubernetes-hardening \
+  --skill env-config-and-monorepo-dx --skill dependency-and-build-hygiene \
+  --skill git-archaeology-and-conflict-resolution --skill profiling-and-benchmark-rigor \
+  --skill cli-and-sdk-ergonomics --skill root-cause-debugger \
+  --skill behavioral-test-and-mutation-audit --skill change-verification-gate
 ```
 
 ## Target Specific Agents
@@ -96,7 +99,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>
 
-- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 36 categorized skill folders for plugin/marketplace discovery while leaving `npx skills` as the default CLI path.
+- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 42 categorized skill folders for plugin/marketplace discovery while leaving `npx skills` as the default CLI path.
 - **Offline copy (macOS & Linux):**
   ```bash
   git clone https://github.com/MaithreshVaddi-27/open-skillbook.git
@@ -112,7 +115,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 
 </details>
 
-## Skill Catalog (36 Skills)
+## Skill Catalog (42 Skills)
 
 ### UI/UX, Accessibility & Design Systems (`skills/ui-ux/`)
 | Skill | Scope | Verification & Tooling |
@@ -165,6 +168,12 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 | :--- | :--- | :--- |
 | [using-skillbook](skills/engineering/using-skillbook/SKILL.md) | Session router mapping tasks to matching domain skills with evidence-before-done discipline. | Multi-skill composition map |
 | [spec-grilling-and-safe-refactor](skills/engineering/spec-grilling-and-safe-refactor/SKILL.md) | One-way-door decision grilling, caller graphs, characterization safety nets, Strangler shadow-read/dual-write cutover, cleanup. | Decision & migration brief template |
+| [api-and-schema-evolution](skills/engineering/api-and-schema-evolution/SKILL.md) | Additive wire evolution, request/response variance, Protobuf tag reservation, 3-deploy expand-contract rollouts. | Stdlib OpenAPI/JSON Schema diff (`scripts/diff_wire_contracts.py`) |
+| [git-archaeology-and-conflict-resolution](skills/engineering/git-archaeology-and-conflict-resolution/SKILL.md) | Intent-aware merge/rebase conflict resolution, lockfile regeneration, semantic conflict sweeps, `git bisect` forensics. | Stdlib conflict-marker scanner (`scripts/scan_conflict_markers.py`) |
+| [env-config-and-monorepo-dx](skills/engineering/env-config-and-monorepo-dx/SKILL.md) | Fail-fast typed startup config, `.env.example` parity, acyclic module boundaries (DAG), reproducible local scripts. | Stdlib env & AST cycle checker (`scripts/check_env_and_cycles.py`) |
+| [dependency-and-build-hygiene](skills/engineering/dependency-and-build-hygiene/SKILL.md) | Isolated major upgrades, frozen lockfiles, stdlib-first threshold, runtime vs. dev dependency boundaries. | Stdlib manifest auditor (`scripts/audit_manifest_deps.py`) |
+| [technical-review-and-adr-craft](skills/engineering/technical-review-and-adr-craft/SKILL.md) | Non-sycophantic evidence-based review responses, `Blocking` vs `[nit]` PR triage, concise numbered ADRs. | Stdlib ADR completeness auditor (`scripts/audit_adrs.py`) |
+| [profiling-and-benchmark-rigor](skills/engineering/profiling-and-benchmark-rigor/SKILL.md) | Flamegraph-first profiling, warmup & DCE prevention, release builds, tail stats (`p50`/`p95`/`p99`/`IQR`), noise floors. | Stdlib benchmark comparator (`scripts/compare_benchmarks.py`) |
 | [change-verification-gate](skills/engineering/change-verification-gate/SKILL.md) | Pre-PR gate with rationalization stop-signs, two-axis diff review, and `PASS \| CONDITIONAL \| FAIL \| BLOCKED` proof. | Diff & risk checklist |
 | [root-cause-debugger](skills/engineering/root-cause-debugger/SKILL.md) | Reproduce, instrument boundaries, trace backward, fix once, and prove regression across CI flakes and bugs. | Failure playbooks |
 | [behavioral-test-and-mutation-audit](skills/engineering/behavioral-test-and-mutation-audit/SKILL.md) | Mutant-flip coverage, boundary-only mocks, revert-to-verify proofs, algebraic properties, flake removal. | Stdlib AST test-hygiene auditor (`scripts/audit_tests.py`) |
@@ -186,10 +195,10 @@ open-skillbook/
 │   ├── rag/                              # rag-and-retrieval-architect, llm-eval-and-structured-outputs, agent-context-and-tool-design
 │   ├── backend/                          # database-and-migration-safety, resilient-backend-workflows, realtime-streaming-and-ws, feature-flags-and-experimentation, payments-ledger-and-billing-safety, observability-and-slo-engineering, incident-postmortem-and-runbooks
 │   ├── security/                         # api-contract-and-security-audit, auth-session-and-rbac-architect, file-uploads-and-storage-safety, ai-agent-and-llm-security, cicd-and-container-hardening, iac-and-kubernetes-hardening
-│   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, cli-and-sdk-ergonomics, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
-├── evals/                                # 36-case ablation suite (cases.jsonl) + score_ablation.py
+│   └── engineering/                      # using-skillbook, spec-grilling-and-safe-refactor, api-and-schema-evolution, git-archaeology-and-conflict-resolution, env-config-and-monorepo-dx, dependency-and-build-hygiene, technical-review-and-adr-craft, profiling-and-benchmark-rigor, change-verification-gate, root-cause-debugger, behavioral-test-and-mutation-audit, e2e-and-browser-testing, cli-and-sdk-ergonomics, performance-and-concurrency-laws, data-correctness-and-invariants, zero-slop
+├── evals/                                # 42-case ablation suite (cases.jsonl) + score_ablation.py
 ├── scripts/validate_skills.py            # Recursive spec, link, duplicate-name & manifest validator
-├── tests/                                # Automated unit & script tests (57 checks)
+├── tests/                                # Automated unit & script tests (65 checks)
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -206,8 +215,8 @@ python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3
 py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
-All 26 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
+All 32 helper scripts under `skills/*/*/scripts/` use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 
-- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.2.0`).
+- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.3.0`).
 - **Model Ablation Evals:** See [evals/README.md](evals/README.md) to benchmark any LLM with vs. without skills across the 30-case suite.
 - **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).

@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "open-skillbook",
-  "version": "1.2.0",
-  "description": "36 cross-agent skills across UI/UX/ARIA, web/CWV/state, RAG/AI agents/evals, backend/DB/realtime/flags/ops, AppSec/IaC, testing/E2E/CLI, and SRE with 26 Python stdlib linters.",
+  "version": "1.3.0",
+  "description": "42 cross-agent skills across UI/UX/ARIA, web/CWV/state, RAG/AI agents/evals, backend/DB/realtime/flags/ops, AppSec/IaC, and software engineering with 32 Python stdlib linters.",
   "author": {
     "name": "Maithresh Vaddi",
     "url": "https://github.com/MaithreshVaddi-27"
@@ -38,6 +38,12 @@
     "./skills/security/iac-and-kubernetes-hardening",
     "./skills/engineering/using-skillbook",
     "./skills/engineering/spec-grilling-and-safe-refactor",
+    "./skills/engineering/api-and-schema-evolution",
+    "./skills/engineering/git-archaeology-and-conflict-resolution",
+    "./skills/engineering/env-config-and-monorepo-dx",
+    "./skills/engineering/dependency-and-build-hygiene",
+    "./skills/engineering/technical-review-and-adr-craft",
+    "./skills/engineering/profiling-and-benchmark-rigor",
     "./skills/engineering/change-verification-gate",
     "./skills/engineering/root-cause-debugger",
     "./skills/engineering/behavioral-test-and-mutation-audit",
