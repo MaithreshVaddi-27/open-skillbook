@@ -13,5 +13,5 @@ This repository contains portable, model-agnostic, and agent-agnostic skills org
 
 ## Required Checks Before Commit
 Run from repository root:
-- macOS / Linux: `python3 scripts/validate_skills.py && python3 -m unittest discover -s tests -v`
-- Windows: `py -3 scripts/validate_skills.py && py -3 -m unittest discover -s tests -v`
+- macOS / Linux: `python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 -m unittest discover -s tests -v`
+- Windows: `py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }`

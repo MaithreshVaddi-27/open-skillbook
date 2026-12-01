@@ -4,26 +4,28 @@
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-spec_compliant-2ea44f)](https://agentskills.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Portable skills for coding agents across UI/UX, web launch, RAG/evals, backend/DB, security/IaC, testing/E2E, and SRE. Built on the [Agent Skills specification](https://agentskills.io) and installed with `npx skills` via [skills.sh](https://skills.sh/).
+Portable, model-agnostic software engineering skills for coding agents. Built on the [Agent Skills specification](https://agentskills.io) and installed anywhere with `npx skills` via [skills.sh](https://skills.sh/).
 
-Every skill keeps its `SKILL.md` under 160 lines with concrete decision rules, failure playbooks, an audit report template, and (across 32 skills) a standard-library Python script so smaller models do not fall back on vague checklists.
+- **Deterministic Verification Over Vague Checklists:** Paired Python standard-library auditors verify WCAG contrast, SQL migration locks, auth boundaries, SRM chi-square skew, circular imports, benchmark variance, and E2E flakes instead of letting models guess.
+- **Compact & Token-Disciplined:** Every `SKILL.md` stays under 160 lines with concrete priority rules, failure tables, and progressive disclosure into `references/` plus structured `audit-template.md` reports.
+- **Cross-Platform & Universal:** Zero third-party Python dependencies across macOS, Windows, and Linux; works across Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Windsurf, Copilot, Droid, and any agent supporting `.agents/skills/`.
 
 > [!NOTE]
-> Runs on macOS, Windows, and Linux with zero third-party Python dependencies. GitHub Actions tests all 42 skills, 42 golden eval cases, 65 unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> GitHub Actions validates every skill spec, benchmark case (`42` skills / `42` golden cases), `65` unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
-Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers all 42 automatically without extra flags.
+Requires Node.js (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers the full catalog automatically without `--full-depth`.
 
 ```bash
-# Preview all 42 skills before installing
+# Preview all skills before installing
 npx skills add MaithreshVaddi-27/open-skillbook --list
 
 # Install interactively (pick skills, agents, and project vs. global scope)
 npx skills add MaithreshVaddi-27/open-skillbook
 
-# Install everything globally without prompts (add --all for every detected agent)
-npx skills add MaithreshVaddi-27/open-skillbook -g -y
+# Install everything globally across detected agents
+npx skills add MaithreshVaddi-27/open-skillbook --all -g
 ```
 
 ### Update, Upgrade & Manage
@@ -95,6 +97,9 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 | **Gemini CLI** | `gemini-cli` | `.gemini/skills/` *(or `.agents/skills/`)* | `~/.gemini/skills/` | `%USERPROFILE%\.gemini\skills\` |
 | **Droid (Factory)** | `droid` | `.agents/skills/` | `~/.factory/skills/` | `%USERPROFILE%\.factory\skills\` |
 | **Antigravity CLI** | `antigravity` | `.agents/skills/` | `~/.gemini/antigravity-cli/skills/` | `%USERPROFILE%\.gemini\antigravity-cli\skills\` |
+| **Other Agents** *(Copilot, Windsurf, Cline, etc.)* | `--all` *(or omit `-a`)* | `.agents/skills/` | Via `npx skills` picker or manual copy | Via `npx skills` picker or manual copy |
+
+Try a single skill without permanent install via `npx skills use MaithreshVaddi-27/open-skillbook@ui-ux-laws`.
 
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>

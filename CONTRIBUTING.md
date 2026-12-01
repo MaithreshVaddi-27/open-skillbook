@@ -17,6 +17,7 @@ Every skill under `skills/<category>/<skill-name>/` must be **model-agnostic**, 
 
 ```bash
 python3 scripts/validate_skills.py
+python3 evals/score_ablation.py
 python3 -m unittest discover -s tests -v
 ```
 
