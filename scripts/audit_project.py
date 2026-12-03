@@ -80,11 +80,14 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("rate-limits", "backend", "rate-limiting-and-quota-metering", "audit_rate_limits.py")
         add("streaming-io", "backend", "streaming-etl-and-memory-bounds", "audit_streaming_io.py")
         add("state-machines", "engineering", "state-machines-and-transition-invariants", "audit_state_machines.py")
+        add("regex-parsing", "engineering", "regex-safety-and-bounded-parsing", "audit_regex_and_parsing.py")
+        add("fixtures-pii", "security", "synthetic-fixtures-and-pii-scrubbing", "audit_fixtures_and_pii.py")
 
     if "web_ui" in surfaces:
         add("frontend-state", "web", "frontend-state-and-data-fetching", "audit_frontend_state.py")
         add("web-perf-cwv", "web", "web-performance-and-cwv", "audit_web_perf.py")
         add("aria-widgets", "ui-ux", "aria-widgets-and-keyboard-a11y", "audit_aria_widgets.py")
+        add("browser-storage", "web", "browser-storage-and-offline-sync", "audit_browser_storage.py")
 
     if "css" in surfaces:
         add("css-layout", "web", "responsive-and-i18n-layout", "audit_css_layout.py")

@@ -2,6 +2,18 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- **3 reliability, client-persistence & privacy skills with Python 3.9+ stdlib auditors** (`45 -> 48` skills, `35 -> 38` scripts):
+  - `skills/engineering/regex-safety-and-bounded-parsing/` + `scripts/audit_regex_and_parsing.py`
+  - `skills/web/browser-storage-and-offline-sync/` + `scripts/audit_browser_storage.py`
+  - `skills/security/synthetic-fixtures-and-pii-scrubbing/` + `scripts/audit_fixtures_and_pii.py`
+- Expanded `evals/cases.jsonl` (`45 -> 48` cases covering 100% of skills), wired all 3 auditors into `scripts/audit_project.py`, `using-skillbook`, `.claude-plugin/plugin.json` (`1.5.0`), and added `tests/test_tier6_skills.py` (`79` total unit checks).
+
+### Fixed
+- Escaped interpolated pattern capture in `audit_frontend_state.py` via `re.escape(idx_name)`.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

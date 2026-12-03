@@ -87,7 +87,7 @@ def scan_file(path: Path, root: Path) -> list[FrontendStateFinding]:
         if re.search(r"\.map\s*\(\s*\([^,]+,\s*(i|idx|index)\s*\)", line):
             snippet = "\n".join(lines[lineno - 1 : min(len(lines), lineno + 5)])
             idx_name = re.search(r"\.map\s*\(\s*\([^,]+,\s*(i|idx|index)\s*\)", line).group(1)  # type: ignore[union-attr]
-            if re.search(rf"\bkey=\{{\s*{idx_name}\s*\}}", snippet) and not INDEX_KEY_RE.search(line):
+            if re.search(rf"\bkey=\{{\s*{re.escape(idx_name)}\s*\}}", snippet) and not INDEX_KEY_RE.search(line):
                 findings.append(
                     FrontendStateFinding(
                         "P1",
