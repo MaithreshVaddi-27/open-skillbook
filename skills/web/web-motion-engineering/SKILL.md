@@ -76,5 +76,5 @@ Action: Guard with `document.startViewTransition && !window.matchMedia('(prefers
 
 ## Limitations
 
-- Frame drops, INP impact, and GPU layer memory require live browser DevTools traces; static review identifies layout-thrash properties only.
+- Frame drops, INP impact, and GPU layer memory require live browser DevTools traces; pair with `interface-craft-and-hig` (`audit_interface_craft.py`) for static CSS keyframe/reduced-motion/layout-transition scanning.
 - Cross-document MPA View Transitions depend on same-origin opt-in and current browser support.

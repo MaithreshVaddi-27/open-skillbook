@@ -11,7 +11,7 @@ Portable, model-agnostic software engineering skills for coding agents. Built on
 - **Cross-Platform & Universal:** Zero third-party Python dependencies across macOS, Windows, and Linux; works across Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Windsurf, Copilot, Droid, and any agent supporting `.agents/skills/`.
 
 > [!NOTE]
-> GitHub Actions validates every skill spec, benchmark case (`52` skills / `52` golden cases), `85` unit checks, and workflow security across Ubuntu, macOS, and Windows.
+> GitHub Actions validates every skill spec, benchmark case (`52` skills / `52` golden cases), full umbrella repo self-audit (`scripts/audit_project.py .`), `86` unit checks, and workflow security across Ubuntu, macOS, and Windows.
 
 ## Quick Start (`npx skills`)
 
@@ -220,7 +220,7 @@ open-skillbook/
 ├── scripts/
 │   ├── validate_skills.py                # Recursive spec, link, duplicate-name, manifest & 160-line validator
 │   └── audit_project.py                  # Auto-detecting multi-surface umbrella scanner across all 42 linters
-├── tests/                                # Automated unit & script tests (85 checks)
+├── tests/                                # Automated domain unit & script tests (86 checks)
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -234,14 +234,14 @@ open-skillbook/
 python3 scripts/audit_project.py path/to/project --json
 
 # Validate open-skillbook itself (macOS / Linux)
-python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 -m unittest discover -s tests -v
+python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 scripts/audit_project.py . && python3 -m unittest discover -s tests -v
 
 # Validate open-skillbook itself (Windows PowerShell)
-py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 -m unittest discover -s tests -v }
+py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 scripts/audit_project.py . }; if ($?) { py -3 -m unittest discover -s tests -v }
 ```
 
 All 42 helper scripts under `skills/*/*/scripts/` accept `--json` and use Python 3.9+ standard library only (`python3` on macOS/Linux; `py -3` or `python` on Windows).
 
-- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.6.0`).
+- **Changelog & Releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.7.0`).
 - **Model Ablation Evals:** See [evals/README.md](evals/README.md) to benchmark any LLM with vs. without skills across the 52-case suite.
 - **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).

@@ -27,7 +27,7 @@ Act as a **Principal Database Reliability & Performance Engineer**. Prevent prod
 | Scenario | Safe Pattern | Why Avoid Naive Alternative |
 | :--- | :--- | :--- |
 | **Add index to live table (Postgres)** | `CREATE INDEX CONCURRENTLY` outside transaction | Plain `CREATE INDEX` acquires `SHARE` lock blocking all writes until complete. |
-| **Enforce `NOT NULL` on existing rows** | Add `CHECK (col IS NOT NULL) NOT VALID` -> `VALIDATE CONSTRAINT` | Direct `SET NOT NULL` scans the entire table under `ACCESS EXCLUSIVE` lock (unless safe `NOT NULL` CHECK already exists on PG 12+). |
+| **Enforce `NOT NULL` on existing rows** | PG 18+: `ADD CONSTRAINT ... NOT NULL col NOT VALID` -> `VALIDATE CONSTRAINT`; PG 12–17: `CHECK (col IS NOT NULL) NOT VALID` -> `VALIDATE CONSTRAINT` | Direct `SET NOT NULL` scans the entire table under `ACCESS EXCLUSIVE` lock (unless verified constraint already holds). |
 | **Rename column or change type** | Expand (add new col) -> dual-write + batched backfill -> switch reads -> contract | Direct rename/type rewrite breaks rolling deploys and locks table rewrites. |
 | **Deep pagination over growing data** | Keyset cursor `(created_at, id) < ($1, $2)` | `OFFSET N` scans & discards `N` rows and drifts on concurrent inserts. |
 | **Job queue worker / inventory claim** | `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1)` or atomic `WHERE stock >= qty` | Plain `SELECT` + `UPDATE` causes double-claims under concurrent workers. |

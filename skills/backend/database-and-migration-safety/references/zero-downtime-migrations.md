@@ -15,7 +15,7 @@
 ## 2. 4-Deploy Expand-Contract Playbook (Rename / Split / Type Change)
 1. **Deploy 1 (Expand Schema):** Add new nullable column/table + optional triggers or default-null index concurrently.
 2. **Deploy 2 (Dual-Write + Batched Backfill):** App writes both old and new columns; backfill existing rows in bounded chunks (`1,000–5,000` rows per batch + small pause, never one massive `UPDATE tbl SET new = old`!).
-3. **Deploy 3 (Validate + Switch Reads):** Enforce `CHECK (...) NOT VALID` -> `VALIDATE CONSTRAINT`, read from new column, stop writing old column (drop old `NOT NULL` if still present).
+3. **Deploy 3 (Validate + Switch Reads):** Enforce `CHECK (...) NOT VALID` (or native `NOT NULL ... NOT VALID` on PG 18+) -> `VALIDATE CONSTRAINT`, read from new column, stop writing old column (drop old `NOT NULL` if still present).
 4. **Deploy 4 (Contract):** Safely drop old column/index once no live code or rollback revision references it.
 
 ---

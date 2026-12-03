@@ -72,4 +72,4 @@ Action: Remove duplicate Zustand server mirror; use canonical query cache lifecy
 ## Limitations
 
 - `scripts/audit_frontend_state.py` detects static JS/TS/JSX/TSX hazards (`fetch(` in effects without `AbortController`, browser globals accessed outside hooks/guards, array index `key={i}`); subtle stale closures inside complex custom hooks and runtime hydration diffs require browser/test verification.
-- Server Components / server actions reduce client waterfalls only if authorization checks stay on every server action boundary (`auth-session-and-rbac-architect`).
+- Server Components / Server Actions (`"use server"`) compile to public HTTP endpoints: enforce session auth, ownership checks (`authZ`), and input schema validation inside *every* Server Action rather than relying solely on middleware (`auth-session-and-rbac-architect`).

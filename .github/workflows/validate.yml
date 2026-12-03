@@ -31,6 +31,9 @@ jobs:
       - name: Validate benchmark cases coverage
         run: python evals/score_ablation.py
 
+      - name: Run full umbrella self-audit across repo
+        run: python scripts/audit_project.py . --json
+
       - name: Audit workflows cleanly with repo security linter
         run: python skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py .
 

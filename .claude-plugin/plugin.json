@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "open-skillbook",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Cross-agent software engineering skills across UI/UX, web, RAG, backend, security, testing, and SRE with Python stdlib verification linters.",
   "author": {
     "name": "Maithresh Vaddi",

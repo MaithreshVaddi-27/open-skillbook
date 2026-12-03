@@ -40,10 +40,19 @@ def _strip_hash_comments(source: str) -> str:
     return re.sub(r"(?m)#.*$", "", source)
 
 
-def _extract_hcl_blocks(text: str, resource_type_prefix: str) -> list[tuple[int, str, str]]:
-    """Return list of (start_lineno, header, block_body) matching HCL block declarations."""
+HCL_BLOCK_PATTERNS: dict[str, re.Pattern[str]] = {
+    "aws_provider": re.compile(r'^\s*provider\s+"aws"(?=\s|\{)[^\n{]*\{', re.M),
+    "aws_asg": re.compile(r'^\s*resource\s+"aws_autoscaling_group"(?=\s|\{)[^\n{]*\{', re.M),
+    "aws_log_group": re.compile(r'^\s*resource\s+"aws_cloudwatch_log_group"(?=\s|\{)[^\n{]*\{', re.M),
+    "aws_s3_bucket": re.compile(r'^\s*resource\s+"aws_s3_bucket"(?=\s|\{)[^\n{]*\{', re.M),
+    "aws_nat_gw": re.compile(r'^\s*resource\s+"aws_nat_gateway"(?=\s|\{)[^\n{]*\{', re.M),
+}
+
+
+def _extract_hcl_blocks(text: str, block_key: str) -> list[tuple[int, str, str]]:
+    """Return list of (start_lineno, header, block_body) matching precompiled HCL block declarations."""
     blocks: list[tuple[int, str, str]] = []
-    pattern = re.compile(rf"^\s*{resource_type_prefix}(?=\s|\{{)[^\n{{]*\{{", re.M)
+    pattern = HCL_BLOCK_PATTERNS[block_key]
     for m in pattern.finditer(text):
         start_idx = m.start()
         lineno = text[:start_idx].count("\n") + 1
@@ -87,7 +96,7 @@ def scan_terraform_group(tf_files: list[tuple[Path, str]]) -> list[FinopsFinding
                     )
                 )
 
-        for lineno, _, body in _extract_hcl_blocks(text, r'provider\s+"aws"'):
+        for lineno, _, body in _extract_hcl_blocks(text, "aws_provider"):
             if "default_tags" not in body:
                 findings.append(
                     FinopsFinding(
@@ -98,7 +107,7 @@ def scan_terraform_group(tf_files: list[tuple[Path, str]]) -> list[FinopsFinding
                     )
                 )
 
-        for lineno, _, body in _extract_hcl_blocks(text, r'resource\s+"aws_autoscaling_group"'):
+        for lineno, _, body in _extract_hcl_blocks(text, "aws_asg"):
             if not re.search(r"\bmax_size\s*=", body):
                 findings.append(
                     FinopsFinding(
@@ -109,7 +118,7 @@ def scan_terraform_group(tf_files: list[tuple[Path, str]]) -> list[FinopsFinding
                     )
                 )
 
-        for lineno, _, body in _extract_hcl_blocks(text, r'resource\s+"aws_cloudwatch_log_group"'):
+        for lineno, _, body in _extract_hcl_blocks(text, "aws_log_group"):
             if not re.search(r"\bretention_in_days\s*=", body):
                 findings.append(
                     FinopsFinding(
@@ -120,7 +129,7 @@ def scan_terraform_group(tf_files: list[tuple[Path, str]]) -> list[FinopsFinding
                     )
                 )
 
-        for lineno, _, body in _extract_hcl_blocks(text, r'resource\s+"aws_s3_bucket"'):
+        for lineno, _, body in _extract_hcl_blocks(text, "aws_s3_bucket"):
             inline_abort = "abort_incomplete_multipart_upload" in body
             if not has_lifecycle_cfg and not inline_abort:
                 findings.append(
@@ -132,7 +141,7 @@ def scan_terraform_group(tf_files: list[tuple[Path, str]]) -> list[FinopsFinding
                     )
                 )
 
-        for lineno, _, _ in _extract_hcl_blocks(text, r'resource\s+"aws_nat_gateway"'):
+        for lineno, _, _ in _extract_hcl_blocks(text, "aws_nat_gw"):
             if not has_vpc_endpoint:
                 findings.append(
                     FinopsFinding(

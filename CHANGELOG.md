@@ -2,6 +2,20 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-03
+
+### Changed
+- **Repository Hygiene & Test Module Organization (`tests/`):** Renamed chronological `test_tier*.py` files to domain-meaningful test modules (`test_security_realtime_iac_skills.py`, `test_web_aria_agent_cli_sre_skills.py`, `test_schema_git_dx_profiling_skills.py`, `test_workflow_ratelimit_streaming_skills.py`, `test_parsing_storage_pii_skills.py`, `test_craft_crypto_finops_numerical_skills.py`) and removed macOS `.DS_Store` clutter.
+- **2025/2026 Engineering Invariant Upgrades:**
+  - `database-and-migration-safety`: added PostgreSQL 18+ `ADD CONSTRAINT ... NOT NULL ... NOT VALID` + `VALIDATE CONSTRAINT` lock-free pattern.
+  - `ai-agent-and-llm-security`: added MCP tool & schema poisoning / rug-pull schema-pinning defenses.
+  - `auth-session-and-rbac-architect` & `frontend-state-and-data-fetching`: added explicit per-handler AuthZ inside Next.js/React `"use server"` Server Actions and `WCAG 3.3.8` pasteable credential rules.
+  - `web-motion-engineering`: linked static CSS motion/reduced-motion scanning in `audit_interface_craft.py`.
+- **Documentation & CI Sync:** Updated `SECURITY.md`, `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, and wired full `scripts/audit_project.py . --json` zero-finding self-audit directly into `.github/workflows/validate.yml` (`86` unit checks).
+
+### Fixed
+- **Zero-Finding Repo Self-Audit (`audit_project.py .`):** Added `SELF_PATH` skip to `audit_auth.py`, `audit_agent_surface.py`, and `check_money_safety.py`, and replaced dynamic regex compilation inside `audit_finops_iac.py` with static precompiled `HCL_BLOCK_PATTERNS`.
+
 ## [1.6.0] - 2026-12-03
 
 ### Added

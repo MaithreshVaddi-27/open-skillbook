@@ -6,14 +6,14 @@ Only the latest release on the `main` branch of `open-skillbook` receives securi
 
 | Version | Supported |
 | :--- | :---: |
-| `1.1.x` (`main`) | Yes |
-| `< 1.1.0` | No |
+| `1.x` (`main` latest release) | Yes |
+| Earlier snapshots | No |
 
 ## Scope
 
 Security reports apply primarily to:
-- Standard-library helper scripts under `skills/*/*/scripts/*.py` (e.g., SSRF validation in `preflight_probe.py`, path/symlink handling, regex catastrophic backtracking / ReDoS, command-argument safety).
-- Repository automation in `.github/workflows/validate.yml` and `scripts/validate_skills.py`.
+- Standard-library helper scripts under `skills/*/*/scripts/*.py` and `scripts/` (e.g., SSRF validation in `preflight_probe.py`, path/symlink handling, ReDoS prevention in `audit_regex_and_parsing.py`, command-argument safety).
+- Repository automation in `.github/workflows/validate.yml`, `scripts/validate_skills.py`, and `scripts/audit_project.py`.
 - Skill instructions under `skills/*/*/SKILL.md` and `references/` that give insecure or misleading security guidance.
 
 ## Reporting a Vulnerability

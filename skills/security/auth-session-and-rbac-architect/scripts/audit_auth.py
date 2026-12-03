@@ -20,6 +20,7 @@ from pathlib import Path
 SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", "__pycache__", "tests", "__tests__"}
 CODE_EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".go", ".rb", ".java", ".php"}
 MAX_BYTES = 1_500_000
+SELF_PATH = Path(__file__).resolve()
 
 RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     for p in files:
         if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.suffix.lower() not in CODE_EXTS:
             continue
-        if p.stat().st_size > MAX_BYTES:
+        if p.resolve() == SELF_PATH or p.stat().st_size > MAX_BYTES:
             continue
         findings.extend(scan_file(p, base))
 

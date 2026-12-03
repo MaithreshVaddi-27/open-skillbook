@@ -151,6 +151,18 @@ class RouterAndRunnerTests(unittest.TestCase):
             self.assertFalse(ok_report["has_blocking"])
             self.assertEqual(ok_report["total_findings"], 0)
 
+    def test_audit_project_on_repo_returns_zero_findings(self) -> None:
+        res = subprocess.run(
+            [sys.executable, str(AUDIT_PROJECT), str(ROOT), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        payload = json.loads(res.stdout)
+        self.assertEqual(payload["total_findings"], 0, payload["findings"])
+        self.assertGreaterEqual(len(payload["auditors_run"]), 25)
+
 
 if __name__ == "__main__":
     unittest.main()
