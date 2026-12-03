@@ -77,6 +77,9 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("payments-money", "backend", "payments-ledger-and-billing-safety", "check_money_safety.py")
         add("observability", "backend", "observability-and-slo-engineering", "check_telemetry.py")
         add("feature-flags", "backend", "feature-flags-and-experimentation", "check_srm_and_flags.py")
+        add("rate-limits", "backend", "rate-limiting-and-quota-metering", "audit_rate_limits.py")
+        add("streaming-io", "backend", "streaming-etl-and-memory-bounds", "audit_streaming_io.py")
+        add("state-machines", "engineering", "state-machines-and-transition-invariants", "audit_state_machines.py")
 
     if "web_ui" in surfaces:
         add("frontend-state", "web", "frontend-state-and-data-fetching", "audit_frontend_state.py")

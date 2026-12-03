@@ -2,6 +2,15 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-03
+
+### Added
+- **3 high-ROI workflow & backend-scale skills with Python 3.9+ stdlib auditors** (`42 -> 45` skills, `32 -> 35` scripts):
+  - `skills/engineering/state-machines-and-transition-invariants/` + `scripts/audit_state_machines.py`
+  - `skills/backend/rate-limiting-and-quota-metering/` + `scripts/audit_rate_limits.py`
+  - `skills/backend/streaming-etl-and-memory-bounds/` + `scripts/audit_streaming_io.py`
+- Expanded `evals/cases.jsonl` (`42 -> 45` cases), wired all 3 auditors into `scripts/audit_project.py`, `using-skillbook`, `.claude-plugin/plugin.json` (`1.4.0`), and added `tests/test_tier5_roi_skills.py` (`74` total unit checks).
+
 ## [1.3.1] - 2026-12-01
 
 ### Added

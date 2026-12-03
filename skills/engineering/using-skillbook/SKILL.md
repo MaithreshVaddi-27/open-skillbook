@@ -45,6 +45,8 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **Feature flags, kill switches, A/B experiments** | `feature-flags-and-experimentation` (`backend`) | Fail-safe defaults, SSR hydration, SRM math (`check_srm_and_flags.py`) |
 | **Stripe, checkout totals, subscriptions, ledgers** | `payments-ledger-and-billing-safety` (`backend`) | Minor-unit/`Decimal` math, `JPY=0`, webhook (`check_money_safety.py`) |
 | **OTel traces, structured logs, Prometheus, SLOs** | `observability-and-slo-engineering` (`backend`) | Zero secret logs, bounded labels (`check_telemetry.py`) |
+| **API throttling, 429 headers, usage/credit quotas** | `rate-limiting-and-quota-metering` (`backend`) | Sliding window, XFF safety, atomic quotas (`audit_rate_limits.py`) |
+| **CSV/NDJSON imports, bulk exports, HTTP downloads** | `streaming-etl-and-memory-bounds` (`backend`) | Constant-RAM chunks, `stream=True`, poison isolation (`audit_streaming_io.py`) |
 | **Live SEV outages, SRE runbooks, postmortems** | `incident-postmortem-and-runbooks` (`backend`) | Mitigate first, blameless guardrails (`audit_postmortem.py`) |
 | **REST/GraphQL specs, RFC 9457, OWASP API Top 10** | `api-contract-and-security-audit` (`security`) | BOLA/BFLA, SSRF, idempotency, HMAC webhooks |
 | **Login, OAuth2 PKCE, JWT, cookies, multi-tenant RBAC** | `auth-session-and-rbac-architect` (`security`) | Refresh family rotation, tenant isolation (`audit_auth.py`) |
@@ -53,6 +55,7 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **GitHub Actions, lockfiles, OIDC, Dockerfiles** | `cicd-and-container-hardening` (`security`) | Pwn-Request, SHA pins, non-root (`audit_pipeline_and_docker.py`) |
 | **Terraform/OpenTofu, K8s manifests, Compose** | `iac-and-kubernetes-hardening` (`security`) | Restricted pods, `for_each`, RBAC, CIDRs (`audit_iac.py`) |
 | **Vague specs, decision trees, legacy refactoring** | `spec-grilling-and-safe-refactor` (`engineering`) | One-way-door grilling, Strangler parity, dead-code deletion |
+| **Orders, jobs, status enums, workflow transitions** | `state-machines-and-transition-invariants` (`engineering`) | Explicit table, atomic CAS, no boolean soup (`audit_state_machines.py`) |
 | **DTO, OpenAPI, Protobuf, webhook schema changes** | `api-and-schema-evolution` (`engineering`) | Request/response variance, 3-deploy (`diff_wire_contracts.py`) |
 | **Git merge/rebase conflicts, lockfiles, `git bisect`** | `git-archaeology-and-conflict-resolution` (`engineering`) | Intent-preserving merges (`scan_conflict_markers.py`) |
 | **Startup config, `.env.example` drift, import cycles** | `env-config-and-monorepo-dx` (`engineering`) | Fail-fast config, AST cycle check (`check_env_and_cycles.py`) |
