@@ -30,6 +30,7 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **Modals, tabs, menus, comboboxes, live regions** | `aria-widgets-and-keyboard-a11y` (`ui-ux`) | Native semantics, focus traps, APG keys (`audit_aria_widgets.py`) |
 | **Buttons, errors, CTAs, empty states, i18n copy** | `ux-writing-and-microcopy` (`ui-ux`) | What->Why->How recovery, WCAG `3.3.4`, no confirmshaming |
 | **Colors, themes, OKLCH, DTCG, Tailwind `@theme`** | `design-tokens-architect` (`ui-ux`) | 3-tier isolation + deterministic contrast math (`check_tokens.py`) |
+| **Apple HIG, Glass, spring physics, surface craft** | `interface-craft-and-hig` (`ui-ux`) | Tactile pointer-down, 44pt targets, `svh`, glass fallback (`audit_interface_craft.py`) |
 | **Go-live readiness, SEO, headers, legal/CWV** | `website-launch-readiness` (`web`) | 25-domain evidence gate (`preflight_probe.py`) |
 | **SSR hydration, fetch races, optimistic mutations** | `frontend-state-and-data-fetching` (`web`) | `AbortController` races, snapshot rollback (`audit_frontend_state.py`) |
 | **Offline queues, `localStorage`, `IndexedDB`** | `browser-storage-and-offline-sync` (`web`) | Quota/parse try-catch, IDB upgrades, idempotency (`audit_browser_storage.py`) |
@@ -56,9 +57,12 @@ Act as a **Disciplined Engineering Lead**. Before diving straight into raw code,
 | **GitHub Actions, lockfiles, OIDC, Dockerfiles** | `cicd-and-container-hardening` (`security`) | Pwn-Request, SHA pins, non-root (`audit_pipeline_and_docker.py`) |
 | **Terraform/OpenTofu, K8s manifests, Compose** | `iac-and-kubernetes-hardening` (`security`) | Restricted pods, `for_each`, RBAC, CIDRs (`audit_iac.py`) |
 | **Test factories, seed dumps, PII anonymization** | `synthetic-fixtures-and-pii-scrubbing` (`security`) | RFC 2606 domains, keyed HMAC pepper, zero dumps (`audit_fixtures_and_pii.py`) |
+| **AEAD encryption, passwords, CSPRNG, HMAC compare** | `applied-cryptography-and-key-hygiene` (`security`) | GCM/Argon2id/timing-safe checks + key rotation (`audit_crypto_usage.py`) |
+| **Cloud bills, NAT/S3/EBS traps, ASG/HPA caps** | `cloud-finops-and-cost-guardrails` (`security`) | Gateway endpoints, `gp3`, log TTL, ASG/HPA caps (`audit_finops_iac.py`) |
 | **Vague specs, decision trees, legacy refactoring** | `spec-grilling-and-safe-refactor` (`engineering`) | One-way-door grilling, Strangler parity, dead-code deletion |
 | **Orders, jobs, status enums, workflow transitions** | `state-machines-and-transition-invariants` (`engineering`) | Explicit table, atomic CAS, no boolean soup (`audit_state_machines.py`) |
 | **Validation regexes, YAML/XML/text parsers** | `regex-safety-and-bounded-parsing` (`engineering`) | Linear non-ReDoS regex, escaped inputs, depth caps (`audit_regex_and_parsing.py`) |
+| **IEEE-754 floats, NumPy, unit bounds, RNG state** | `numerical-stability-and-scientific-computing` (`engineering`) | `isclose`, `logsumexp`/`expm1`, float64 sum, RNG seeds (`audit_numerical_hazards.py`) |
 | **DTO, OpenAPI, Protobuf, webhook schema changes** | `api-and-schema-evolution` (`engineering`) | Request/response variance, 3-deploy (`diff_wire_contracts.py`) |
 | **Git merge/rebase conflicts, lockfiles, `git bisect`** | `git-archaeology-and-conflict-resolution` (`engineering`) | Intent-preserving merges (`scan_conflict_markers.py`) |
 | **Startup config, `.env.example` drift, import cycles** | `env-config-and-monorepo-dx` (`engineering`) | Fail-fast config, AST cycle check (`check_env_and_cycles.py`) |

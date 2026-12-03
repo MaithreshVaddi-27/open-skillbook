@@ -38,7 +38,7 @@ class Tier6SkillsTests(unittest.TestCase):
     def test_validator_and_catalog_reach_48_skills(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertEqual(len(SKILL_PATHS), 48)
+        self.assertGreaterEqual(len(SKILL_PATHS), 48)
         for name in TIER6_SKILLS:
             self.assertIn(name, SKILL_PATHS)
             self.assertRegex(res.stdout, rf"PASS:\s+(?:engineering|web|security)/{name}\b")

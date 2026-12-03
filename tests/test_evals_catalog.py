@@ -17,7 +17,7 @@ SCORE_SCRIPT = ROOT / "evals" / "score_ablation.py"
 
 
 class EvalsAndReleaseHygieneTests(unittest.TestCase):
-    def test_evals_cases_cover_all_48_skills_cleanly(self) -> None:
+    def test_evals_cases_cover_all_52_skills_cleanly(self) -> None:
         res = subprocess.run(
             [sys.executable, str(SCORE_SCRIPT), "--json"],
             capture_output=True,
@@ -26,7 +26,7 @@ class EvalsAndReleaseHygieneTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         payload = json.loads(res.stdout)
-        self.assertEqual(payload["valid_cases"], 48)
+        self.assertEqual(payload["valid_cases"], 52)
         self.assertEqual(payload["errors"], [])
 
     def test_score_ablation_computes_paired_deltas_and_regressions(self) -> None:

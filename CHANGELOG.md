@@ -2,6 +2,16 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-03
+
+### Added
+- **4 cross-field master skills synthesized from ecosystem edge cases with Python 3.9+ stdlib auditors** (`48 -> 52` skills, `38 -> 42` scripts):
+  - `skills/ui-ux/interface-craft-and-hig/` + `scripts/audit_interface_craft.py` (Apple HIG, Liquid Glass, tactile springs, 44pt targets, surface modes)
+  - `skills/security/applied-cryptography-and-key-hygiene/` + `scripts/audit_crypto_usage.py` (AEAD/Argon2id/CSPRNG, constant-time compare, Wycheproof, rotation)
+  - `skills/security/cloud-finops-and-cost-guardrails/` + `scripts/audit_finops_iac.py` (Terraform/K8s NAT egress, S3 multipart lifecycle, `gp3`, ASG/HPA caps, `default_tags`)
+  - `skills/engineering/numerical-stability-and-scientific-computing/` + `scripts/audit_numerical_hazards.py` (IEEE-754 conditioning, `logsumexp`/`expm1`/`isclose`, float64 reductions, isolated RNGs)
+- Expanded `evals/cases.jsonl` (`48 -> 52` cases covering 100% of skills), wired all 4 auditors into `scripts/audit_project.py`, `using-skillbook`, `.claude-plugin/plugin.json` (`1.6.0`), and added `tests/test_tier7_master_skills.py` (`85` total unit checks).
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

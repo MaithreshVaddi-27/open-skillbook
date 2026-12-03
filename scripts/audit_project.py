@@ -82,12 +82,15 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("state-machines", "engineering", "state-machines-and-transition-invariants", "audit_state_machines.py")
         add("regex-parsing", "engineering", "regex-safety-and-bounded-parsing", "audit_regex_and_parsing.py")
         add("fixtures-pii", "security", "synthetic-fixtures-and-pii-scrubbing", "audit_fixtures_and_pii.py")
+        add("applied-crypto", "security", "applied-cryptography-and-key-hygiene", "audit_crypto_usage.py")
+        add("numerical-stability", "engineering", "numerical-stability-and-scientific-computing", "audit_numerical_hazards.py")
 
     if "web_ui" in surfaces:
         add("frontend-state", "web", "frontend-state-and-data-fetching", "audit_frontend_state.py")
         add("web-perf-cwv", "web", "web-performance-and-cwv", "audit_web_perf.py")
         add("aria-widgets", "ui-ux", "aria-widgets-and-keyboard-a11y", "audit_aria_widgets.py")
         add("browser-storage", "web", "browser-storage-and-offline-sync", "audit_browser_storage.py")
+        add("interface-craft", "ui-ux", "interface-craft-and-hig", "audit_interface_craft.py")
 
     if "css" in surfaces:
         add("css-layout", "web", "responsive-and-i18n-layout", "audit_css_layout.py")
@@ -97,6 +100,7 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("cicd-docker", "security", "cicd-and-container-hardening", "audit_pipeline_and_docker.py")
     if "iac" in surfaces:
         add("iac-k8s", "security", "iac-and-kubernetes-hardening", "audit_iac.py")
+        add("finops-iac", "security", "cloud-finops-and-cost-guardrails", "audit_finops_iac.py")
     if "deps" in surfaces:
         add("dependencies", "engineering", "dependency-and-build-hygiene", "audit_manifest_deps.py")
     if "e2e" in surfaces:
