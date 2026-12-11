@@ -38,7 +38,7 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "P0",
         "hardcoded-provider-secret",
-        re.compile(r"['\"](?:sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|ghp_[0-9A-Za-z]{30,})['\"]"),
+        re.compile(r"['\"](?:sk-[A-Za-z0-9_-]{20,}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|ghp_[0-9A-Za-z]{30,})['\"]"),
         "Possible hardcoded secret literal; load from environment/secret manager and keep out of prompts.",
     ),
     (
@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     findings: list[AgentSecurityFinding] = []
 
     for p in files:
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.suffix.lower() not in CODE_EXTS:
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.suffix.lower() not in CODE_EXTS:
             continue
         if p.resolve() == SELF_PATH or p.stat().st_size > MAX_BYTES:
             continue

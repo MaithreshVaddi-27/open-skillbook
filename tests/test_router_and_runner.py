@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 
@@ -34,7 +36,7 @@ class RouterAndRunnerTests(unittest.TestCase):
             for line in (ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        self.assertEqual(len(cases), len(SKILL_PATHS))
+        self.assertEqual({c["expected_skill"] for c in cases}, set(SKILL_PATHS))
         for case in cases:
             skill = case["expected_skill"]
             self.assertIn(skill, SKILL_PATHS)
@@ -150,6 +152,47 @@ class RouterAndRunnerTests(unittest.TestCase):
             ok_report = json.loads(res_ok.stdout)
             self.assertFalse(ok_report["has_blocking"])
             self.assertEqual(ok_report["total_findings"], 0)
+
+    def test_audit_project_incomplete_keeps_valid_findings(self) -> None:
+        spec = importlib.util.spec_from_file_location("audit_project", AUDIT_PROJECT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            helpers = {
+                "missing": None,
+                "bad-json": "print('not JSON')",
+                "empty-output": "pass",
+                "unexpected-exit": "raise SystemExit(3)",
+                "contradiction": "print('{\"findings\": []}'); raise SystemExit(1)",
+                "valid-blocker": "print('{\"findings\": [{\"severity\": \"P1\"}]}'); raise SystemExit(1)",
+            }
+            plan = []
+            for name, code in helpers.items():
+                script = target / (name + ".py")
+                if code is not None:
+                    script.write_text(code, encoding="utf-8")
+                plan.append((name, script, target))
+            with patch.object(runner, "_select_auditors", return_value=plan):
+                report = runner.run_project_audit(target)
+            self.assertFalse(report["complete"])
+            self.assertTrue(report["has_blocking"])
+            self.assertEqual(len(report["errors"]), 5)
+            self.assertEqual(report["total_findings"], 1)
+            self.assertEqual(report["findings"][0]["auditor"], "valid-blocker")
+
+    def test_audit_project_rejects_invalid_explicit_selection(self) -> None:
+        for flags in (["--only", ""], ["--only", "unknown"],
+                      ["--only", "dependencies", "--skip", "dependencies"]):
+            with self.subTest(flags=flags):
+                res = subprocess.run(
+                    [sys.executable, str(AUDIT_PROJECT), str(ROOT), "--json", *flags],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(res.returncode, 2, res.stdout + res.stderr)
+                report = json.loads(res.stdout)
+                self.assertFalse(report["complete"])
+                self.assertTrue(report["errors"])
 
     def test_audit_project_on_repo_returns_zero_findings(self) -> None:
         res = subprocess.run(

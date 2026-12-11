@@ -2,10 +2,10 @@
 name: resilient-backend-workflows
 description: Design and audit reliable backend jobs, queues, caches, transactional outbox pipelines, idempotent retries, distributed locks, and circuit breakers across any language. Use when building async workers, payment/email/webhook workflows, Redis caching, or diagnosing duplicate jobs, cache stampedes, or cascading timeouts. Do not use for frontend React state or browser network UI alone.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Core audit needs only file reading; optional deterministic scanning of Python/JS/TS/Go/Java code uses Python 3.10+ stdlib via scripts/audit_resilient.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search across backend handlers, queue consumers, cache layers, and infrastructure configs in any language."
+  version: "1.8.0"
 ---
 
 # Resilient Backend Workflows & Distributed Reliability
@@ -43,6 +43,7 @@ Inventory all state transitions, DB transactions, queue/webhook producers & cons
 - **Outbox, Idempotency, Retries & DLQs:** Read `references/outbox-idempotency-and-queues.md`.
 - **Caching, Fencing Locks, Circuit Breakers & Shutdown:** Read `references/caching-locks-and-circuits.md`.
 - **Audit Report Format:** Use `references/audit-template.md`.
+- **Deterministic scan (optional):** When Python 3.10+ is available, run `<PY> <skill-dir>/scripts/audit_resilient.py path/to/src --json` to flag unbounded retries, unguarded publish/consume paths, and fixed-sleep retries. *(Fallback: grep retry/publish/consume sites and check each for caps, jitter, idempotency, DLQ manually.)*
 
 ### Step 3: Design or Patch Minimally
 - Enforce **explicit timeouts + backoff + jitter** on all downstream calls, distinguishing retryable (`429`/`5xx`/network timeout) from permanent poison errors (`400`/`422`/`404` -> route straight to DLQ with reason).

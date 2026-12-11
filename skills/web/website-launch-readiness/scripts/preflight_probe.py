@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """preflight_probe.py: Zero-dependency static + passive HTTP/TLS website pre-launch probe.
 
-Designed for cross-agent portability (Python 3.9+ standard library only).
+Designed for cross-agent portability (Python 3.10+ standard library only).
 Never exploits, brute-forces, submits forms, or prints raw secret values.
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import ipaddress
 import json
 import re
@@ -223,19 +224,22 @@ class PageParser(HTMLParser):
             self._jsonld_buf.append(data)
 
 
-def validate_public_url(raw_url: str, allow_local: bool = False) -> tuple[bool, str]:
-    """Validate HTTP(S) URL and block private/loopback/link-local SSRF destinations."""
-    parsed = urlparse.urlparse(raw_url)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        return False, "Only http(s) URLs with a valid hostname are permitted."
-    if parsed.username or parsed.password:
-        return False, "URLs containing embedded credentials are rejected."
-    if allow_local:
-        return True, ""
+def _resolve_validated(hostname: str, scheme: str, allow_local: bool = False) -> str:
+    """Resolve once and return the first IP, refusing any non-public answer.
+
+    Raises ValueError with a user-facing message. Callers connect to the
+    returned IP (with the original hostname kept for Host/SNI) so a DNS
+    rebinding answer can never swap the destination between validation
+    and connection.
+    """
+    port = 443 if scheme == "https" else 80
     try:
-        infos = socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80))
+        infos = socket.getaddrinfo(hostname, port)
     except OSError as exc:
-        return False, f"DNS resolution failed for {parsed.hostname}: {exc}"
+        raise ValueError(f"DNS resolution failed for {hostname}: {exc}") from exc
+    first_ip = infos[0][4][0].split("%")[0]
+    if allow_local:
+        return first_ip
     for info in infos:
         ip_str = info[4][0].split("%")[0]
         ip_obj = ipaddress.ip_address(ip_str)
@@ -247,8 +251,82 @@ def validate_public_url(raw_url: str, allow_local: bool = False) -> tuple[bool, 
             or ip_obj.is_reserved
             or ip_obj.is_unspecified
         ):
-            return False, f"Refusing non-public resolved IP address ({ip_str}); pass --allow-local for local dev servers."
+            raise ValueError(
+                f"Refusing non-public resolved IP address ({ip_str}); pass --allow-local for local dev servers."
+            )
+    return first_ip
+
+
+def validate_public_url(raw_url: str, allow_local: bool = False) -> tuple[bool, str]:
+    """Validate HTTP(S) URL and block private/loopback/link-local SSRF destinations."""
+    parsed = urlparse.urlparse(raw_url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return False, "Only http(s) URLs with a valid hostname are permitted."
+    if parsed.username or parsed.password:
+        return False, "URLs containing embedded credentials are rejected."
+    if allow_local:
+        return True, ""
+    try:
+        _resolve_validated(parsed.hostname, parsed.scheme)
+    except ValueError as exc:
+        return False, str(exc)
     return True, ""
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    """HTTP connection that dials a pre-validated IP instead of re-resolving."""
+
+    pinned_ip = ""
+
+    def connect(self) -> None:
+        self.sock = socket.create_connection(
+            (self.pinned_ip, self.port), timeout=self.timeout, source_address=self.source_address
+        )
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPS connection pinned to a validated IP; SNI/Host keep the real hostname."""
+
+    pinned_ip = ""
+
+    def connect(self) -> None:
+        self.sock = socket.create_connection(
+            (self.pinned_ip, self.port), timeout=self.timeout, source_address=self.source_address
+        )
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host)
+
+
+def _pinned_handler_classes(pins: dict[str, str], allow_local: bool) -> tuple[type, type]:
+    """Build HTTP(S) handler classes whose connections dial pins[host] (resolving+validating on miss)."""
+
+    def pinned_class(base, is_https):
+        def connect(self):
+            host_only = self.host.rsplit(":", 1)[0].strip("[]")
+            ip = pins.get(host_only)
+            if ip is None:
+                ip = _resolve_validated(host_only, "https" if is_https else "http", allow_local=allow_local)
+                pins[host_only] = ip
+            self.pinned_ip = ip
+            if is_https:
+                _PinnedHTTPSConnection.connect(self)
+            else:
+                _PinnedHTTPConnection.connect(self)
+
+        return type(f"_Pinned{'HTTPS' if is_https else 'HTTP'}Conn", (base,), {"connect": connect})
+
+    class _HTTPHandler(urlrequest.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(pinned_class(http.client.HTTPConnection, False), req)
+
+    class _HTTPSHandler(urlrequest.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(
+                pinned_class(http.client.HTTPSConnection, True),
+                req,
+                context=self._context,
+            )
+
+    return _HTTPHandler, _HTTPSHandler
 
 
 class SafeRedirectHandler(urlrequest.HTTPRedirectHandler):
@@ -274,7 +352,13 @@ def fetch_url(url: str, allowed_hosts: set[str], allow_local: bool = False, meth
     ok, err = validate_public_url(url, allow_local=allow_local)
     if not ok:
         return {"error": err}
-    opener = urlrequest.build_opener(SafeRedirectHandler(allowed_hosts, allow_local))
+    pins: dict[str, str] = {}
+    http_handler_cls, https_handler_cls = _pinned_handler_classes(pins, allow_local)
+    opener = urlrequest.build_opener(
+        http_handler_cls(),
+        https_handler_cls(),
+        SafeRedirectHandler(allowed_hosts, allow_local),
+    )
     req = urlrequest.Request(url, method=method, headers={"User-Agent": USER_AGENT})
     try:
         with opener.open(req, timeout=REQUEST_TIMEOUT) as resp:
@@ -424,7 +508,7 @@ def audit_repo(repo_path: Path, report: ProbeReport) -> None:
         if scanned >= MAX_REPO_FILES:
             report.blocked.append(f"Repo scan capped at {MAX_REPO_FILES} files.")
             break
-        if any(part in SKIP_DIRS for part in path.parts) or not path.is_file():
+        if any(part in SKIP_DIRS for part in path.parts) or not path.is_file() or path.is_symlink():
             continue
         if path.name.startswith(".env") and path.name not in {".env.example", ".env.sample", ".env.template"}:
             report.add(2, "P0", "FAIL", "Environment file present in workspace", path.relative_to(repo_path).as_posix(), "Ensure `.env*` files are untracked, gitignored, and never bundled.")
@@ -446,7 +530,12 @@ def check_tls_certificate(hostname: str, port: int, report: ProbeReport) -> None
     """Verify TLS handshake and certificate validity."""
     ctx = ssl.create_default_context()
     try:
-        with socket.create_connection((hostname, port), timeout=REQUEST_TIMEOUT) as sock:
+        try:
+            pinned_ip = _resolve_validated(hostname, "https")
+        except ValueError as exc:
+            report.add(3, "P0", "FAIL", "Refusing TLS probe to non-public host", f"{hostname}:{port} -> {exc}", "Probe only public production hosts.")
+            return
+        with socket.create_connection((pinned_ip, port), timeout=REQUEST_TIMEOUT) as sock:
             with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
                 cert = ssock.getpeercert()
                 report.metrics["tls_version"] = ssock.version()

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Design Tokens Architect"
+  short_description: "Design, audit, migrate, and validate 3-tier design token systems (primitive, semantic, component) across W3C DTCG 202..."

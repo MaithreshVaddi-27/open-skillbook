@@ -1,0 +1,3 @@
+interface:
+  display_name: "Auth Session And Rbac Architect"
+  short_description: "Design and audit authentication, session management, OAuth2/OIDC PKCE flows, JWT validation, refresh-token rotation, ..."

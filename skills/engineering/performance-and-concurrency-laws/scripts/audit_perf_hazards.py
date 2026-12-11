@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     findings: list[PerfFinding] = []
 
     for p in files:
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.stat().st_size > MAX_BYTES:
             continue
         rel = p.relative_to(base).as_posix() if p != base else p.name
         ext = p.suffix.lower()

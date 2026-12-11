@@ -1,0 +1,3 @@
+interface:
+  display_name: "Web Performance And Cwv"
+  short_description: "Diagnose, engineer, and audit website loading speed, Core Web Vitals (LCP, INP, CLS), bundle size, third-party script..."

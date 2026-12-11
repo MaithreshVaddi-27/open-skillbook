@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     base = args.target.parent if args.target.is_file() else args.target
     findings: list[MigrationFinding] = []
     for f in files:
-        if any(part in SKIP_DIRS for part in f.parts) or not f.is_file() or f.stat().st_size > MAX_BYTES:
+        if any(part in SKIP_DIRS for part in f.parts) or not f.is_file() or f.is_symlink() or f.stat().st_size > MAX_BYTES:
             continue
         findings.extend(lint_sql_file(f, base))
 

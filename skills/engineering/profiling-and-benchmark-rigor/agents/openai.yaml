@@ -1,0 +1,3 @@
+interface:
+  display_name: "Profiling And Benchmark Rigor"
+  short_description: "Profile CPU, memory, and I/O bottlenecks before optimizing code and run statistically honest microbenchmarks free of ..."

@@ -3,9 +3,9 @@
 ## 1. The Outage Priority Sequence
 
 1. **Assess Blast Radius & Severity:** Quantify affected users/endpoints/tenants cleanly (`100% EU checkout errors` vs `1% background report delay`).
-2. **Preserve Brief Volatile Evidence (60s):** Grab current failing SHA, pod/worker status, recent logs, and heap/goroutine/connection pool counts before restarting containers wipes state.
-3. **Mitigate First (Fastest Reversible Move):** Roll back recent deploy (`git`/`container` image), disable recent feature flag (`feature-flags-and-experimentation`), or shed non-critical traffic. Never push an unreviewed live hotfix while users are actively failing if a proven rollback exists!
-4. **Verify Recovery Beyond 1 Metric:** Confirm error rate, p95 latency, queue lag, and downstream payment/DB locks stay green for >= 15 minutes before declaring resolved.
+2. **Preserve Relevant Evidence:** Ask the operator for the deployed revision, UTC timeline, impact metrics, and redacted diagnostic excerpts. Collect directly only when authorized for that source and target; sensitive dumps require explicit scope and protected handling.
+3. **Recommend Reversible Containment:** Check schema/config compatibility, accepted writes, and blast radius before recommending rollback. If any of those are unknown, state the gap and prefer a compatible containment option. Carry out changes or post updates only with authorization for the action and target.
+4. **Verify Recovery:** Agree on indicators and an observation window suited to traffic and background work. Confirm customer impact and relevant downstream effects recover; if only part of the system was checked, record that scope instead of declaring full resolution.
 
 ---
 

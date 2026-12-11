@@ -2,10 +2,10 @@
 name: file-uploads-and-storage-safety
 description: Design, implement, and audit secure file uploads, archive extraction, media processing, and untrusted blob delivery across web and backend services. Use when building upload endpoints, presigned object-storage flows, ZIP/TAR unpackers, image/SVG/PDF pipelines, or serving user-uploaded assets. Do not use for static site build assets, general SQL injection, or non-storage network firewall tuning.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Core security rules and architecture audits require only file reading. Optional static code checks use Python 3.10+ stdlib via scripts/audit_upload_paths.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Core security rules and architecture audits require only file reading. Optional static code checks use Python 3.9+ stdlib via scripts/audit_upload_paths.py."
+  version: "1.8.0"
 ---
 
 # File Uploads & Storage Safety
@@ -41,7 +41,7 @@ Act as a **Principal Storage & Application Security Engineer**. Treat every uplo
 Map all 4 stages: **(1) Client → Upload Ingress** (direct multipart vs. presigned URL), **(2) Validation & Quarantine**, **(3) Background/Parser Processing** (image resize, archive unpack, PDF/CSV parse), and **(4) Blob Delivery** (CDN, signed GET, response headers, origin).
 
 ### Step 2: Run Optional Static Upload Auditor
-When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
+When Python 3.10+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
 ```bash
 <PY> <skill-dir>/scripts/audit_upload_paths.py path/to/src --json
 ```

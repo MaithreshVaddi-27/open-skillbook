@@ -1,0 +1,3 @@
+interface:
+  display_name: "Payments Ledger And Billing Safety"
+  short_description: "Design and audit payment checkouts, subscriptions, pricing calculations, multi-currency minor-unit math, double-entry..."

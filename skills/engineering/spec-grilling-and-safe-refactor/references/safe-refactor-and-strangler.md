@@ -17,5 +17,5 @@ Replacing an old service or monolith endpoint with a simple `if env_flag:` toggl
 | **1. Wrap at a Stable Seam** | Place an interface/facade at the natural I/O or domain boundary; preserve external signature | Zero behavioral diff; existing suite passes 100%. |
 | **2. Build New Path + Unit Tests** | Implement target module cleanly without adding unused speculative abstractions | New unit/contract suite green. |
 | **3. Shadow Read / Parity Diff** | For reads, compute both legacy & new outputs in background and log structural diffs (`!=` alerts) without serving new output yet | Zero unexplained mismatches across representative traffic. |
-| **4. Reconciled Write Cutover** | Dual-write or route writes cleanly with an authoritative single source of truth + rollback trigger | Error rate, latency, and DB reconciliation audit pass. |
-| **5. Dead-Code Deletion** | Remove legacy path, compatibility shims, migration flag, and obsolete tests once stable | Only one active code path remains; full repo tests green. |
+| **4. Reconciled Write Cutover** | Specify the authoritative writer and how to reconcile writes already accepted if rollback occurs. Dual-write only when required and when partial failures can be reconciled. | Parity, rollback, and operational checks pass before authorized cutover. |
+| **5. Compatibility Cleanup** | Keep the legacy path until removal is authorized and usage or deprecation evidence supports it. | Removal checks pass, or the path is retained and the missing evidence is recorded. |

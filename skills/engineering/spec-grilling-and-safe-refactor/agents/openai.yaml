@@ -1,0 +1,3 @@
+interface:
+  display_name: "Spec Grilling And Safe Refactor"
+  short_description: "Resolve consequential contract decisions before coding, or change legacy structure without changing the behavior call..."

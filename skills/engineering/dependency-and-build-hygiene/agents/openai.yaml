@@ -1,0 +1,3 @@
+interface:
+  display_name: "Dependency And Build Hygiene"
+  short_description: "Manage major dependency upgrades incrementally, keep package manifests and lockfiles deterministic, prevent runtime d..."

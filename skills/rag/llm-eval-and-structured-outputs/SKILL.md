@@ -2,10 +2,10 @@
 name: llm-eval-and-structured-outputs
 description: Design, implement, and audit reliable LLM structured outputs (JSON Schema / constrained decoding) and regression evaluation suites across models and providers. Use when enforcing typed LLM outputs, designing prompt/model eval harnesses, auditing LLM-as-judge rubrics, or gating prompt/model upgrades. Do not use for RAG chunking/retrieval tuning alone, security red-teaming/prompt-injection hardening alone, or classical ML model training.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Schema design and eval audits require only file reading. Optional deterministic JSONL eval analysis uses Python 3.10+ stdlib via scripts/check_eval_suite.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Schema design and eval audits require only file reading. Optional deterministic JSONL eval analysis uses Python 3.9+ stdlib via scripts/check_eval_suite.py."
+  version: "1.8.0"
 ---
 
 # LLM Evals & Structured Outputs
@@ -41,7 +41,7 @@ Act as a **Principal Applied AI & Evaluation Engineer**. Never equate `"valid JS
 Define the target output schema (`required`, `additionalProperties: false`, explicit `unknown`/abstain path), truncation/refusal handling, and the exact invariant checks executed in application code after decoding.
 
 ### Step 2: Run Optional Eval & Dataset Suite Auditor
-When evaluating a JSONL dataset or run log with Python 3.9+ (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
+When evaluating a JSONL dataset or run log with Python 3.10+ (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
 ```bash
 <PY> <skill-dir>/scripts/check_eval_suite.py path/to/eval_results.jsonl --json
 ```

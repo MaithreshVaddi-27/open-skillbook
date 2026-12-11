@@ -17,7 +17,7 @@ SCORE_SCRIPT = ROOT / "evals" / "score_ablation.py"
 
 
 class EvalsAndReleaseHygieneTests(unittest.TestCase):
-    def test_evals_cases_cover_all_52_skills_cleanly(self) -> None:
+    def test_evals_cases_cover_all_skills_cleanly(self) -> None:
         res = subprocess.run(
             [sys.executable, str(SCORE_SCRIPT), "--json"],
             capture_output=True,
@@ -26,7 +26,7 @@ class EvalsAndReleaseHygieneTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         payload = json.loads(res.stdout)
-        self.assertEqual(payload["valid_cases"], 52)
+        self.assertEqual(payload["valid_cases"], 65)
         self.assertEqual(payload["errors"], [])
 
     def test_score_ablation_computes_paired_deltas_and_regressions(self) -> None:
@@ -67,6 +67,31 @@ class EvalsAndReleaseHygieneTests(unittest.TestCase):
             self.assertEqual(ab["with_skill_pass"], 2)
             self.assertEqual(ab["improved_ids"], ["ui-ux-01"])
             self.assertEqual(ab["regressed_ids"], [])
+
+    def test_score_ablation_rejects_invalid_or_unpaired_results(self) -> None:
+        first = {"id": "eng-01", "passed": False}
+        second = {"id": "eng-02", "passed": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "baseline.jsonl"
+            skill = Path(tmp) / "skill.jsonl"
+            for left, right, message in (
+                ([first], [{"id": "eng-01", "passed": "false"}], "JSON boolean"),
+                ([first], [{"id": "eng-01"}], "JSON boolean"),
+                ([first], [{"id": [], "passed": True}], "case ID"),
+                ([first], [{"id": "unknown", "passed": True}], "case ID"),
+                ([first], [first, first], "duplicate case ID"),
+                ([first, second], [first], "case IDs must match"),
+                ([], [], "No paired results"),
+            ):
+                with self.subTest(left=left, right=right):
+                    for path, rows in ((base, left), (skill, right)):
+                        path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+                    res = subprocess.run(
+                        [sys.executable, str(SCORE_SCRIPT), "--baseline", str(base), "--with-skill", str(skill)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertEqual(res.returncode, 2, res.stdout + res.stderr)
+                    self.assertIn(message, res.stderr)
 
     def test_oss_release_files_and_ci_wiring_present(self) -> None:
         self.assertTrue((ROOT / "SECURITY.md").is_file())

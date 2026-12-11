@@ -1,26 +1,24 @@
-# Skill Benchmark & Ablation Evals
+# Skill Evaluation
 
-This directory holds a reproducible 52-case benchmark suite (`cases.jsonl`) — one high-signal failure scenario for every skill in `open-skillbook` — plus an offline validation and paired-scoring utility (`score_ablation.py`).
+[`cases.jsonl`](cases.jsonl) contains 53 prompts and review rubrics covering all 50 skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds near-miss should-not-trigger queries for trigger-accuracy checks. Neither file runs agents or contains model results.
 
-## What Runs in CI (Zero API Keys)
+## Catalog check in CI
 
 ```bash
 python3 evals/score_ablation.py
 ```
 
-Verifies every skill under `skills/` has a matching golden case, valid category alignment, unique prompt/ID, and concrete `must_satisfy` criteria.
+This checks skill coverage, category alignment, unique IDs and prompts, and rubric structure. It does not build fixtures, invoke models, or grade responses.
 
-## Running Live Model Ablations (Baseline vs. With-Skill)
+## Live comparison
 
-To benchmark how much `open-skillbook` improves a specific model or agent CLI (`claude`, `codex`, `opencode`, `gemini`), run each prompt in `cases.jsonl` twice against clean identical workspaces:
-
-1. **Baseline run:** No skills installed. Record `{"id": "<case_id>", "passed": true|false}` after running deterministic `must_satisfy` / repo linter checks into `baseline.jsonl`.
-2. **With-skill run:** Install `open-skillbook` (`npx skills add . -y` or attach the matched `SKILL.md` + `references/`). Record `with_skill.jsonl`.
-3. **Compare paired delta:**
+1. **Check discovery and activation separately.** Confirm the host sees the intended skill version in a clean project. Run both a prompt that should trigger the skill and a near miss that should not. Look for a host trace or an observed skill-file read. If neither is available, mark activation unverified. Explicit attachment tests execution, not natural activation.
+2. **Compare behavior on matched synthetic fixtures.** Run no-skill, previous-skill, and revised-skill arms with the same host, model, settings, permissions, prompts, and starting workspace. Reset between runs and exclude unrelated skills. Grade every arm against the same rubric and retain diffs, outputs, and any blocked or skipped evidence.
+3. **Score paired results.** Write one JSONL object per evaluated case, for example `{"id":"eng-03","passed":true}`. Use a JSON boolean, not a string or number. IDs must be known and unique within each file, and both files must contain the same IDs. A matching nonempty subset is valid.
 
 ```bash
-python3 evals/score_ablation.py --baseline baseline.jsonl --with-skill with_skill.jsonl --json
+python3 evals/score_ablation.py --baseline baseline.jsonl --with-skill revised.jsonl --json
+python3 evals/score_ablation.py --baseline previous.jsonl --with-skill revised.jsonl --json
 ```
 
-> [!NOTE]
-> Live ablation scores are not pre-filled or fabricated in CI because results depend on the chosen model version, temperature, and host harness. Always report the model ID, sample count, and exact regressed case IDs alongside delta pass rates.
+Report host and model versions, settings, skill and fixture revisions, evaluated and catalog counts, and regression IDs alongside the pass-rate delta. A successful scorer exit means the input was valid, not that behavior improved.

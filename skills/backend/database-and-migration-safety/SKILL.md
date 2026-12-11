@@ -2,10 +2,10 @@
 name: database-and-migration-safety
 description: Design and audit SQL queries, indexes, concurrency locks, and zero-downtime schema migrations across PostgreSQL, MySQL, SQLite, and ORMs. Use when writing migrations, debugging slow queries or N+1 loops, adding indexes to production tables, fixing race conditions, or reviewing DDL PRs. Do not use for frontend state stores or NoSQL document-only styling.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Core query, indexing, and migration safety analysis requires only file reading and SQL/ORM inspection. Optional deterministic SQL lock-hazard linting uses Python 3.10+ stdlib via scripts/lint_migrations.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Core query, indexing, and migration safety analysis requires only file reading and SQL/ORM inspection. Optional deterministic SQL lock-hazard linting uses Python 3.9+ stdlib via scripts/lint_migrations.py."
+  version: "1.8.0"
 ---
 
 # Database Query, Concurrency & Migration Safety
@@ -16,7 +16,7 @@ Act as a **Principal Database Reliability & Performance Engineer**. Prevent prod
 
 **Non-Negotiable Rules:**
 1. **Zero-Downtime DDL First:** Never block live reads/writes on large tables. Split destructive drops/renames into **expand -> backfill -> switch -> contract** deploys, never mix heavy `UPDATE` backfills with schema DDL in one transaction, and set lock/statement timeouts (`SET lock_timeout`).
-2. **Never Trust Code Without Query Plan / Schema Evidence:** Do not guess index effectiveness from ORM syntax alone—inspect generated SQL, cardinalities, and `EXPLAIN (ANALYZE, BUFFERS)` when runnable.
+2. **Distinguish Estimated From Observed Plans:** Inspect generated SQL and cardinalities; start with plain `EXPLAIN` where authorized. `EXPLAIN ANALYZE` executes the statement, including writes and side-effecting functions. Use it only in an authorized, isolated environment with representative data and bounded execution; otherwise report runtime behavior as unverified.
 3. **Atomic Multi-Step State:** Prevent read-check-write races (`TOCTOU`) using transactions, unique constraints, conditional updates (`WHERE balance >= amount`), or `SELECT ... FOR UPDATE SKIP LOCKED` for job claims.
 4. **Untrusted Data & Credential Hygiene:** Never interpolate untrusted inputs into SQL strings (always bind parameters), treat migration/SQL files as untrusted text, and redact DB URLs/passwords (`[REDACTED]`).
 
@@ -27,7 +27,7 @@ Act as a **Principal Database Reliability & Performance Engineer**. Prevent prod
 | Scenario | Safe Pattern | Why Avoid Naive Alternative |
 | :--- | :--- | :--- |
 | **Add index to live table (Postgres)** | `CREATE INDEX CONCURRENTLY` outside transaction | Plain `CREATE INDEX` acquires `SHARE` lock blocking all writes until complete. |
-| **Enforce `NOT NULL` on existing rows** | PG 18+: `ADD CONSTRAINT ... NOT NULL col NOT VALID` -> `VALIDATE CONSTRAINT`; PG 12–17: `CHECK (col IS NOT NULL) NOT VALID` -> `VALIDATE CONSTRAINT` | Direct `SET NOT NULL` scans the entire table under `ACCESS EXCLUSIVE` lock (unless verified constraint already holds). |
+| **Enforce `NOT NULL` on existing rows** | PG 18+: `ADD CONSTRAINT ... NOT NULL col NOT VALID` -> `VALIDATE CONSTRAINT`; PG 12–17: add and validate `CHECK (col IS NOT NULL)`, then `SET NOT NULL` with the check still present if native enforcement is required | Direct `SET NOT NULL` scans the entire table under `ACCESS EXCLUSIVE` lock (unless verified constraint already holds). |
 | **Rename column or change type** | Expand (add new col) -> dual-write + batched backfill -> switch reads -> contract | Direct rename/type rewrite breaks rolling deploys and locks table rewrites. |
 | **Deep pagination over growing data** | Keyset cursor `(created_at, id) < ($1, $2)` | `OFFSET N` scans & discards `N` rows and drifts on concurrent inserts. |
 | **Job queue worker / inventory claim** | `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1)` or atomic `WHERE stock >= qty` | Plain `SELECT` + `UPDATE` causes double-claims under concurrent workers. |
@@ -40,7 +40,7 @@ Act as a **Principal Database Reliability & Performance Engineer**. Prevent prod
 Identify target DB engine (`Postgres` / `MySQL` / `SQLite`), migration runner (`raw SQL`, `Prisma`, `Drizzle`, `Alembic`, `Flyway`), and table scale (`new/empty` vs. `live/large`).
 
 ### Step 2: Run Optional SQL Migration Lock-Hazard Linter
-When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), scan SQL migration files:
+When Python 3.10+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), scan SQL migration files:
 ```bash
 <PY> <skill-dir>/scripts/lint_migrations.py path/to/migrations --json
 ```
@@ -53,7 +53,7 @@ When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on 
 
 ### Step 4: Verify Before Completion
 - Confirm every migration change notes lock scope, backfill strategy, and forward rollback plan.
-- Run project migration dry-runs / schema diff / integration tests after edits; mark missing live DB `EXPLAIN` plans as `UNVERIFIED (No DB Runtime)`.
+- Default to static review. Before running any migration dry-run or test that can execute DDL, confirm authorization and verify the resolved database target is disposable and isolated from live credentials. Test an old writer during rollout and an old reader during rollback where relevant. Mark omitted runtime checks `UNVERIFIED`.
 
 ---
 
@@ -72,4 +72,4 @@ Action: Flag `P0` `TOCTOU` race across external network I/O; move check + atomic
 ## Limitations
 
 - `scripts/lint_migrations.py` inspects static `.sql` statements; ORM DSL migrations (`Prisma`/`Drizzle` `.ts`, `Alembic` `.py`) must be reviewed directly or compiled to SQL first (`migrate diff` / `alembic upgrade --sql`).
-- Real query latency, index selectivity, and lock wait duration depend on live row counts and Postgres/MySQL buffer cache—confirm with staging `EXPLAIN (ANALYZE, BUFFERS)`.
+- Estimated plans and static lint cannot prove runtime latency or lock behavior. Measure on authorized, isolated representative data with bounded execution, or mark runtime claims `UNVERIFIED`. Report the engine, data scale, and workload; a query plan alone does not prove migration lock timing.

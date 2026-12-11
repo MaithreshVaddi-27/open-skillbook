@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cicd And Container Hardening"
+  short_description: "Design and audit CI/CD pipelines (GitHub Actions, GitLab CI), dependency lockfiles, OIDC cloud trust policies, and Do..."

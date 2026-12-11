@@ -1,0 +1,3 @@
+interface:
+  display_name: "Technical Review And Adr Craft"
+  short_description: "Perform high-signal code reviews, respond to review comments with technical verification rather than sycophancy, and ..."

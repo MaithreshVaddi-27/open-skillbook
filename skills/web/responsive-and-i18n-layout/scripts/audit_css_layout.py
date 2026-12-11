@@ -88,7 +88,7 @@ def audit_target(target: Path) -> list[CssFinding]:
     if target.is_file():
         return scan_css_file(target, target.parent)
     for p in sorted(target.rglob("*")):
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file():
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
             continue
         if p.suffix.lower() in CSS_EXTENSIONS:
             findings.extend(scan_css_file(p, target))

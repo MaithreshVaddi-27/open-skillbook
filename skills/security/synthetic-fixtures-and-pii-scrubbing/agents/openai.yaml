@@ -1,0 +1,3 @@
+interface:
+  display_name: "Synthetic Fixtures And Pii Scrubbing"
+  short_description: "Design, implement, and audit deterministic synthetic test factories, staging database anonymizers, and PII scrubbing ..."

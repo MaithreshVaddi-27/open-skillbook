@@ -25,5 +25,5 @@
 | `AbortController` / Query Cancellation on Fast Input | `<status>` | `<cleanup + AbortError guard>` |
 | Deterministic SSR Render (Zero Hydration Warnings) | `<status>` | `<window/localStorage/date guards>` |
 | Parallel Data Loading (No Request Waterfalls) | `<status>` | `<Promise.all / route loaders>` |
-| Optimistic Snapshot Rollback & Idempotency | `<status>` | `<verbatim restore + settle invalidate>` |
+| Overlapping Optimistic Writes & Retry Safety | `<status>` | `<shared entries, rollback strategy, A fails after B succeeds, B survives refetch, unknown outcome handling>` |
 ```

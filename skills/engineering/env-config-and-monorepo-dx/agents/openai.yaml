@@ -1,0 +1,3 @@
+interface:
+  display_name: "Env Config And Monorepo Dx"
+  short_description: "Design and audit fail-fast startup environment configuration, .env.example parity, acyclic module and monorepo bounda..."

@@ -11,14 +11,16 @@ useEffect(() => {
   setError(null);
   fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then((data) => setItems(data.items))
+    .then((data) => {
+      if (!controller.signal.aborted) setItems(data.items);
+    })
     .catch((err) => {
-      if (err?.name !== "AbortError") setError(err);
+      if (!controller.signal.aborted) setError(err);
     });
   return () => controller.abort();
 }, [query]);
 ```
-Better yet, delegate deduplication, background revalidation, and signal cancellation to a structured query cache rather than raw `useEffect` fetching.
+Cleanup aborts the request and marks this effect instance stale. Check that marker immediately before every async success or error commit; abort alone cannot stop a continuation already in flight. If stale rows must never render under a new query, also key result state by query and render only a matching result. A managed query cache can own these guarantees; verify its query keys and stale-result behavior.
 
 ---
 

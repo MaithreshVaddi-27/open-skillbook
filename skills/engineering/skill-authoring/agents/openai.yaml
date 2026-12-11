@@ -1,0 +1,3 @@
+interface:
+  display_name: "Skill Authoring"
+  short_description: "Create and improve Open Skillbook skills to this repository's authoring standard (spec-valid frontmatter, precise tri..."

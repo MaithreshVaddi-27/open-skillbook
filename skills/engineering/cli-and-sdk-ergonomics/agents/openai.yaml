@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cli And Sdk Ergonomics"
+  short_description: "Design, implement, and audit cross-platform command-line tools (CLIs) and developer SDKs with clean stdout/stderr str..."

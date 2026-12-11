@@ -3,8 +3,8 @@
 ```markdown
 # Change Verification Gate
 
-- **Scope:** `<git range, PR, or changed files>`
-- **Verdict:** **`PASS` | `FAIL` | `BLOCKED`**
+- **Review scope and snapshot:** `<index, working tree, base/tip commits, or supplied files>`
+- **Verdict:** `PASS | FAIL | BLOCKED | CONDITIONAL` — `<deciding evidence or gap>`
 
 ---
 
@@ -18,10 +18,9 @@
 
 ## Verification Evidence Ledger
 
-| Check | Exact Command | Scope (`Full / Filtered / Mocked`) | Exit Code & Observed Result |
+| Check (required or optional) | Command or CI Source | Tested Snapshot and Coverage | Observed Result or Gap |
 | :--- | :--- | :--- | :--- |
-| `<Tests>` | `<cmd>` | `<Full / Filtered>` | `<exit 0: N passed, 0 failed, 0 skipped>` |
-| `<Lint / Types / Build>` | `<cmd>` | `<Full>` | `<PASS / FAIL / BLOCKED>` |
+| `<tests>` | `<exact command or job link>` | `<revision, paths/suites, filters, mocks, skips>` | `<exit and counts, or why unverified>` |
 
 ---
 

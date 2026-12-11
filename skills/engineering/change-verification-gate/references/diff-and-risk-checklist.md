@@ -25,6 +25,7 @@
 - [ ] When fixing a bug, the test fails without the fix and passes with it.
 
 ## 5. Fresh Verification Honesty
-- [ ] Commands ran **after** the final edit to code/tests/configs.
-- [ ] Full exit code (`0`) and exact test counts/skips inspected directly.
+- [ ] Each check covers the reviewed snapshot, including relevant code, tests, and config.
+- [ ] Checks ran after the final affecting edit or CI identifies the matching tested snapshot.
+- [ ] Actual exit and reported counts/skips were inspected; missing required evidence blocks approval.
 - [ ] Filtered, mocked, or skipped suites are explicitly labeled as partial scope.

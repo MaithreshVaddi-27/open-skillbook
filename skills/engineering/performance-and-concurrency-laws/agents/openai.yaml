@@ -1,0 +1,3 @@
+interface:
+  display_name: "Performance And Concurrency Laws"
+  short_description: "Audit and optimize runtime latency, memory growth, event loops, connection pooling, bounded concurrency, and algorith..."

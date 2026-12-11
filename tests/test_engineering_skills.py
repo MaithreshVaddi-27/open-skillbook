@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verification tests for zero-slop, api-contract-and-security-audit,
+"""Automated verification tests for zero-slop, api-and-schema-evolution,
 change-verification-gate, and root-cause-debugger.
 """
 
@@ -23,7 +23,7 @@ CRAFT_CHECKER = SKILL_PATHS["zero-slop"] / "scripts" / "check_craft.py"
 NEW_SKILLS = [
     "using-skillbook",
     "zero-slop",
-    "api-contract-and-security-audit",
+    "api-and-schema-evolution",
     "change-verification-gate",
     "root-cause-debugger",
 ]
@@ -41,7 +41,7 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
         for name in NEW_SKILLS:
             sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds compact line target")
+            self.assertLessEqual(len(text.splitlines()), 100, f"{name} SKILL.md exceeds compact line target")
             self.assertIn("## Examples", text)
             self.assertIn("## Limitations", text)
             self.assertTrue((sdir / "references" / "audit-template.md").is_file())
@@ -106,7 +106,7 @@ class EngineeringSkillsSuiteTests(unittest.TestCase):
             self.assertEqual(json.loads(res.stdout)["count"], 0)
 
     def test_problem_details_asset_is_valid_rfc9457(self) -> None:
-        asset = SKILL_PATHS["api-contract-and-security-audit"] / "assets" / "problem-details.example.json"
+        asset = SKILL_PATHS["api-and-schema-evolution"] / "assets" / "problem-details.example.json"
         data = json.loads(asset.read_text(encoding="utf-8"))
         for key in ("type", "title", "status", "detail", "errors"):
             self.assertIn(key, data)

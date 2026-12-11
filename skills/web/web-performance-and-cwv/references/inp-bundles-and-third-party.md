@@ -5,7 +5,7 @@
 INP tracks the **worst** interaction latency (input delay + main-thread processing + next frame presentation) across a session—not just page load!
 - **Keep Event Handlers Short (`< 50ms`):** When a click triggers expensive parsing, markdown formatting, or chart filtering, show immediate visual acknowledgement (`aria-busy` / button press state) and yield heavy computation or run in a Web Worker.
 - **Virtualize Long Lists:** Never mount `1,000+` complex DOM rows simultaneously (`DOM bloat > 1,500 nodes` slows every layout recalculation on click/type); paginate or window-virtualize long lists.
-- **Prefer CSS Transitions (`transform`/`opacity`) Over JS Frame Loops:** (`web-motion-engineering`).
+- **Prefer CSS Transitions (`transform`/`opacity`) Over JS Frame Loops:** (`interface-craft-and-hig` motion rules).
 
 ---
 

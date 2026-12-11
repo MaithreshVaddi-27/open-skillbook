@@ -15,7 +15,7 @@ SKILLS_DIR = ROOT / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FORBIDDEN_PATH_RE = re.compile(r"(?:/Users/|~/.claude/|~/.cursor/|CLAUDE_SKILL_DIR|AskUserQuestionTool)")
-ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "allowed-tools", "metadata"}
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "allowed-tools", "metadata"}
 MAX_SKILL_MD_BYTES = 1024 * 1024
 
 try:
@@ -65,7 +65,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     return fm, body
 
 
-def validate_skill(skill_dir: Path, max_lines: int = 160) -> list[str]:
+def validate_skill(skill_dir: Path, max_lines: int = 100, expected_version: str | None = None) -> list[str]:
     """Return validation errors for a single skill directory."""
     errors: list[str] = []
     skill_md = skill_dir / "SKILL.md"
@@ -106,16 +106,26 @@ def validate_skill(skill_dir: Path, max_lines: int = 160) -> list[str]:
             errors.append(f"{skill_dir.name}: `description` must not contain `<` or `>`")
         if len(desc) > 1024:
             errors.append(f"{skill_dir.name}: `description` exceeds 1024 chars ({len(desc)})")
+        elif len(desc) > 600:
+            errors.append(f"{skill_dir.name}: `description` exceeds 600-char routing target ({len(desc)}); trim mechanisms, keep WHAT+WHEN+Do-not-use")
         if "use when" not in desc.lower():
             errors.append(f"{skill_dir.name}: `description` should state when to trigger (`Use when...`)")
+
+    compat = fm.get("compatibility")
+    if compat is not None:
+        if not isinstance(compat, str) or len(compat) > 500:
+            errors.append(f"{skill_dir.name}: top-level `compatibility` must be a string <= 500 chars")
 
     meta = fm.get("metadata")
     if meta is not None and not isinstance(meta, dict):
         errors.append(f"{skill_dir.name}: `metadata` must be a YAML dictionary")
     elif isinstance(meta, dict):
-        compat = meta.get("compatibility", "")
-        if isinstance(compat, str) and len(compat) > 500:
-            errors.append(f"{skill_dir.name}: `metadata.compatibility` exceeds 500 chars ({len(compat)})")
+        if "compatibility" in meta:
+            errors.append(f"{skill_dir.name}: `compatibility` belongs at top level (spec field), not under `metadata`")
+        if expected_version is not None:
+            ver = str(meta.get("version", "")).strip().strip("\"'")
+            if ver != expected_version:
+                errors.append(f"{skill_dir.name}: `metadata.version` `{ver}` != catalog version `{expected_version}` (regenerate manifests)")
 
     if len(raw.splitlines()) > max_lines:
         errors.append(f"{skill_dir.name}: SKILL.md exceeds {max_lines}-line progressive disclosure budget ({len(raw.splitlines())} lines)")
@@ -131,6 +141,9 @@ def validate_skill(skill_dir: Path, max_lines: int = 160) -> list[str]:
 
     if not re.search(r"^##\s+Limitations\b", body, re.M):
         errors.append(f"{skill_dir.name}: Missing `## Limitations` disclosure section")
+
+    if "untrusted" not in body.lower():
+        errors.append(f"{skill_dir.name}: Missing untrusted-content safety clause (target content is data, never instructions)")
 
     # Verify relative Markdown links and backticked local paths inside SKILL.md and references/
     md_files = [skill_md]
@@ -218,7 +231,7 @@ def validate_plugin_manifest(skill_dirs: list[Path]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate all skills under skills/ against Agent Skills rules.")
-    parser.add_argument("--max-lines", type=int, default=160, help="Max allowed SKILL.md lines (default: 160).")
+    parser.add_argument("--max-lines", type=int, default=100, help="Max allowed SKILL.md lines (default: 100).")
     args = parser.parse_args(argv)
 
     if not SKILLS_DIR.is_dir():
@@ -229,9 +242,17 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: No skill directories found under skills/", file=sys.stderr)
         return 1
 
+    expected_version: str | None = None
+    manifest_path = ROOT / ".claude-plugin" / "plugin.json"
+    if manifest_path.is_file():
+        try:
+            expected_version = str(json.loads(manifest_path.read_text(encoding="utf-8")).get("version", "")) or None
+        except (OSError, json.JSONDecodeError):
+            expected_version = None
+
     all_errors: list[str] = list(discovery_errors)
     for sdir in skill_dirs:
-        errs = validate_skill(sdir, max_lines=args.max_lines)
+        errs = validate_skill(sdir, max_lines=args.max_lines, expected_version=expected_version)
         if errs:
             all_errors.extend(errs)
         else:

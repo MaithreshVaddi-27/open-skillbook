@@ -1,0 +1,3 @@
+interface:
+  display_name: "Using Skillbook"
+  short_description: "Choose Open Skillbook skills for a task that spans multiple domains or has an unclear match"

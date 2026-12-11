@@ -1,0 +1,3 @@
+interface:
+  display_name: "Incident Postmortem And Runbooks"
+  short_description: "Lead live production incident triage (mitigate first, preserve evidence, diagnose second), write executable SRE runbo..."

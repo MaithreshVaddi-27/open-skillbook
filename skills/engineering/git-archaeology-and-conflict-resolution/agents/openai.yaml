@@ -1,0 +1,3 @@
+interface:
+  display_name: "Git Archaeology And Conflict Resolution"
+  short_description: "Resolve complex git merge and rebase conflicts cleanly, detect semantic post-merge breakages, reconstruct commit inte..."

@@ -32,7 +32,7 @@ class WebsiteLaunchReadinessTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
 
     def test_all_25_domains_present_in_skill_md(self) -> None:
-        text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        text = (SKILL_DIR / "references" / "domain-audit-index.md").read_text(encoding="utf-8")
         for n in range(1, 26):
             self.assertRegex(text, rf"(?m)^\|\s*{n}\s*\|")
 
@@ -65,6 +65,30 @@ class WebsiteLaunchReadinessTests(unittest.TestCase):
             self.assertIn("Exposed secret candidate (stripe-live-secret)", titles)
             self.assertIn("Production HTML contains noindex robots meta", titles)
             self.assertIn("1 <img> element(s) missing alt attribute", titles)
+
+    def test_fetch_pins_validated_ip_against_dns_rebinding(self) -> None:
+        import socket as _socket
+
+        answers = iter([
+            [(_socket.AF_INET, _socket.SOCK_STREAM, 6, "", ("93.184.216.34", 80))],  # validation passes
+            [(_socket.AF_INET, _socket.SOCK_STREAM, 6, "", ("10.0.0.9", 80))],        # rebind attempt at connect
+        ])
+        connected: list[tuple] = []
+
+        def fake_getaddrinfo(host, port, *args, **kwargs):
+            return next(answers)
+
+        def fake_create_connection(addr, timeout=None, **kwargs):
+            connected.append(addr)
+            raise OSError("abort-after-connect-check")
+
+        with mock.patch.object(_socket, "getaddrinfo", fake_getaddrinfo), \
+                mock.patch.object(_socket, "create_connection", fake_create_connection):
+            result = probe_mod.fetch_url("http://example.com/", {"example.com"})
+        # Factory must refuse the rebound private IP before connecting,
+        # or connect only to the validated public IP -- never to 10.0.0.9.
+        self.assertNotIn(("10.0.0.9", 80), connected)
+        self.assertTrue("error" in result or connected == [("93.184.216.34", 80)])
 
     def test_ssrf_blocks_private_ip_without_allow_local(self) -> None:
         ok, err = probe_mod.validate_public_url("http://127.0.0.1:8080/", allow_local=False)

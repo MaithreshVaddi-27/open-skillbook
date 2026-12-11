@@ -1,0 +1,3 @@
+interface:
+  display_name: "Resilient Backend Workflows"
+  short_description: "Design and audit reliable backend jobs, queues, caches, transactional outbox pipelines, idempotent retries, distribut..."

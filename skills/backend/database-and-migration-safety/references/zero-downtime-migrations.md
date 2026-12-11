@@ -14,9 +14,9 @@
 
 ## 2. 4-Deploy Expand-Contract Playbook (Rename / Split / Type Change)
 1. **Deploy 1 (Expand Schema):** Add new nullable column/table + optional triggers or default-null index concurrently.
-2. **Deploy 2 (Dual-Write + Batched Backfill):** App writes both old and new columns; backfill existing rows in bounded chunks (`1,000–5,000` rows per batch + small pause, never one massive `UPDATE tbl SET new = old`!).
-3. **Deploy 3 (Validate + Switch Reads):** Enforce `CHECK (...) NOT VALID` (or native `NOT NULL ... NOT VALID` on PG 18+) -> `VALIDATE CONSTRAINT`, read from new column, stop writing old column (drop old `NOT NULL` if still present).
-4. **Deploy 4 (Contract):** Safely drop old column/index once no live code or rollback revision references it.
+2. **Deploy 2 (Dual-Write + Batched Backfill):** Drain old-only writers before backfill or synchronize their writes at the database layer. Use bounded, restartable batches with a stable unique cursor. Derive the new value from the current row inside the update, not a stale prefetched value. Measure parity before cutover.
+3. **Deploy 3 (Validate + Switch Reads):** Validate the new representation and switch reads. Continue dual writes while any live reader or supported rollback needs current old data. On PostgreSQL 12–17, a validated `CHECK (col IS NOT NULL)` is not native `NOT NULL`; retain it through `ALTER COLUMN ... SET NOT NULL` if the native constraint is required.
+4. **Deploy 4 (Contract):** Stop dual writes only after retiring consumers and rollback revisions that depend on current old data. Drop the old column/index only after confirming no remaining references and documenting recovery for accepted writes.
 
 ---
 

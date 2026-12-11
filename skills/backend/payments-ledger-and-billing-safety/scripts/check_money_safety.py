@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     findings: list[MoneyFinding] = []
 
     for p in files:
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.suffix.lower() not in CODE_EXTS:
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.suffix.lower() not in CODE_EXTS:
             continue
         if p.resolve() == SELF_PATH or p.stat().st_size > MAX_BYTES:
             continue

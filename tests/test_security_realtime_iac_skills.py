@@ -53,7 +53,7 @@ class Tier2SkillsTests(unittest.TestCase):
         for name in TIER2_SKILLS:
             sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds 160 lines")
+            self.assertLessEqual(len(text.splitlines()), 100, f"{name} SKILL.md exceeds 100 lines")
             self.assertIn("## Examples", text)
             self.assertIn("## Limitations", text)
             self.assertTrue((sdir / "references" / "audit-template.md").is_file())

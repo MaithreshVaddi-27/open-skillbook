@@ -40,7 +40,7 @@ class InvariantAndOpsSkillsTests(unittest.TestCase):
         for name in BATCH3_SKILLS:
             sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds compact target")
+            self.assertLessEqual(len(text.splitlines()), 100, f"{name} SKILL.md exceeds compact target")
             self.assertIn("## Examples", text)
             self.assertIn("## Limitations", text)
             self.assertTrue((sdir / "references" / "audit-template.md").is_file())

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Agent Context And Tool Design"
+  short_description: "Architect LLM agent context windows, memory compaction, subagent handoffs, and MCP/function tool contracts so agents ..."

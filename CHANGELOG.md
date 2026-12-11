@@ -2,6 +2,40 @@
 
 All notable changes to `open-skillbook` are documented here. Formats follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Evaluation suite (`docs/evaluation/`):** final report, competitive benchmark, ablation results (no-skill vs previous vs upgraded, 6 fixture tasks), security and portability test reports; 12 adversarial golden cases (`hard-01`–`hard-12`) and positive trigger cases expanding `evals/` to 65 cases + 24 trigger queries; fixtures under `tests/fixtures/`.
+- **AI-agent CI vectors in `cicd-and-container-hardening`:** `references/ai-agent-actions.md` plus auditor rules for prompt expression injection, env-intermediary flows, dangerous sandbox configs, and wildcard agent allowlists.
+- **Distribution docs + smoke (`docs/distribution/`, `scripts/distribution_smoke.py`):** installation, harness support matrix with per-harness evidence levels (installer-verified vs vendor-doc vs UNVERIFIED live activation), cross-platform guide, and update/maintenance runbook; CI gains a dedicated `distribution` job (Ubuntu/macOS/Windows) running the pinned-CLI temp-dir smoke (copy install, lockfile, list, duplicate, invalid-agent, faked-HOME global, remove). README agent-path table corrected against vendor docs (Codex global is `~/.agents/skills/`; Antigravity global-path conflict documented, not papered over).
+- **Release audit (`docs/release/`):** independent final readiness report (verdict CONDITIONAL), prioritized remaining-issues list, and quality scorecard; broken-reference/secret/duplication sweeps clean; local junk (`.DS_Store`, caches) removed.
+
+### Fixed
+- **Symlink escape in 12 directory-scanning auditors:** dir walks now skip symlinked files (incl. `preflight_probe` repo scan), so audits cannot read outside the target tree.
+- **Stripe secret pattern:** `audit_agent_surface.py` now detects `sk_live_…`/`rk_live_…` literals (with regression test asserting findings never echo the secret).
+- **DNS-rebinding pinning in `preflight_probe.py`:** HTTP/HTTPS/TLS probes dial the validated IP with the original hostname kept for Host/SNI, closing the resolve→reconnect TOCTOU (regression test + live verification). Windows `cmd.exe` argv quoting fixed in `scripts/distribution_smoke.py` (`list2cmdline`).
+
+## [1.8.0] - 2026-12-11
+
+### Added
+- **`skill-authoring` skill (engineering):** this repo's authoring standard as an executable skill — scope/score gate, description rules, budgets, script/test/eval requirements, manifest sync (adapted from Anthropic `skill-creator`, Apache-2.0, and Pocock `write-a-skill`, MIT; see `THIRD_PARTY_NOTICES.md`).
+- **Two deterministic auditors for previously prose-only skills:** `resilient-backend-workflows/scripts/audit_resilient.py` (unbounded retries, unguarded publish/consume, fixed-sleep retries; wired into `scripts/audit_project.py`) and `change-verification-gate/scripts/check_verification_evidence.py` (snapshot pin, commands, outcomes, verdict, unverified declaration in verification reports).
+- **`scripts/generate_manifests.py`:** regenerates `.claude-plugin/plugin.json`, per-skill `agents/openai.yaml` Codex adapters, and per-skill `metadata.version` from the skills tree; `--check` mode gates CI against manifest drift.
+- **Near-miss trigger evals:** `evals/trigger-cases.jsonl` (14 should-not-trigger cases targeting overlap clusters), plus `docs/audit/` (Phase 1 audit, 6 docs) and `docs/architecture/` (next-generation design, 7 docs).
+
+### Changed
+- Clarified skill routing, read-only diagnosis, behavioral test evidence, rollback-safe refactor plans, and snapshot-specific readiness verdicts.
+- Separated repository checks from live host discovery, activation, and behavior in the installation and evaluation guides.
+- **Frontmatter & validator tightening:** `compatibility` moved to the spec's top-level field on all skills; per-skill `metadata.version` is now generated from the catalog version; every skill carries the untrusted-content safety clause; `validate_skills.py` enforces a 100-line `SKILL.md` cap, a 600-char description target, version sync, and the safety clause.
+- **Python floor raised to tested reality:** scripts target Python 3.10+ stdlib; CI runs 3.10/3.12/3.13 × Ubuntu/macOS/Windows plus a pinned `npx skills@1.10.1` discovery smoke (50 skills).
+- **Shrunk over-budget bodies:** `website-launch-readiness` 156→91 lines and `ui-ux-laws` 127→98 lines by moving domain/component tables into `references/` (content preserved, activation cost halved).
+- **Merged overlapping skills (catalog 52→50):** `api-contract-and-security-audit` into `api-and-schema-evolution` (security mode, RFC 9457 asset moved), `cloud-finops-and-cost-guardrails` into `iac-and-kubernetes-hardening` (FinOps cost mode, auditor moved), and `web-motion-engineering` into `interface-craft-and-hig` (compositor/reduced-motion/View Transitions rules moved). Retired skill names were removed from all active surfaces (router, README, evals); they survive only in historical audit/architecture docs and this changelog.
+
+
+### Fixed
+- The project audit reports missing or invalid helper results as incomplete without discarding valid findings from other checks. The paired scorer rejects duplicate IDs, non-boolean outcomes, and mismatched case sets.
+- Corrected guidance on stale frontend results and overlapping optimistic writes, migration cutovers, live incident authorization, and viewport overflow measurement.
+
 ## [1.7.0] - 2026-12-03
 
 ### Changed

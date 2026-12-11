@@ -2,7 +2,7 @@
 """audit_project.py: Auto-detect project surfaces and run matching open-skillbook auditors.
 
 Scans a target repository/directory once to discover active file types and runs only the
-applicable Python 3.9+ stdlib scripts under `skills/*/*/scripts/`, aggregating findings
+applicable Python 3.10+ stdlib scripts under `skills/*/*/scripts/`, aggregating findings
 into a unified console summary or `--json` report.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -60,9 +61,7 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
     plan: list[tuple[str, Path, Path]] = []
 
     def add(auditor_id: str, cat: str, skill: str, script: str, arg: Path = target) -> None:
-        sp = _script_path(cat, skill, script)
-        if sp.is_file():
-            plan.append((auditor_id, sp, arg))
+        plan.append((auditor_id, _script_path(cat, skill, script), arg))
 
     add("git-conflicts", "engineering", "git-archaeology-and-conflict-resolution", "scan_conflict_markers.py")
 
@@ -79,6 +78,7 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("feature-flags", "backend", "feature-flags-and-experimentation", "check_srm_and_flags.py")
         add("rate-limits", "backend", "rate-limiting-and-quota-metering", "audit_rate_limits.py")
         add("streaming-io", "backend", "streaming-etl-and-memory-bounds", "audit_streaming_io.py")
+        add("resilient-workflows", "backend", "resilient-backend-workflows", "audit_resilient.py")
         add("state-machines", "engineering", "state-machines-and-transition-invariants", "audit_state_machines.py")
         add("regex-parsing", "engineering", "regex-safety-and-bounded-parsing", "audit_regex_and_parsing.py")
         add("fixtures-pii", "security", "synthetic-fixtures-and-pii-scrubbing", "audit_fixtures_and_pii.py")
@@ -100,7 +100,7 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
         add("cicd-docker", "security", "cicd-and-container-hardening", "audit_pipeline_and_docker.py")
     if "iac" in surfaces:
         add("iac-k8s", "security", "iac-and-kubernetes-hardening", "audit_iac.py")
-        add("finops-iac", "security", "cloud-finops-and-cost-guardrails", "audit_finops_iac.py")
+        add("finops-iac", "security", "iac-and-kubernetes-hardening", "audit_finops_iac.py")
     if "deps" in surfaces:
         add("dependencies", "engineering", "dependency-and-build-hygiene", "audit_manifest_deps.py")
     if "e2e" in surfaces:
@@ -121,41 +121,61 @@ def run_project_audit(
     """Execute applicable auditors and aggregate results."""
     surfaces = _discover_surfaces(target)
     plan = _select_auditors(target, surfaces)
-    if only:
+    errors: list[str] = []
+    if only is not None:
+        unavailable = only - {item[0] for item in plan}
+        if unavailable:
+            errors.append(f"Requested auditors not applicable or unknown: {', '.join(sorted(unavailable))}")
         plan = [item for item in plan if item[0] in only]
     if skip:
+        excluded = {item[0] for item in plan if item[0] in skip}
+        if only is not None and excluded:
+            errors.append(f"Requested auditors also skipped: {', '.join(sorted(excluded))}")
         plan = [item for item in plan if item[0] not in skip]
+    if not plan:
+        errors.append("No applicable auditors selected.")
 
     runs: list[dict[str, Any]] = []
     all_findings: list[dict[str, Any]] = []
 
     for auditor_id, script, arg in plan:
-        res = subprocess.run(
-            [sys.executable, str(script), str(arg), "--json"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
         findings: list[dict[str, Any]] = []
+        exit_code = None
         error_text = ""
-        if res.stdout.strip():
-            try:
-                parsed = json.loads(res.stdout)
-                findings = list(parsed.get("findings") or [])
-            except json.JSONDecodeError:
-                error_text = res.stdout.strip()[:200]
-        elif res.returncode not in (0, 1):
-            error_text = res.stderr.strip()[:200]
+        try:
+            if not script.is_file():
+                raise FileNotFoundError(f"Missing auditor script: {script.name}")
+            res = subprocess.run(
+                [sys.executable, str(script), str(arg), "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                check=False,
+            )
+            exit_code = res.returncode
+            if exit_code not in (0, 1):
+                raise ValueError(f"Unexpected exit {exit_code}: {res.stderr.strip()[:200] or 'no diagnostics'}")
+            parsed = json.loads(res.stdout)
+            rows = parsed.get("findings") if isinstance(parsed, dict) else None
+            if not isinstance(rows, list) or any(
+                not isinstance(row, dict) or row.get("severity") not in ("P0", "P1", "P2", "P3")
+                for row in rows
+            ):
+                raise ValueError("Expected a findings list with P0–P3 severities")
+            findings = rows
+            expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in findings))
+            if exit_code != expected_exit:
+                raise ValueError(f"Exit {exit_code} contradicts reported findings (expected {expected_exit})")
+        except (OSError, ValueError) as exc:
+            error_text = str(exc)
+            errors.append(f"{auditor_id}: {error_text}")
 
-        for f in findings:
-            item = dict(f)
-            item["auditor"] = auditor_id
-            all_findings.append(item)
-
+        all_findings.extend({**f, "auditor": auditor_id} for f in findings)
         runs.append(
             {
                 "auditor": auditor_id,
-                "exit_code": res.returncode,
+                "exit_code": exit_code,
                 "finding_count": len(findings),
                 **({"error": error_text} if error_text else {}),
             }
@@ -168,6 +188,8 @@ def run_project_audit(
         "auditors_run": runs,
         "total_findings": len(all_findings),
         "has_blocking": has_blocking,
+        "complete": not errors,
+        "errors": errors,
         "findings": all_findings,
     }
 
@@ -184,17 +206,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Target directory not found: {args.target}", file=sys.stderr)
         return 2
 
-    only_set = {x.strip() for x in args.only.split(",") if x.strip()} if args.only else None
+    only_set = {x.strip() for x in args.only.split(",") if x.strip()} if args.only is not None else None
     skip_set = {x.strip() for x in args.skip.split(",") if x.strip()} if args.skip else None
 
     report = run_project_audit(args.target, only=only_set, skip=skip_set)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"Open Skillbook Project Audit ({len(report['auditors_run'])} auditors): {report['total_findings']} finding(s)")
+        status = "complete" if report["complete"] else "incomplete"
+        print(f"Open Skillbook Project Audit ({status}, {len(report['auditors_run'])} auditors): {report['total_findings']} finding(s)")
         for f in report["findings"]:
             print(f"[{f.get('severity', 'P?')}] ({f.get('auditor')}:{f.get('rule')}) {f.get('location')} -- {f.get('message')}")
+        for error in report["errors"]:
+            print(f"ERROR: {error}", file=sys.stderr)
 
+    if not report["complete"]:
+        return 2
     return 1 if report["has_blocking"] else 0
 
 

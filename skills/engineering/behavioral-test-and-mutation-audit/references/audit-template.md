@@ -17,6 +17,14 @@
 
 ---
 
+## Distinguishing Checks
+
+| Contract / Test Location | Plausible Mutation | Distinguishing Input | Exact Assertion | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| `<contract, file:line>` | `<specific change>` | `<case where outcomes differ>` | `<expected observable result>` | `<observed kill/survival, invalid run, or predicted result>` |
+
+A clean static lint result is not a behavioral pass.
+
 ## Test Suite Scorecard
 
 | Gate | Status (`PASS | FAIL | UNVERIFIED`) | Notes |

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Responsive And I18n Layout"
+  short_description: "Engineer and audit resilient, fluid web layouts using intrinsic CSS Grid/Flexbox, Container Queries, logical properti..."

@@ -2,10 +2,10 @@
 name: rate-limiting-and-quota-metering
 description: Design, implement, and audit distributed API rate limiters, spoof-proof client identity keys, backpressure headers, fail-open vs. fail-closed fallbacks, and atomic SaaS usage/credit metering. Use when adding rate limits, throttling AI/auth endpoints, returning 429 responses, or enforcing plan quotas and token budgets. Do not use for WebSocket queue memory limits alone or SQL ledger rounding math alone.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Rate-limiter design and quota-race audits require only file reading. Optional static checks on Python/JS/TS handlers use Python 3.10+ stdlib via scripts/audit_rate_limits.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Rate-limiter design and quota-race audits require only file reading. Optional static checks on Python/JS/TS handlers use Python 3.9+ stdlib via scripts/audit_rate_limits.py."
+  version: "1.8.0"
 ---
 
 # Rate Limiting & Quota Metering
@@ -40,7 +40,7 @@ Act as a **Staff Distributed Systems & Abuse-Resilience Engineer**. Prevent boun
 Define distinct buckets for **unauthenticated sensitive routes** (login/OTP/signup keyed by verified IP + normalized target identifier), **authenticated API** (keyed by `tenant_id` / `api_key_id`), and **metered quotas** (credits/tokens), plus exact fail-open/fail-closed behavior if the rate store times out.
 
 ### Step 2: Run Optional Rate-Limit & Quota Auditor
-When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
+When Python 3.10+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run:
 ```bash
 <PY> <skill-dir>/scripts/audit_rate_limits.py path/to/src --json
 ```

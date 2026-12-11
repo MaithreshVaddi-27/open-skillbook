@@ -11,8 +11,8 @@
 
 ---
 
-## 2. Mutant-Flip Verification (Cheap Mental Mutation Audit)
-Before accepting any test suite, verify which test fails under these 5 artificial mutations:
+## 2. Distinguishing Checks
+Choose mutations relevant to the contract. For each, name the distinguishing input and independent assertion. Label the result predicted unless an authorized targeted run starts from a passing baseline. Failure during setup or compilation is not a kill.
 1. Flip boundary operator (`<` <-> `<=`, `>=` <-> `>`).
 2. Remove an authorization or `tenant_id` check.
 3. Change arithmetic/rounding sign or currency decimal exponent.

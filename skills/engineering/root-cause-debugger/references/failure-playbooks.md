@@ -1,5 +1,7 @@
 # Failure Playbooks & Isolation Strategies
 
+In diagnose-only mode, start with existing logs and read-only inspection. Run checks only when their side effects are understood and allowed. Creating files, instrumenting, bisecting, or changing checkouts requires authorization; otherwise propose the check without claiming execution.
+
 ## 1. Regression After Recent Changes
 - Run `git log --oneline -n 15` and `git diff` against the last known green commit.
 - Narrow with `git bisect` (or manual midpoint checkout) when the failing commit is unclear.

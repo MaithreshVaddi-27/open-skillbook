@@ -22,7 +22,7 @@ Calling `.extractall()` on untrusted `.zip` or `.tar` archives exposes three dis
    - Increment `entry_count`; abort if over cap.
    - Skip or reject any symlink, hardlink, device node, FIFO, or directory traversal entry (`Path(member_name).is_absolute()` or `".."`).
    - Resolve target path: `target = (dest_root / member_name).resolve()`.
-   - Verify containment (`target.is_relative_to(dest_root)` in Python 3.9+, or `os.path.commonpath([dest_root, target]) == str(dest_root)`). Never rely on `str(target).startswith(str(dest_root))`—`/tmp/upload-evil` passes `startswith('/tmp/upload')`!
+   - Verify containment (`target.is_relative_to(dest_root)` in Python 3.10+, or `os.path.commonpath([dest_root, target]) == str(dest_root)`). Never rely on `str(target).startswith(str(dest_root))`—`/tmp/upload-evil` passes `startswith('/tmp/upload')`!
    - Copy stream in fixed chunks (e.g. `64 KiB`), counting extracted bytes continuously (never trust header `file_size` alone) and aborting immediately if `total_uncompressed_bytes` exceeds cap.
    - In Python `tarfile` on Python 3.12+, pass `filter="data"` as belt-and-suspenders alongside explicit checks.
 

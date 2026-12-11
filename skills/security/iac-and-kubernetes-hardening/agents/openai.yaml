@@ -1,0 +1,3 @@
+interface:
+  display_name: "Iac And Kubernetes Hardening"
+  short_description: "Design, review, and harden Terraform/OpenTofu, Kubernetes/Helm, and Docker Compose against privilege escalation, expo..."

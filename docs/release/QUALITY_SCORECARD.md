@@ -1,0 +1,33 @@
+# Quality Scorecard — Open Skillbook v1.8.0 working tree
+
+All scores from executions recorded in this audit and the evaluation phase
+(`docs/evaluation/`). Scale: ✅ proven · 🟡 partially proven ·
+🔴 failed/unproven. "Proven" requires a command run, not a document claim.
+
+| Dimension | Score | Evidence |
+| :--- | :--- | :--- |
+| Spec compliance (50/50 skills) | ✅ | `validate_skills.py` exit 0; bodies ≤98/100 lines, descriptions ≤563/600 |
+| Golden-case dataset | ✅ | 65 cases (100% coverage), 24 trigger queries; `score_ablation.py` PASS |
+| Unit tests | ✅ | 98/98 OK (`python3 -m unittest discover -s tests`) |
+| Self-audit cleanliness | ✅ | 28 auditors, 0 findings (`audit_project.py .`) |
+| Manifest/version consistency | ✅ | `generate_manifests.py --check` OK; plugin.json = 50 paths, all on disk |
+| Task efficacy vs baseline | 🟡 | Ablation: A2 25/26 vs A1 19.5/22, 0 regressions; n=1/task, ceiling-limited |
+| Activation precision/recall | 🟡 | Description-router simulation 24/24 ×2 runs (leakage + single-model caveats); host-native UNVERIFIED |
+| Installer distribution (macOS) | ✅ | `distribution_smoke.py` 9/9: copy install, lock hash, list, duplicate, bad-agent, global, remove |
+| Installer distribution (Linux/Windows) | 🔴 | CI job configured (3 OS), never run on this tree — UNVERIFIED |
+| Cross-platform scripts | 🟡 | macOS sweep 48 entrypoints ×2, 0 tracebacks; 3.10/3.13 + Linux/Windows pending CI |
+| Security (secrets/exec/injection) | ✅ | Sweeps clean; fakes never echoed; symlink escape + Stripe pattern + own-regex P0 found **and fixed** in evaluation phase |
+| CI supply-chain hygiene | ✅ | `contents: read`, all actions SHA-pinned, own pipeline auditor exit 0 |
+| Licenses/provenance | ✅ | MIT + THIRD_PARTY_NOTICES; CC-BY-SA material paraphrased only |
+| Documentation accuracy | ✅ | Counts re-derived from disk (50/44/165/98/65/28); links swept, 0 broken |
+| Live host activation (10 harnesses) | 🔴 | UNVERIFIED everywhere — installer placement proven, model invocation not |
+| Registry/plugin publishing | 🔴 | skills.sh listing unchecked; Codex plugin not packaged; Claude plugin manifest valid, marketplace install untested |
+
+## Totals
+
+- **Proven:** 9 dimensions · **Partially proven:** 3 · **Unproven:** 3
+- **Known defects open:** 0 code defects; 3 release gates (R1–R3 in
+  REMAINING_ISSUES.md) are evidence/human-decision items, not failures.
+- **Overall verdict: CONDITIONAL** — releasable as v1.8.0 on the committed
+  tree once the first CI run (incl. distribution job ×3 OS) is green;
+  in-host activation claims stay UNVERIFIED until smoked per harness.

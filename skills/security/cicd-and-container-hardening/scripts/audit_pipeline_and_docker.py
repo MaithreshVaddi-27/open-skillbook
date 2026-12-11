@@ -56,6 +56,54 @@ def audit_workflow(path: Path, root: Path) -> list[PipelineFinding]:
             )
         )
 
+    # AI-agent action vectors: attacker-controlled event data reaching an agent prompt,
+    # or a sandbox/allowlist configuration that removes the agent's guardrails.
+    has_ai_action = bool(
+        re.search(r"(?:claude-code-action|run-gemini-cli|gemini-cli-action|codex-action|actions/ai-inference)", text)
+    )
+    if has_ai_action:
+        for lineno, line in enumerate(lines, start=1):
+            if re.match(r"\s*(?:direct_prompt|override_prompt|prompt|prompt-file)\s*:", line) and UNTRUSTED_CTX_RE.search(line):
+                findings.append(
+                    PipelineFinding(
+                        "P0",
+                        "ai-prompt-expression-injection",
+                        f"{rel}:{lineno}",
+                        "Untrusted GitHub event expression flows directly into an AI agent prompt; fetch it as data at runtime instead of interpolating it into the prompt.",
+                    )
+                )
+        if re.search(
+            r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*:[^\n]*\$\{\{\s*(?:github\.event\.(?:issue|pull_request|comment|discussion|review|pages_build|commits)\.[^}]+|github\.head_ref)\s*\}\}",
+            text,
+            re.M,
+        ):
+            findings.append(
+                PipelineFinding(
+                    "P1",
+                    "ai-env-intermediary-possible",
+                    f"{rel}:1",
+                    "Event data is bound into env: in a workflow that runs an AI agent; verify no prompt field reads that variable (indirect injection path).",
+                )
+            )
+    if re.search(r"danger-full-access|--yolo|safety-strategy\s*:\s*unsafe|Bash\(\*\)", text):
+        findings.append(
+            PipelineFinding(
+                "P1",
+                "dangerous-ai-sandbox-config",
+                f"{rel}:1",
+                "AI agent sandbox is effectively disabled (danger-full-access/--yolo/unsafe/Bash(*)); with any injection path this becomes unguarded code execution.",
+            )
+        )
+    if re.search(r"(?:allowed_non_write_users|allow-users|allowed_bots|allow-bots)\s*:\s*[\"']?\*", text):
+        findings.append(
+            PipelineFinding(
+                "P1",
+                "wildcard-ai-allowlist",
+                f"{rel}:1",
+                "AI agent trigger allowlist is a wildcard; any actor can invoke the agent. Scope it to named trusted users/bots.",
+            )
+        )
+
     if not re.search(r"^\s*permissions\s*:", text, re.M):
         findings.append(
             PipelineFinding(
@@ -186,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     findings: list[PipelineFinding] = []
 
     for p in files:
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
+        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.stat().st_size > MAX_BYTES:
             continue
         posix = p.as_posix()
         name = p.name

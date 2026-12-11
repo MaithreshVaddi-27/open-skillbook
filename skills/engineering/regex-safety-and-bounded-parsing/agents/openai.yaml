@@ -1,0 +1,3 @@
+interface:
+  display_name: "Regex Safety And Bounded Parsing"
+  short_description: "Design, audit, and harden regular expressions, globs, and structured text parsers against ReDoS backtracking, dynamic..."

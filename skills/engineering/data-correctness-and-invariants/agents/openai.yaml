@@ -1,0 +1,3 @@
+interface:
+  display_name: "Data Correctness And Invariants"
+  short_description: "Prevent subtle data-corruption bugs involving timezones, DST schedules, Unicode/UTF-8 lengths, zero/empty falsy traps..."

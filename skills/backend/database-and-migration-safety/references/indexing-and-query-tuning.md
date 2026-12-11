@@ -1,7 +1,7 @@
 # Indexing, Query Tuning & Concurrency Control
 
-## 1. Reading `EXPLAIN (ANALYZE, BUFFERS)` Without Guessing
-Inspect plans bottom-up on actual production-like row volumes:
+## 1. Reading Estimated and Observed Plans
+Start with plain `EXPLAIN` where authorized and label estimates as estimates. `EXPLAIN ANALYZE` executes the statement; use it only against authorized, isolated representative data with execution limits. Do not assume a transaction rollback undoes nontransactional side effects. In an observed plan, inspect these signals in context:
 1. **`Seq Scan` on tables > 10k rows:** Missing selective index, non-sargable predicate (`WHERE LOWER(email) = ...` or `WHERE created_at + interval '1 day' > now()`), or implicit type cast mismatch.
 2. **`Rows Removed by Filter` much larger than returned rows:** Index only filters first column; build a better composite index.
 3. **`Sort Method: external merge Disk` / `Batches > 1`:** Query lacks index supporting `ORDER BY` or hits `work_mem` limit.

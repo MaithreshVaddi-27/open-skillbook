@@ -1,22 +1,12 @@
-# Skillbook Routing & Execution Summary Template
+# Skillbook Routing Summary Template
 
 ```markdown
-# Open Skillbook Execution Plan & Gate Summary
+# Open Skillbook Routing Summary
 
-- **Task:** `<summary>`
-- **Activated Skills:** `<skill-1, skill-2, ...>`
-- **Unavailable / Skipped Skills:** `<none or explicit reason>`
-
----
-
-## Applied Domain Gates
-
-| Skill | Key Invariant Verified | Status (`PASS | FAIL | UNVERIFIED | N/A`) |
-| :--- | :--- | :---: |
-| `<skill-name>` | `<constraint or script check>` | `<status>` |
-
----
-
-## Final Change Verification
-- **Tests / Validators Ran:** `<exact command + exit code + counts>`
+- **Task and mode:** `<recommendation / plan / diagnosis / review / implementation / readiness>`
+- **Primary skill:** `<name and decision it owns>`
+- **Supporting skills:** `<only concrete dependencies, or none>`
+- **Loaded:** `<observed skill/reference reads, or none>`
+- **Unavailable / skipped:** `<reason and manual fallback, or none>`
+- **Verification:** `<N/A if out of scope; otherwise evidence and gaps from the relevant gate>`
 ```

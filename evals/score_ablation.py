@@ -102,12 +102,30 @@ def validate_cases(cases_path: Path = DEFAULT_CASES) -> tuple[list[dict[str, Any
 def score_ablation(cases: list[dict[str, Any]], baseline_rows: list[dict[str, Any]], skill_rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Compare baseline vs with-skill pass/fail results keyed by case id."""
     case_ids = {c["id"] for c in cases}
-    base_map = {r["id"]: bool(r.get("passed")) for r in baseline_rows if "id" in r}
-    skill_map = {r["id"]: bool(r.get("passed")) for r in skill_rows if "id" in r}
+    def index(rows: list[dict[str, Any]], label: str) -> dict[str, bool]:
+        results: dict[str, bool] = {}
+        for number, row in enumerate(rows, 1):
+            cid = row.get("id")
+            if not isinstance(cid, str) or cid not in case_ids:
+                raise ValueError(f"{label} row {number}: missing or unknown case ID {cid!r}.")
+            if cid in results:
+                raise ValueError(f"{label} row {number}: duplicate case ID {cid!r}.")
+            passed = row.get("passed")
+            if not isinstance(passed, bool):
+                raise ValueError(f"{label} row {number}: 'passed' must be a JSON boolean for {cid!r}.")
+            results[cid] = passed
+        return results
 
-    shared = sorted(case_ids & set(base_map) & set(skill_map))
+    base_map = index(baseline_rows, "baseline")
+    skill_map = index(skill_rows, "with-skill")
+    if base_map.keys() != skill_map.keys():
+        raise ValueError(
+            f"Result case IDs must match; baseline-only: {sorted(base_map.keys() - skill_map.keys())}; "
+            f"with-skill-only: {sorted(skill_map.keys() - base_map.keys())}."
+        )
+    shared = sorted(base_map)
     if not shared:
-        raise ValueError("No overlapping case IDs found across cases, baseline, and with-skill files.")
+        raise ValueError("No paired results supplied.")
 
     base_pass = sum(1 for cid in shared if base_map[cid])
     skill_pass = sum(1 for cid in shared if skill_map[cid])
@@ -116,6 +134,7 @@ def score_ablation(cases: list[dict[str, Any]], baseline_rows: list[dict[str, An
 
     return {
         "evaluated_cases": len(shared),
+        "catalog_cases": len(case_ids),
         "baseline_pass": base_pass,
         "baseline_rate": round(base_pass / len(shared), 4),
         "with_skill_pass": skill_pass,
@@ -148,7 +167,11 @@ def main(argv: list[str] | None = None) -> int:
         if not args.baseline.is_file() or not args.with_skill.is_file():
             print("ERROR: Baseline or with-skill JSONL file not found.", file=sys.stderr)
             return 2
-        ablation = score_ablation(cases, load_jsonl(args.baseline), load_jsonl(args.with_skill))
+        try:
+            ablation = score_ablation(cases, load_jsonl(args.baseline), load_jsonl(args.with_skill))
+        except (OSError, ValueError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
 
     if args.json:
         payload: dict[str, Any] = {"valid_cases": len(cases), "errors": []}

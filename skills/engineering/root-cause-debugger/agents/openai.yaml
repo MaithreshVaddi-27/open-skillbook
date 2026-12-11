@@ -1,0 +1,3 @@
+interface:
+  display_name: "Root Cause Debugger"
+  short_description: "Find where observed behavior first diverges from the expected behavior and explain why"

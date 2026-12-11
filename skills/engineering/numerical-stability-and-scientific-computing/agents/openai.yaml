@@ -1,0 +1,3 @@
+interface:
+  display_name: "Numerical Stability And Scientific Computing"
+  short_description: "Design, implement, and audit IEEE-754 floating-point algorithms, NumPy/SciPy numerical pipelines, physical unit bound..."

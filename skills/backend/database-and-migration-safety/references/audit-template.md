@@ -25,5 +25,6 @@
 | Expand-Contract Compatibility (No Mid-Rollout Breaks) | `<status>` | `<dual-write / backfill split>` |
 | Parameterized Queries & Bound Pagination (`LIMIT`/Keyset) | `<status>` | `<cursor vs offset>` |
 | Atomic Transactions / No Locks Over Network I/O | `<status>` | `<SKIP LOCKED / conditional update>` |
-| Staging `EXPLAIN (ANALYZE, BUFFERS)` Verified | `<status>` | `<row volume scope>` |
+| Estimated Query Plan | `<status>` | `<engine, estimates, assumptions; no runtime claim>` |
+| Observed Query or Lock Behavior | `<status>` | `<authorized isolated environment, data scale, execution limits and actual measurements; otherwise UNVERIFIED>` |
 ```

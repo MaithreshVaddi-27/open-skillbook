@@ -20,7 +20,7 @@ VALIDATOR = ROOT / "scripts" / "validate_skills.py"
 TIER7_SKILLS = [
     "interface-craft-and-hig",
     "applied-cryptography-and-key-hygiene",
-    "cloud-finops-and-cost-guardrails",
+    "iac-and-kubernetes-hardening",
     "numerical-stability-and-scientific-computing",
 ]
 
@@ -36,10 +36,10 @@ def _run_json(script: Path, *args: str) -> tuple[int, dict]:
 
 
 class Tier7MasterSkillsTests(unittest.TestCase):
-    def test_validator_and_catalog_reach_52_skills(self) -> None:
+    def test_validator_and_catalog_reach_50_skills(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertEqual(len(SKILL_PATHS), 52)
+        self.assertEqual(len(SKILL_PATHS), 50)
         for name in TIER7_SKILLS:
             self.assertIn(name, SKILL_PATHS)
             self.assertRegex(res.stdout, rf"PASS:\s+(?:ui-ux|security|engineering)/{name}\b")
@@ -49,7 +49,7 @@ class Tier7MasterSkillsTests(unittest.TestCase):
         for name in TIER7_SKILLS:
             sdir = SKILL_PATHS[name]
             text = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md exceeds 160 lines")
+            self.assertLessEqual(len(text.splitlines()), 100, f"{name} SKILL.md exceeds 100 lines")
             self.assertIn("## Examples", text)
             self.assertIn("## Limitations", text)
             self.assertTrue((sdir / "references" / "audit-template.md").is_file())
@@ -154,7 +154,7 @@ class Tier7MasterSkillsTests(unittest.TestCase):
             self.assertEqual(data["findings"], [])
 
     def test_audit_finops_iac_flags_cost_traps_and_passes_clean(self) -> None:
-        script = SKILL_PATHS["cloud-finops-and-cost-guardrails"] / "scripts" / "audit_finops_iac.py"
+        script = SKILL_PATHS["iac-and-kubernetes-hardening"] / "scripts" / "audit_finops_iac.py"
         with tempfile.TemporaryDirectory() as tmp:
             tpath = Path(tmp)
             bad_tf = tpath / "infra.tf"

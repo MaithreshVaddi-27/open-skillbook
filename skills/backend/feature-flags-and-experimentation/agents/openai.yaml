@@ -1,0 +1,3 @@
+interface:
+  display_name: "Feature Flags And Experimentation"
+  short_description: "Design, implement, and audit feature flag architectures and controlled A/B experiments without SSR flicker, fail-open..."

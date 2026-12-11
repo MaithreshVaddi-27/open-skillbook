@@ -1,0 +1,3 @@
+interface:
+  display_name: "Frontend State And Data Fetching"
+  short_description: "Design, implement, and audit frontend server-state fetching, caching, optimistic mutations, SSR hydration boundaries,..."

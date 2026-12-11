@@ -1,0 +1,3 @@
+interface:
+  display_name: "Llm Eval And Structured Outputs"
+  short_description: "Design, implement, and audit reliable LLM structured outputs (JSON Schema / constrained decoding) and regression eval..."

@@ -116,7 +116,7 @@ def scan_target(target: Path) -> list[SlopFinding]:
     files = [target] if target.is_file() else sorted(target.rglob("*"))
     base = target.parent if target.is_file() else target
     for p in files:
-        if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.stat().st_size > MAX_BYTES:
+        if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.stat().st_size > MAX_BYTES:
             continue
         ext = p.suffix.lower()
         if ext in PROSE_EXTS:

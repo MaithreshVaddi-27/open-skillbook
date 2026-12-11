@@ -1,0 +1,3 @@
+interface:
+  display_name: "State Machines And Transition Invariants"
+  short_description: "Model, implement, and audit explicit finite state machines for orders, jobs, onboarding, and billing workflows withou..."

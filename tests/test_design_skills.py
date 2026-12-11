@@ -30,7 +30,6 @@ DESIGN_SKILLS = [
     "ux-writing-and-microcopy",
     "web-data-viz-and-dashboards",
     "responsive-and-i18n-layout",
-    "web-motion-engineering",
 ]
 
 
@@ -45,7 +44,7 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         forbidden = ["CLAUDE_SKILL_DIR", "AskUserQuestionTool", "/ss-", "~/.claude", "KIT_MISSING"]
         for name in DESIGN_SKILLS:
             text = (SKILL_PATHS[name] / "SKILL.md").read_text(encoding="utf-8")
-            self.assertLessEqual(len(text.splitlines()), 160, f"{name} SKILL.md too long")
+            self.assertLessEqual(len(text.splitlines()), 100, f"{name} SKILL.md too long")
             self.assertIn("## Examples", text, f"{name} missing ## Examples")
             self.assertIn("## Limitations", text, f"{name} missing ## Limitations")
             for marker in forbidden:
@@ -136,7 +135,7 @@ class DesignSkillsSuiteTests(unittest.TestCase):
         self.assertIn("@container", layout)
         self.assertIn("1.4.12", layout)
 
-        motion = (SKILL_PATHS["web-motion-engineering"] / "references" / "reduced-motion-and-accessibility.md").read_text(encoding="utf-8")
+        motion = (SKILL_PATHS["interface-craft-and-hig"] / "references" / "reduced-motion-and-accessibility.md").read_text(encoding="utf-8")
         self.assertIn("prefers-reduced-motion: reduce", motion)
         self.assertIn("2.2.2 Pause, Stop, Hide", motion)
         self.assertIn("2.3.1 Three Flashes", motion)

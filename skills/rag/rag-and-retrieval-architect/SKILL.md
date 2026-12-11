@@ -2,10 +2,10 @@
 name: rag-and-retrieval-architect
 description: Design, audit, and optimize production RAG and search pipelines including chunking, hybrid BM25+vector retrieval, reranking, tenant ACL filtering, prompt-injection segregation, and offline evaluation. Use when building document search, knowledge bases, vector/hybrid indexes, diagnosing poor recall or hallucinations, or reviewing RAG code. Do not use for fine-tuning LLM weights or generic frontend chat UI styling.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Core architecture and audit workflows require only file reading and text search. Optional deterministic retrieval-eval and chunk hygiene checks use Python 3.10+ stdlib via scripts/eval_retrieval.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Core architecture and audit workflows require only file reading and text search. Optional deterministic retrieval-eval and chunk hygiene checks use Python 3.9+ stdlib via scripts/eval_retrieval.py."
+  version: "1.8.0"
 ---
 
 # RAG & Retrieval Architecture
@@ -42,7 +42,7 @@ Act as a **Principal Retrieval & Search Systems Engineer**. Design and audit gro
 3. Read `references/rag-evals-and-grounding.md` for offline evaluation metrics, refusal thresholds, and failure-triage playbooks.
 
 ### Step 2: Run Optional Deterministic Eval & Chunk Hygiene Check
-When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), evaluate fixtures or chunk exports using `assets/retrieval-eval.example.json` as schema reference:
+When Python 3.10+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), evaluate fixtures or chunk exports using `assets/retrieval-eval.example.json` as schema reference:
 ```bash
 <PY> <skill-dir>/scripts/eval_retrieval.py --eval path/to/eval.json --k 5 --json
 <PY> <skill-dir>/scripts/eval_retrieval.py --corpus path/to/chunks.jsonl --require-tenant --json

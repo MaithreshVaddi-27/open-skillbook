@@ -1,0 +1,3 @@
+interface:
+  display_name: "Change Verification Gate"
+  short_description: "Decide whether a specific patch is ready to commit, merge, or call done"

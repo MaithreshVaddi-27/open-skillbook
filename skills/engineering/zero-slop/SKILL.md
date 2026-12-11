@@ -2,10 +2,10 @@
 name: zero-slop
 description: Eliminate synthetic AI filler across prose, docs, code, comments, UI templates, and commit messages—producing crisp, top-1% human-engineered artifacts while preserving working behavior and exact facts. Use when rewriting robotic LLM drafts, cleaning bloated READMEs or vibe-coded files, removing narrator comments or swallowed errors, replacing generic template UI patterns, or tightening PR/commit text. Do not use for generating synthetic filler, rewriting legal contracts, or inventing unverified claims.
 license: MIT
+compatibility: "Portable across coding agents and LLMs. Core audit and rewriting workflows require only file reading and text search. Optional deterministic scanning of Markdown prose and code files uses Python 3.10+ stdlib via scripts/check_craft.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.0.0"
-  compatibility: "Portable across coding agents and LLMs. Core audit and rewriting workflows require only file reading and text search. Optional deterministic scanning of Markdown prose and code files uses Python 3.9+ stdlib via scripts/check_craft.py."
+  version: "1.8.0"
 ---
 
 # Zero Slop (Human-Grade Prose, Code, UI & Commits)
@@ -43,7 +43,7 @@ outputs:
 
 ### Step 1: Scan & Classify Surface
 1. Identify the surface(s): `prose/docs`, `code/comments`, `ui/frontend`, or `commit/pr`.
-2. When Python 3.9+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run the optional deterministic detector:
+2. When Python 3.10+ is available (`python3` on macOS/Linux, `py -3` or `python` on Windows), run the optional deterministic detector:
    ```bash
    <PY> <skill-dir>/scripts/check_craft.py path/to/target --json
    ```

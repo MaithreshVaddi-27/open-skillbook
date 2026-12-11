@@ -1,0 +1,3 @@
+interface:
+  display_name: "Streaming Etl And Memory Bounds"
+  short_description: "Design, implement, and audit constant-memory streaming file imports, exports, HTTP downloads, NDJSON/CSV pipelines, c..."
