@@ -14,8 +14,8 @@ All scores from executions recorded in this audit and the evaluation phase
 | Task efficacy vs baseline | 🟡 | Ablation: A2 25/26 vs A1 19.5/22, 0 regressions; n=1/task, ceiling-limited |
 | Activation precision/recall | 🟡 | Description-router simulation 24/24 ×2 runs (leakage + single-model caveats); host-native UNVERIFIED |
 | Installer distribution (macOS) | ✅ | `distribution_smoke.py` 9/9: copy install, lock hash, list, duplicate, bad-agent, global, remove |
-| Installer distribution (Linux/Windows) | ✅ | CI run 48745676054: distribution job green on Ubuntu + Windows (+ macOS); validate matrix 3 OS × 3 Pythons green |
-| Cross-platform scripts | ✅ | macOS sweep 48×2, 0 tracebacks; CI matrix (3 OS × 3.10/3.12/3.13) green in run 48745676054 |
+| Installer distribution (Linux/Windows) | ✅ | CI runs 48745676054 (main) and 48753435527 (review branch @0dcd6c8): distribution job green on Ubuntu/macOS/Windows; validate matrix 3 OS × 3 Pythons green |
+| Cross-platform scripts | ✅ | macOS sweep 48×2, 0 tracebacks; CI matrix (3 OS × 3.10/3.12/3.13) green in runs 48745676054 + 48753435527 |
 | Security (secrets/exec/injection) | ✅ | Sweeps clean; fakes never echoed; symlink escape + Stripe pattern + own-regex P0 found **and fixed** in evaluation phase |
 | CI supply-chain hygiene | ✅ | `contents: read`, all actions SHA-pinned, own pipeline auditor exit 0 |
 | Licenses/provenance | ✅ | MIT + THIRD_PARTY_NOTICES; CC-BY-SA material paraphrased only |

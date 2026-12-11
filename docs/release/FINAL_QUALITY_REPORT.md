@@ -4,9 +4,9 @@
 Every locally-fixable defect found this cycle is fixed and tested; the
 remaining conditions are credential/host availability (Claude Code and
 Droid logins, absent CLIs) and upstream CLI behaviour — none silently
-claimed as passing. **Nothing was committed or pushed this cycle** (per
-git controls); the change-set is uncommitted on
-`review/skillbook-quality-audit`.
+claimed as passing. Change-set committed as `0dcd6c8` on
+`review/skillbook-quality-audit` (branch only, `main` untouched) and
+verified by dispatched CI run 48753435527 (12/12 success).
 
 ## Baseline verification (Phase 1)
 
@@ -58,8 +58,8 @@ stands for the committed tree; new scripts are CI-pending until push).
 
 ## Recommended next action
 
-Maintainer approval to commit this cycle's change-set (5 files:
-skill-authoring gate, 2 new scripts, tests, results) and push — CI will
-then cover the new scripts on Linux/Windows. Separately: log in to
-Claude Code/Droid (or provide credentials) and rerun `harness_smoke.py`
-to close R2 fully; install Codex/Gemini CLIs if those rows matter.
+Maintainer review of `0dcd6c8` on `review/skillbook-quality-audit`;
+merge to `main` only on explicit approval (CI via branch dispatch is
+already green). Separately: log in to Claude Code/Droid and rerun
+`harness_smoke.py` to close R2 fully; install Codex/Gemini CLIs if
+those rows matter.
