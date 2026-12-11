@@ -44,9 +44,11 @@ def run_cli(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> su
         # Windows-native argv->command-line conversion.
         command = subprocess.list2cmdline([npx, "-y", SKILLS_CLI, *args])
         return subprocess.run(command, cwd=cwd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
                               timeout=TIMEOUT_S, shell=True, env=full_env)
     return subprocess.run([npx, "-y", SKILLS_CLI, *args], cwd=cwd,
-                          capture_output=True, text=True, timeout=TIMEOUT_S, env=full_env)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=TIMEOUT_S, env=full_env)
 
 
 def check(results: list[dict], name: str, ok: bool, detail: str = "") -> None:
