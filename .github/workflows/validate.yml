@@ -52,7 +52,11 @@ jobs:
 
       - name: Installer discovery smoke (Linux only, pinned CLI)
         if: runner.os == 'Linux'
-        run: set -o pipefail; npx -y skills@1.10.1 add . --list -a opencode 2>&1 | grep -q "Found 50 skills"
+        run: |
+          code=0
+          npx -y skills@1.10.1 add . --list -a opencode > /tmp/skills-list.txt 2>&1 || code=$?
+          cat /tmp/skills-list.txt
+          test "$code" -eq 0 && grep -q "Found 50 skills" /tmp/skills-list.txt
 
   distribution:
     strategy:
