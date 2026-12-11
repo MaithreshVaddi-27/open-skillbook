@@ -22,6 +22,8 @@ without approval). Regression tests were run RED→GREEN where applicable
 `skills update`), not for the catalog release: project installs and the
 re-`add` workaround are verified working.
 
+| D-07 | P2 | `harness_smoke.py` misclassifies billing-blocked hosts as FAIL (exit 1) instead of BLOCKED (exit 2) | Droid now returns `402 No active subscription found / Payment Required` (re-probed this cycle); none of the hard-coded auth markers matched | Auth-marker list predated the billing-block error shape; inline check untested | `scripts/harness_smoke.py`: `AUTH_ERROR_MARKERS` + `is_auth_error()` incl. subscription/payment markers | `test_auth_error_markers_cover_billing_block` | FIXED (Gate-3) |
+
 ## Explicit non-defects (checked, no change made)
 
 - No description rewrites: worst token-Jaccard pair 0.24

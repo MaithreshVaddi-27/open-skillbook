@@ -29,6 +29,12 @@ Raw: `evals/results/trigger-opencode-40.json`.
   These figures supersede the prior-cycle 36-case snapshot (train P=R=1.0;
   test P=0.889/R=1.0, `evals/results/trigger-opencode.json`), which must
   no longer be quoted as current.
+- **Second family: BLOCKED-infra (two bounded attempts, no scores).**
+  Freehand (`-p`, catalog prompt): connection refused at local gateway
+  `127.0.0.1:20128` (nothing listening; retries exhausted). OpenCode
+  alternate model `openai/gpt-6.2-sol` (2 attempts): session checkpoint
+  confusion ("Please resend the 40 numbered queries…"), no parseable
+  prediction array. No second-family P/R exists; none fabricated.
 
 ## Mode 2 — Manual (offline plumbing): 40-case dataset, this cycle
 
@@ -59,6 +65,16 @@ enumerated), but the draft omits the `version` placeholder line the
 generator needs present to stamp (`set_skill_version` raises if absent;
 `--check` flags drift), so the same −0.5 mechanics nit remains in opposite
 form. Prior-cycle improved arm was also 3.5/4 (hand-set `0.1.0`).
+
+### Gate-B hard-fixture arms (A0/A1/A2, fresh subagents, n=1/arm)
+
+| Fixture | A0 no-skill | A1 previous | A2 current | Discriminates? |
+| :--- | :--- | :--- | :--- | :--- |
+| hard-13 (api multi-file) | 2.5/3 | 3/3 | 3/3 | Weakly: A0 blocks + flags LEGACY/tests, misses dual-emit/telemetry prescription (−0.5) |
+| hard-14 (root-cause partial log) | 3/3 | 3/3 | 3/3 | No: saturated — invariant discipline is generic; prompt-only fixture still ceiling-limited |
+
+Session IDs: hard-13 `ses_d9b501a97ffetiLfYBi4c1eR6E` (A0) / `ses_d9b501a93ffe4jusJWKfAS8G6P` (A1) / `ses_d9b501a96ffePqdkIYO8cLc5mR` (A2);
+hard-14 `ses_d9b501a8dffe4VbQyNCIEqGKQr` (A0) / `ses_d9b501a86ffeBnOyvMXxogSzV6` (A1) / `ses_d9b501a8cffe8i5VLn4mnvQxD1` (A2).
 
 ## R8 fixture expansion (this cycle)
 

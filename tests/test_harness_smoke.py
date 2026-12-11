@@ -39,5 +39,14 @@ class InvokedDetectionTests(unittest.TestCase):
         self.assertFalse(mod.invoked_in_output("droid", listing))
 
 
+    def test_auth_error_markers_cover_billing_block(self) -> None:
+        # Regression: Droid 402 "No active subscription" matched no auth marker,
+        # so a billing-blocked host would exit 1 (FAIL) instead of 2 (BLOCKED).
+        self.assertTrue(mod.is_auth_error("Not logged in · Please run /login"))
+        self.assertTrue(mod.is_auth_error(
+            '402 {"detail":"No active subscription found.","status":402,"title":"Payment Required"}'))
+        self.assertFalse(mod.invoked_in_output("droid", "Payment Required"))
+
+
 if __name__ == "__main__":
     unittest.main()

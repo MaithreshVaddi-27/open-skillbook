@@ -110,6 +110,10 @@ pushed `review/skillbook-quality-audit` only; CI run
 **Gate B executed (approved core):** live 40-case OpenCode eval (3 trials,
 4m20s, ~0.55M tokens/trial): test P=0.889/R=1.0, train P=0.909/R=1.0,
 forbidden 0 — `evals/results/trigger-opencode-40.json`; authoring ablation
-re-measure **3.5/4**. Optional second-family run not executed. Remaining
-gates: host logins (Claude/Droid/Freehand smokes), `hard-13`/`hard-14`
-ablation arms, R4 clean-machine probe, D-06 registry re-fetch.
+re-measure **3.5/4**. Gate-3 completion pass: hard-13/hard-14 A0/A1/A2 arms
+run (hard-13 discriminates weakly; hard-14 saturated); second-family
+attempts BLOCKED-infra (Freehand gateway `127.0.0.1:20128` refused;
+alt-model checkpoint failure — no scores fabricated); Droid re-probed as
+billing-blocked 402 with detector fix D-07; registry re-fetch unchanged
+stale; **111/111 tests**. Cannot-complete items: Claude/Droid/Freehand
+activation (login/subscription/gateway), R4 (needs clean machine).

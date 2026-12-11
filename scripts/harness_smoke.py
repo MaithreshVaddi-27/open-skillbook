@@ -85,6 +85,18 @@ def invoked_in_output(host: str, text: str) -> bool:
     return f"{HOST_PROJECT_PATHS[host]}/{SKILL_NAME}" in text
 
 
+AUTH_ERROR_MARKERS = (
+    "not logged in", "please run /login", "authentication failed",
+    "no active subscription", "payment required",
+)
+
+
+def is_auth_error(text: str) -> bool:
+    """True when host output shows missing credentials/subscription (BLOCKED, not FAIL)."""
+    lowered = text.lower()
+    return any(marker in lowered for marker in AUTH_ERROR_MARKERS)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=["opencode", "claude", "droid", "agy"], required=True)
@@ -109,8 +121,8 @@ def main() -> int:
                 try:
                     r = run_cmd(host_argv(args.host, prompt), proj, args.timeout)
                     out = (r.stdout or "") + (r.stderr or "")
-                    if any(marker in out.lower() for marker in ("not logged in", "please run /login", "authentication failed")):
-                        results[label] = {"error": "auth: host not logged in (no credentials in this environment)",
+                    if is_auth_error(out):
+                        results[label] = {"error": "auth: host not logged in / no active subscription (BLOCKED, not FAIL)",
                                           "expect_invoked": expect, "exit": r.returncode}
                         continue
                     invoked = invoked_in_output(args.host, out)

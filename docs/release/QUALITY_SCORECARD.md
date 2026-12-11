@@ -8,7 +8,7 @@ All scores from executions recorded in this audit and the evaluation phase
 | :--- | :--- | :--- |
 | Spec compliance (50/50 skills) | ✅ | `validate_skills.py` exit 0; bodies ≤98/100 lines, descriptions ≤563/600 |
 | Golden-case dataset | ✅ | 67 cases (100% coverage), 40 trigger queries (pos/neg/ambiguous/adversarial incl. multi-file/multi-step); `score_ablation.py` PASS. Live P/R figures still describe the prior 36-case snapshot — see SKILL_ROUTING_EVALUATION.md |
-| Unit tests | ✅ | 110/110 OK post-audit-fix (`python3 -m unittest discover -s tests`); baseline was 104/104 |
+| Unit tests | ✅ | 111/111 OK post-audit-fix (`python3 -m unittest discover -s tests`); baseline was 104/104 |
 | Self-audit cleanliness | ✅ | 28 auditors, 0 findings (`audit_project.py .`) |
 | Manifest/version consistency | ✅ | `generate_manifests.py --check` OK; plugin.json = 50 paths, all on disk |
 | Task efficacy vs baseline | 🟡 | Ablation: A2 25/26 vs A1 19.5/22, 0 regressions; n=1/task, ceiling-limited |
@@ -20,7 +20,7 @@ All scores from executions recorded in this audit and the evaluation phase
 | CI supply-chain hygiene | ✅ | `contents: read`, all actions SHA-pinned, own pipeline auditor exit 0 |
 | Licenses/provenance | ✅ | MIT + THIRD_PARTY_NOTICES; CC-BY-SA material paraphrased only |
 | Documentation accuracy | ✅ | Counts re-derived from disk (50 skills / 44 helpers / 165 refs / 67 golden / 40 trigger); links swept, 0 broken. Test count deliberately omitted here — see Unit tests row (it moves with every fix wave) |
-| Live host activation (10 harnesses) | 🟡 | OpenCode + Antigravity project-scope PASS live (`harness_smoke.py`); Claude/Droid auth-blocked; Codex/Cursor/Gemini/Copilot/Freebuff CLI absent; Freehand CLI present (global discovery proven, activation UNVERIFIED) |
+| Live host activation (10 harnesses) | 🟡 | OpenCode + Antigravity project-scope PASS live (`harness_smoke.py`); Claude auth-blocked; Droid billing-blocked (402, no subscription); Codex/Cursor/Gemini/Copilot/Freebuff CLI absent; Freehand CLI present (global discovery proven, activation UNVERIFIED) |
 | Registry/plugin publishing | 🔴 | skills.sh listing exists but **stale** (52 incl. 3 retired, missing `skill-authoring`; fetched this audit); Codex plugin not packaged (adapters present); Claude plugin manifest valid, marketplace install untested |
 
 ## Totals
