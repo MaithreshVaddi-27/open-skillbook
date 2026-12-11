@@ -26,7 +26,7 @@ class EvalsAndReleaseHygieneTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         payload = json.loads(res.stdout)
-        self.assertEqual(payload["valid_cases"], 65)
+        self.assertEqual(payload["valid_cases"], 67)
         self.assertEqual(payload["errors"], [])
 
     def test_score_ablation_computes_paired_deltas_and_regressions(self) -> None:

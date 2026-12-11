@@ -15,7 +15,7 @@ No `eval`/`exec` in new code. No new dependencies (stdlib only).
 
 - **macOS:** trigger runner live (3 OpenCode trials), harness smokes for
   OpenCode + Antigravity PASS live, Claude/Droid auth-blocked (recorded,
-  not faked), 103/103 tests.
+  not faked), 104/104 tests.
 - **Linux/Windows:** no new local execution; previous cycle's CI run
   48746076460 (12/12 green incl. Windows distribution smoke, which
   exercises the same `list2cmdline`/UTF-8 patterns the new scripts reuse)

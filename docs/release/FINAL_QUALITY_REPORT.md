@@ -1,5 +1,24 @@
 # Final Quality Report — continuous-quality cycle (post-v1.8.0)
 
+## Addendum — Independent full audit (baseline `e49ae33`, supersedes verdict scope)
+
+**Verdict: CONDITIONAL** for the catalog as software (50 skills, runners,
+distribution); **FAIL is not warranted** — no code defect blocks the
+release — but **PASS for full 10-harness support is not warranted** either:
+2 PASS, 2 BLOCKED (auth), 6 UNVERIFIED (incl. Freehand activation). Five
+evidence-backed defects fixed in this wave (tie nondeterminism +
+missing-vote handling, harness-detector false-pass, validator
+negative-scope gap, authoring-gate version note, stale doc counts);
+registry staleness (D-06) documented upstream, not fixed repo-side.
+Post-fix gates: validator 50/50, **110/110 tests**, umbrella 0/28,
+distribution 9/9; Linux/Windows for the fix wave CI-pending until push.
+R8 fixtures expanded (trigger 40, golden 67, multi-file fixture) with live
+re-scoring explicitly pending approval. Detail:
+`INDEPENDENT_FULL_AUDIT.md`, `DEFECT_REGISTER.md`, `SKILL_ROUTING_EVALUATION.md`,
+`CROSS_HARNESS_EVIDENCE.md`, `SECURITY_AND_PORTABILITY_AUDIT.md`.
+
+---
+
 **Verdict: CONDITIONAL (unchanged boundary, stronger evidence).**
 Every locally-fixable defect found this cycle is fixed and tested; the
 remaining conditions are credential/host availability (Claude Code and
@@ -36,7 +55,7 @@ Freebuff, FreeHand.
 ## Evaluation (Phase 4)
 
 Trigger runner as above; prior ablation stands (A2 25/26, 0 regressions).
-New scripts unit-tested (103/103 tests total, +5). Token overhead:
+New scripts unit-tested (104/104 tests total, +5). Token overhead:
 trigger trials ~27–45 s wall each (model-bound, not script-bound);
 harness smokes report per-run token usage in raw host output
 (e.g. agy match run: 75,631 total tokens incl. cache reads).
@@ -44,7 +63,7 @@ harness smokes report per-run token usage in raw host output
 ## Gates at handoff (all executed this cycle)
 
 validator 50/50 · evals 65 PASS · manifests OK · umbrella audit 0/28 ·
-**103/103 tests** · distribution smoke (unchanged script, still 9/9
+**104/104 tests** · distribution smoke (unchanged script, still 9/9
 local logic; not re-run this cycle — CI evidence from run 48746076460
 stands for the committed tree; new scripts are CI-pending until push).
 

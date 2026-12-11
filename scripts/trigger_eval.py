@@ -192,9 +192,21 @@ def score(cases: list[dict], trials: list[dict[str, str | None]]) -> dict:
             # Dataset semantics: positives expect case["skill"]; negatives
             # forbid case["skill"] and expect should_trigger_skill (or null).
             expected = case["skill"] if case.get("should_trigger") else case.get("should_trigger_skill")
-            votes = [t.get(case["id"]) for t in trials]
-            # majority vote across trials (ties -> most frequent; null counts as a vote)
-            predicted = max(set(votes), key=votes.count) if votes else None
+            # only trials that actually predicted this case vote; a missing
+            # prediction is silence, not a null vote
+            votes = [t[case["id"]] for t in trials if case["id"] in t]
+            # majority vote across trials (null counts as a vote); a tie for
+            # first place resolves to null (no clear majority -> no activation)
+            # so results never depend on set iteration order.
+            if votes:
+                counts: dict[str | None, int] = {}
+                for v in votes:
+                    counts[v] = counts.get(v, 0) + 1
+                top = max(counts.values())
+                winners = [v for v, c in counts.items() if c == top]
+                predicted = winners[0] if len(winners) == 1 else None
+            else:
+                predicted = None
             total += 1
             is_correct = predicted == expected
             correct += int(is_correct)

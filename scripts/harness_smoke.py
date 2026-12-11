@@ -70,9 +70,10 @@ def invoked_in_output(host: str, text: str) -> bool:
     """True only with positive evidence a skill tool fired for SKILL_NAME.
 
     opencode/claude stream-json: a single-line event carrying both the skill
-    tool name and this skill's id/name. droid/agy text/json: the skill name
-    appears as an invoked/loaded skill (their transcripts echo loaded skills);
-    a bare mention in prose does not count for the structured hosts.
+    tool name and this skill's id/name. droid/agy text/json: the response must
+    reference the skill at its installed project path (their transcripts echo
+    loaded skills by path); a bare name mention -- e.g. the discovery listing
+    the match prompt asks for first -- does not count as invocation.
     """
     if host in ("opencode", "claude"):
         for line in text.splitlines():
@@ -81,7 +82,7 @@ def invoked_in_output(host: str, text: str) -> bool:
             if is_tool_event and SKILL_NAME in lowered:
                 return True
         return False
-    return SKILL_NAME in text
+    return f"{HOST_PROJECT_PATHS[host]}/{SKILL_NAME}" in text
 
 
 def main() -> int:

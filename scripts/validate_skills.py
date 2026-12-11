@@ -110,6 +110,8 @@ def validate_skill(skill_dir: Path, max_lines: int = 100, expected_version: str 
             errors.append(f"{skill_dir.name}: `description` exceeds 600-char routing target ({len(desc)}); trim mechanisms, keep WHAT+WHEN+Do-not-use")
         if "use when" not in desc.lower():
             errors.append(f"{skill_dir.name}: `description` should state when to trigger (`Use when...`)")
+        if "do not use" not in desc.lower():
+            errors.append(f"{skill_dir.name}: `description` should state negative scope (`Do not use ...`)")
 
     compat = fm.get("compatibility")
     if compat is not None:

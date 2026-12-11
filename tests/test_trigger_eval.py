@@ -75,10 +75,49 @@ class TriggerEvalTests(unittest.TestCase):
         self.assertEqual(tokens["total"], 125)
         self.assertEqual(tokens["cache_read"], 900)
 
+    def test_score_tie_breaks_to_null_deterministically(self) -> None:
+        # A 1-1-1 tie has no majority: prediction must be null regardless of
+        # vote order (regression: set-iteration order made ties PYTHONHASHSEED-dependent).
+        cases = sample_cases()
+        orig = mod.split_of
+        mod.split_of = lambda _id: "test"  # noqa: E731 - test seam
+        try:
+            orders = [
+                [{"pos-01": "b-skill", "neg-01": None, "neg-02": "a-skill"},
+                 {"pos-01": "a-skill", "neg-01": None, "neg-02": "a-skill"},
+                 {"pos-01": None, "neg-01": None, "neg-02": "a-skill"}],
+                [{"pos-01": None, "neg-01": None, "neg-02": "a-skill"},
+                 {"pos-01": "b-skill", "neg-01": None, "neg-02": "a-skill"},
+                 {"pos-01": "a-skill", "neg-01": None, "neg-02": "a-skill"}],
+            ]
+            for trials in orders:
+                per_case = {c["id"]: c for c in mod.score(cases, trials)["test"]["per_case"]}
+                self.assertIsNone(per_case["pos-01"]["predicted"])
+                # clear majority (a-skill x3) unaffected; unanimous null unaffected
+                self.assertEqual(per_case["neg-02"]["predicted"], "a-skill")
+                self.assertIsNone(per_case["neg-01"]["predicted"])
+        finally:
+            mod.split_of = orig
+
+    def test_missing_prediction_does_not_vote_null(self) -> None:
+        # A trial omitting a case must not count as a null vote (regression:
+        # one prediction + one omission tied and resolved to null).
+        cases = sample_cases()
+        orig = mod.split_of
+        mod.split_of = lambda _id: "test"  # noqa: E731 - test seam
+        try:
+            trials = [{"pos-01": "a-skill"}, {"neg-01": "b-skill"}]
+            per_case = {c["id"]: c for c in mod.score(cases, trials)["test"]["per_case"]}
+            self.assertEqual(per_case["pos-01"]["predicted"], "a-skill")
+            self.assertEqual(per_case["neg-01"]["predicted"], "b-skill")
+            self.assertIsNone(per_case["neg-02"]["predicted"])  # never predicted -> null
+        finally:
+            mod.split_of = orig
+
     def test_real_cases_and_catalog_load(self) -> None:
         cases = mod.load_cases()
         catalog = mod.load_catalog()
-        self.assertEqual(len(cases), 36)
+        self.assertEqual(len(cases), 40)
         self.assertEqual(len(catalog), 50)
         names = {name for name, _ in catalog}
         for case in cases:

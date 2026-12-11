@@ -31,7 +31,7 @@ Act as a **Senior Skill Engineer**. Produce skills that trigger precisely, execu
 
 **Completion gate — the change is not done until every item is evidenced, not intended:**
 - [ ] ≥1 positive and ≥1 near-miss-negative case appended to `evals/trigger-cases.jsonl` (plus a golden case in `evals/cases.jsonl` when the skill owns a deterministic task).
-- [ ] `python3 scripts/generate_manifests.py --check` passes; README catalog + `using-skillbook` router rows updated in the same change-set.
+- [ ] `python3 scripts/generate_manifests.py --check` passes; README catalog + `using-skillbook` router rows updated in the same change-set; never hand-set `metadata.version` — leave it to the generator.
 - [ ] Trigger check recorded: `python3 scripts/trigger_eval.py` (opencode) or a manual-mode predictions fixture scored — report precision/recall, not "looks right".
 - [ ] Full gates green: validator, `evals/score_ablation.py`, umbrella audit, unit tests. Skipping any gate = explicitly listed as unverified in the change description, never silent.
 
