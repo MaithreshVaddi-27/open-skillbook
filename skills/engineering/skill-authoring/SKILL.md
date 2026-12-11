@@ -29,6 +29,12 @@ Act as a **Senior Skill Engineer**. Produce skills that trigger precisely, execu
 4. **Validate & exercise:** run `python3 scripts/validate_skills.py` and `skills-ref validate skills/<category>/<skill>` when available; give every script flag-fixture + clean-fixture unit tests; add one positive + one near-miss-negative case to `evals/` (trigger cases in `evals/trigger-cases.jsonl`). Review **every bundled file** as untrusted third-party code before finishing.
 5. **Sync the catalog in the same change-set:** regenerate manifests (`python3 scripts/generate_manifests.py`), update README/router tables and `CHANGELOG.md`; one conventional commit per skill change-set. Merges keep the retired name as a documented alias for one release.
 
+**Completion gate — the change is not done until every item is evidenced, not intended:**
+- [ ] ≥1 positive and ≥1 near-miss-negative case appended to `evals/trigger-cases.jsonl` (plus a golden case in `evals/cases.jsonl` when the skill owns a deterministic task).
+- [ ] `python3 scripts/generate_manifests.py --check` passes; README catalog + `using-skillbook` router rows updated in the same change-set.
+- [ ] Trigger check recorded: `python3 scripts/trigger_eval.py` (opencode) or a manual-mode predictions fixture scored — report precision/recall, not "looks right".
+- [ ] Full gates green: validator, `evals/score_ablation.py`, umbrella audit, unit tests. Skipping any gate = explicitly listed as unverified in the change description, never silent.
+
 ## References
 
 - Read `references/audit-template.md` to report a skill review or new-skill proposal.

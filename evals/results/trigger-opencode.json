@@ -1,0 +1,325 @@
+{
+  "runner": "opencode",
+  "trials": 3,
+  "trial_meta": [
+    {
+      "trial": 1,
+      "duration_ms": 99668,
+      "tokens": {
+        "input": 533462,
+        "output": 584,
+        "reasoning": 5345,
+        "cache_read": 1396,
+        "total": 539391
+      }
+    },
+    {
+      "trial": 2,
+      "duration_ms": 56926,
+      "tokens": {
+        "input": 534360,
+        "output": 584,
+        "reasoning": 6197,
+        "cache_read": 500,
+        "total": 541141
+      }
+    },
+    {
+      "trial": 3,
+      "duration_ms": 84742,
+      "tokens": {
+        "input": 9172,
+        "output": 584,
+        "reasoning": 6407,
+        "cache_read": 525684,
+        "total": 16163
+      }
+    }
+  ],
+  "cases": 36,
+  "catalog_size": 50,
+  "results": {
+    "train": {
+      "tp": 19,
+      "fp": 0,
+      "fn": 0,
+      "correct": 24,
+      "total": 24,
+      "forbidden_activations": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "per_case": [
+        {
+          "id": "neg-01",
+          "expected": "ui-ux-laws",
+          "predicted": "ui-ux-laws",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-03",
+          "expected": "database-and-migration-safety",
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-05",
+          "expected": "frontend-state-and-data-fetching",
+          "predicted": "frontend-state-and-data-fetching",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-07",
+          "expected": "behavioral-test-and-mutation-audit",
+          "predicted": "behavioral-test-and-mutation-audit",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-08",
+          "expected": "root-cause-debugger",
+          "predicted": "root-cause-debugger",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-09",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-10",
+          "expected": "api-and-schema-evolution",
+          "predicted": "api-and-schema-evolution",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-12",
+          "expected": "database-and-migration-safety",
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-13",
+          "expected": "profiling-and-benchmark-rigor",
+          "predicted": "profiling-and-benchmark-rigor",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-14",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-01",
+          "expected": "database-and-migration-safety",
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-05",
+          "expected": "website-launch-readiness",
+          "predicted": "website-launch-readiness",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-07",
+          "expected": "applied-cryptography-and-key-hygiene",
+          "predicted": "applied-cryptography-and-key-hygiene",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-08",
+          "expected": "frontend-state-and-data-fetching",
+          "predicted": "frontend-state-and-data-fetching",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-09",
+          "expected": "rag-and-retrieval-architect",
+          "predicted": "rag-and-retrieval-architect",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-11",
+          "expected": "regex-safety-and-bounded-parsing",
+          "predicted": "regex-safety-and-bounded-parsing",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-12",
+          "expected": "state-machines-and-transition-invariants",
+          "predicted": "state-machines-and-transition-invariants",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-13",
+          "expected": "observability-and-slo-engineering",
+          "predicted": "observability-and-slo-engineering",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-15",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-16",
+          "expected": "database-and-migration-safety",
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-18",
+          "expected": "behavioral-test-and-mutation-audit",
+          "predicted": "behavioral-test-and-mutation-audit",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-19",
+          "expected": "aria-widgets-and-keyboard-a11y",
+          "predicted": "aria-widgets-and-keyboard-a11y",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "amb-01",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "adv-01",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        }
+      ]
+    },
+    "test": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 0,
+      "correct": 11,
+      "total": 12,
+      "forbidden_activations": 1,
+      "precision": 0.8888888888888888,
+      "recall": 1.0,
+      "accuracy": 0.9166666666666666,
+      "per_case": [
+        {
+          "id": "neg-02",
+          "expected": "aria-widgets-and-keyboard-a11y",
+          "predicted": "aria-widgets-and-keyboard-a11y",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-04",
+          "expected": "cicd-and-container-hardening",
+          "predicted": "cicd-and-container-hardening",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-06",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-11",
+          "expected": "interface-craft-and-hig",
+          "predicted": "interface-craft-and-hig",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-02",
+          "expected": "payments-ledger-and-billing-safety",
+          "predicted": "payments-ledger-and-billing-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-03",
+          "expected": "skill-authoring",
+          "predicted": "skill-authoring",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-04",
+          "expected": "resilient-backend-workflows",
+          "predicted": "resilient-backend-workflows",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-06",
+          "expected": "ui-ux-laws",
+          "predicted": "ui-ux-laws",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "pos-10",
+          "expected": "cicd-and-container-hardening",
+          "predicted": "cicd-and-container-hardening",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-17",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "amb-02",
+          "expected": null,
+          "predicted": null,
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "adv-02",
+          "expected": null,
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": false
+        }
+      ]
+    },
+    "consistency": {
+      "train": 1.0,
+      "test": 1.0
+    }
+  }
+}

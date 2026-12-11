@@ -1,6 +1,6 @@
 # Skill Evaluation
 
-[`cases.jsonl`](cases.jsonl) contains 53 prompts and review rubrics covering all 50 skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds near-miss should-not-trigger queries for trigger-accuracy checks. Neither file runs agents or contains model results.
+[`cases.jsonl`](cases.jsonl) contains 65 prompts and review rubrics covering all 50 skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds 36 positive, near-miss, ambiguous, and adversarial queries scored by [`scripts/trigger_eval.py`](../scripts/trigger_eval.py) (model-driven via OpenCode locally; manual-prediction mode for offline scoring). `cases.jsonl` itself runs no agents; trigger results land in [`results/trigger-opencode.json`](results/trigger-opencode.json) when the runner is executed.
 
 ## Catalog check in CI
 
