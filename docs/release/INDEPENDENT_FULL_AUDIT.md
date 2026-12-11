@@ -110,7 +110,7 @@ pushed `review/skillbook-quality-audit` only; CI run
 **Gate B executed (approved core):** live 40-case OpenCode eval (3 trials,
 4m20s, ~0.55M tokens/trial): test P=0.889/R=1.0, train P=0.909/R=1.0,
 forbidden 0 — `evals/results/trigger-opencode-40.json`; authoring ablation
-re-measure **3.5/4**. Gate-3 completion pass: hard-13/hard-14 A0/A1/A2 arms
+re-measure **3.5/4**. Gate-3 completion pass (merged to `main` by fast-forward after maintainer approval; main CI run 48767786651 12/12 on `3c2e2b4`): hard-13/hard-14 A0/A1/A2 arms
 run (hard-13 discriminates weakly; hard-14 saturated); second-family
 attempts BLOCKED-infra (Freehand gateway `127.0.0.1:20128` refused;
 alt-model checkpoint failure — no scores fabricated); Droid re-probed as
