@@ -28,7 +28,7 @@ unmeasured (REMAINING R7). Zero findings ≠ secure — skills state this.
 | :--- | :--- | :--- |
 | macOS (local) | Full gate suite this cycle: validator, 110 tests, umbrella, distribution 9/9 | PASS (this machine: Python 3.12.16, Node v24.22.1) |
 | Linux / Windows (committed tree) | CI runs 48745676054, 48753435527, 48754459857: validate 3 OS × Python 3.10/3.12/3.13 + distribution ×3 OS, all success | PASS for baseline `e49ae33` |
-| Linux / Windows (this fix wave) | New code is stdlib-only, UTF-8/`errors="replace"` decoding, `list2cmdline` pattern reused; unit tests run in the same CI matrix **on push** | **CI-PENDING** — not yet pushed (approval gate). Do not quote as verified |
+| Linux / Windows (this fix wave) | Committed `61008c9`; CI run 48762610795 (https://github.com/MaithreshVaddi-27/open-skillbook/actions/runs/48762610795) 12/12 success incl. 3.10/3.12/3.13 cells | PASS |
 | Python versions | No 3.11+-only APIs found (grep `tomllib`/`ExceptionGroup`/`datetime.UTC`/`StrEnum`: clean); no POSIX-only modules (`pwd`/`fcntl`/`termios`/`os.fork`: clean). `dict[str \| None, int]` annotation is 3.10-safe under `from __future__ import annotations` | Floor 3.10 stands, CI-matrix-backed |
 | Shells / encoding | Windows cp1252 lesson applied: all subprocess decoding UTF-8+replace; `NO_COLOR=1` discovery smoke (ANSI split the asserted phrase) | Learned fixes in CI history (`c7d951c` etc.) |
 | Performance | Validator ~0.15 s; ablation scorer ~0.04 s; manifest check ~0.04 s; tests ~12–14 s; distribution smoke ~7.7 s (npx network-bound); live trigger trials 57–100 s (model-bound, see routing report) | No script-side bottleneck; model/network-bound steps labeled |

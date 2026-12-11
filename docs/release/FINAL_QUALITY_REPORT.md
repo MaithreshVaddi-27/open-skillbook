@@ -11,7 +11,7 @@ missing-vote handling, harness-detector false-pass, validator
 negative-scope gap, authoring-gate version note, stale doc counts);
 registry staleness (D-06) documented upstream, not fixed repo-side.
 Post-fix gates: validator 50/50, **110/110 tests**, umbrella 0/28,
-distribution 9/9; Linux/Windows for the fix wave CI-pending until push.
+distribution 9/9. Committed as `61008c9`; CI run 48762610795 12/12 success (https://github.com/MaithreshVaddi-27/open-skillbook/actions/runs/48762610795). Gate-B live 40-case eval: test P=0.889/R=1.0 (see SKILL_ROUTING_EVALUATION.md).
 R8 fixtures expanded (trigger 40, golden 67, multi-file fixture) with live
 re-scoring explicitly pending approval. Detail:
 `INDEPENDENT_FULL_AUDIT.md`, `DEFECT_REGISTER.md`, `SKILL_ROUTING_EVALUATION.md`,

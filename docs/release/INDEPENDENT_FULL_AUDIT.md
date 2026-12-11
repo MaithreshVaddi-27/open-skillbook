@@ -2,8 +2,8 @@
 
 **Scope:** repository at baseline commit `e49ae3323d8aecc325ac1c515d4fca78fa849da1`
 (branch `review/skillbook-quality-audit`, clean tree at audit start), plus the
-fix wave described below (uncommitted at time of writing; no commit, push, or
-merge performed). Prior commits under review: `0dcd6c8` (trigger runner,
+fix wave described below (committed as `61008c9` and pushed to the review
+branch after Gate-2 approval; no merge performed). Prior commits under review: `0dcd6c8` (trigger runner,
 harness smoke, authoring gate), `e49ae33` (CI-evidence doc record). Prior
 reports were treated as claims and re-executed, not trusted.
 
@@ -71,16 +71,15 @@ CI is the multi-OS evidence, local macOS is one cell.
   Freehand CLI now present with global-discovery evidence but no
   project-scope activation proof. See cross-harness report.
 
-## Fix wave (this audit, uncommitted)
+## Fix wave (this audit; committed `61008c9`)
 
 Six evidence-backed defect fixes (D-01…D-05 code/docs + D-06 documented
 upstream) plus R8 fixture expansion (trigger 36→40, golden 65→67, one
 multi-file fixture). Full register with regression tests:
 `DEFECT_REGISTER.md`. Post-fix gates: validator 50/50, ablation 67 PASS,
 manifests OK, **110/110 tests OK**, umbrella 0/28, workflow audit 0,
-distribution 9/9 (~7.7 s). Linux/Windows cells for the fix wave are
-**CI-pending** until the maintainer approves a push — labeled as such
-everywhere, never claimed green.
+distribution 9/9 (~7.7 s). Linux/Windows cells for the fix wave verified
+in CI run 48762610795 on `61008c9` (12/12 success) after Gate-2 approval.
 
 ## What was NOT done (deliberate)
 
@@ -103,5 +102,14 @@ with `test_missing_prediction_does_not_vote_null`; plus stale scorecard
 rows (FreeHand presence, counts) and reporting-wording corrections.
 Final local gates: validator 50/50, ablation 67 PASS, manifests OK,
 **110/110 tests OK**, umbrella 0/28, workflow audit 0, distribution 9/9.
-Commit/push/CI and all model-driven runs remain behind explicit approval
-gates (see `FINAL_QUALITY_REPORT.md` addendum and `REMAINING_ISSUES.md`).
+
+**Gate A executed (approved):** committed `61008c9d52e2851c6cfcb04ac768a99c9d7ad0b5`,
+pushed `review/skillbook-quality-audit` only; CI run
+[48762610795](https://github.com/MaithreshVaddi-27/open-skillbook/actions/runs/48762610795)
+**12/12 success** (3 OS × Python 3.10/3.12/3.13 + distribution ×3 OS).
+**Gate B executed (approved core):** live 40-case OpenCode eval (3 trials,
+4m20s, ~0.55M tokens/trial): test P=0.889/R=1.0, train P=0.909/R=1.0,
+forbidden 0 — `evals/results/trigger-opencode-40.json`; authoring ablation
+re-measure **3.5/4**. Optional second-family run not executed. Remaining
+gates: host logins (Claude/Droid/Freehand smokes), `hard-13`/`hard-14`
+ablation arms, R4 clean-machine probe, D-06 registry re-fetch.

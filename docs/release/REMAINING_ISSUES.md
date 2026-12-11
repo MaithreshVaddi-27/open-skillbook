@@ -19,7 +19,7 @@ the evaluation/audit phases; nothing here is speculation presented as fact.
 | R5 | `npx skills update` stalls on local-path installs — **reproduced with `GIT_TERMINAL_PROMPT=0` + closed stdin (45 s timeout at banner)**, upstream CLI defect | Workaround (re-`add` + lock-hash check) documented. Registry installs untested for this hang |
 | R6 | ~~`preflight_probe.py` DNS-rebinding residual~~ **FIXED** | Connections now dial the validated IP with original hostname preserved for Host/SNI (HTTP, HTTPS, TLS probe); regression test flips DNS answers public→private and asserts no connect to the private IP. Live-verified against example.com (HTTP 200, TLSv1.3). |
 | R7 | Auditor precision/recall on real-world repos unmeasured | 44 scripts verified on fixtures/sweeps only; zero findings ≠ secure (stated in skills) |
-| R8 | Ablation evidence is n=1/task, same model family, ceiling-limited — **fixtures expanded this audit, live runs pending** | Trigger 36→40 + golden 65→67 (`hard-13`/`hard-14` + `tests/fixtures/api-v2/` multi-file); live scores still describe the 36-case snapshot | Approve live re-runs: `python3 scripts/trigger_eval.py --runner opencode --trials 3` + multi-arm ablation on new fixtures; add a second-family predictions file (manual mode) |
+| R8 | Ablation evidence is n=1/task, same model family, ceiling-limited — **fixtures expanded this audit, live runs pending** | Trigger 36→40 + golden 65→67 (`hard-13`/`hard-14` + `tests/fixtures/api-v2/` multi-file); 40-case live run done (test P=0.889/R=1.0, `trigger-opencode-40.json`); `hard-13`/`hard-14` A0/A1/A2 arms still unrun | Run multi-arm ablation on new hard fixtures; add a second-family predictions file (manual mode) |
 
 ## P2 — improvements worth doing next
 
@@ -32,7 +32,7 @@ the evaluation/audit phases; nothing here is speculation presented as fact.
 | R13 | Unify input-specific script interfaces | 7 helpers need bespoke args (documented wart from the sweep); a `--repo` default would cut misuse |
 | R14 | ~~Harder ablation fixtures~~ **fixtures added, arms unrun** | `hard-13` (misleading PR text vs code vs shipped client, `tests/fixtures/api-v2/`), `hard-14` (partial log); trigger multi-file cases `pos-14`/`neg-20`. See R8 | Run A0/A1/A2 arms on the new fixtures to rank top-end quality |
 | R15 | `restart` note: Codex/Cursor may need host restart after install | Vendor docs say Codex auto-detects but restart if missing; docs already hint reload paths per host |
-| R16 | ~~`skill-authoring` gate nit~~ **FIXED (uncommitted)** | Gate bullet now reads "never hand-set `metadata.version` — leave it to the generator"; validator/manifest green. Ablation re-measure (4/4?) pending approval — not claimed | Re-run authoring ablation arm when live runs approved |
+| R16 | ~~`skill-authoring` gate nit~~ **FIXED (uncommitted)** | Gate bullet now reads "never hand-set `metadata.version` — leave it to the generator"; Gate-B re-measure 3.5/4 (behavior fixed; draft omits version placeholder line the generator needs to stamp) | Specify placeholder mechanics in gate/generator (insert-if-absent) next authoring pass |
 
 ## Explicitly not issues
 

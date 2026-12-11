@@ -3,27 +3,32 @@
 Modes are kept strictly separate. **Manual plumbing numbers are never
 evidence**; they only prove the scorer arithmetic.
 
-## Mode 1 — Model-driven (live): prior-cycle 36-case snapshot (stands)
+## Mode 1 — Model-driven (live): 40-case set, Gate-B run (current)
 
 Runner: `scripts/trigger_eval.py` (OpenCode headless, 3 trials, catalog =
-name+description only). Raw: `evals/results/trigger-opencode.json`.
+name+description only), approved and executed after commit `61008c9`.
+Raw: `evals/results/trigger-opencode-40.json`.
 
 | Split | Cases | Precision | Recall | Accuracy | Forbidden | Consistency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| train | 24 | 1.000 | 1.000 | 1.000 | 0 | 1.0 |
-| test | 12 | **0.889** | 1.000 | 0.917 | 1 | 1.0 |
+| train | 27 | 0.909 | 1.000 | 0.926 | 0 | 0.889 |
+| test | 13 | **0.889** | 1.000 | 0.923 | 0 | 0.923 |
 
-- Sole miss: `adv-02` (multi-intent: migration lock + button redesign)
-  predicted primary-intent skill instead of expected null — genuine spec
-  ambiguity (null vs primary-intent), kept as measured evidence, exit 1 at
-  the 0.9 threshold. Not tuned away.
-- Latency/cost (measured): 57–100 s wall per trial; ~0.54M input tokens on
-  trials 1–2 (host session overhead dominates; output ~0.6k tokens), trial 3
-  mostly cache reads. Script-side overhead is negligible (validator-class
-  work runs in <0.2 s); cost is model-bound.
-- **Scope limit:** these figures describe the 36-case dataset as scored in
-  the prior cycle. The dataset is now 40 cases (below); figures must not be
-  quoted for the 40-case set until re-run.
+- Misses (all expected-null over-triggers; new fixtures discriminated as
+  intended): train `neg-20` (multi-intent multifile) → `technical-review-and-adr-craft`,
+  `amb-03` (vague multi-step) → `root-cause-debugger`; test `adv-02`
+  (multi-intent) → `using-skillbook`. Prior cycle the same `adv-02` miss
+  predicted `database-and-migration-safety` — same expected-null class,
+  run variance. New cases `pos-14`/`adv-03` scored correctly; forbidden
+  activations 0 in both splits. Exit 1 at the 0.9 precision threshold —
+  kept as measured evidence, not tuned away.
+- Latency/cost (measured): 71–99 s wall per trial (4m20s total script
+  wall); 544k–550k total tokens per trial (input ~534k dominates; output
+  ~0.6k). Script-side overhead negligible; cost is model-bound.
+- **Scope limit:** OpenCode default model only, author-shared queries.
+  These figures supersede the prior-cycle 36-case snapshot (train P=R=1.0;
+  test P=0.889/R=1.0, `evals/results/trigger-opencode.json`), which must
+  no longer be quoted as current.
 
 ## Mode 2 — Manual (offline plumbing): 40-case dataset, this cycle
 
@@ -47,8 +52,13 @@ into Mode 1 numbers.
 
 A0 no-skill 24/26 · A1 previous 19.5/22 · A2 upgraded 25/26, 0 regressions
 (`docs/evaluation/ABLATION_RESULTS.md`). Ceiling: 4 of 6 tasks saturate all
-arms. `skill-authoring` improved-arm re-measure 3.5/4 (prior cycle); D-04
-gate text added this cycle — re-measure pending approval, not claimed.
+arms. `skill-authoring` Gate-B re-measure (post-D-04, fresh subagent arm,
+skill file only): **3.5/4** — behavior changed (draft explicitly refuses to
+hand-set `metadata.version` three times; eval/manifest/sync steps fully
+enumerated), but the draft omits the `version` placeholder line the
+generator needs present to stamp (`set_skill_version` raises if absent;
+`--check` flags drift), so the same −0.5 mechanics nit remains in opposite
+form. Prior-cycle improved arm was also 3.5/4 (hand-set `0.1.0`).
 
 ## R8 fixture expansion (this cycle)
 
@@ -61,9 +71,9 @@ gate text added this cycle — re-measure pending approval, not claimed.
   `tests/fixtures/api-v2/{pr_description.md,orders.js,mobile_client.js}`;
   `hard-14` (root-cause-debugger; truncated log, must not fabricate frames).
   `python3 evals/score_ablation.py` → PASS 67 cases, 100% coverage.
-- **Not done:** live multi-arm ablation runs and second-model-family
-  routing (needs `trigger_eval --runner opencode` 3-trial re-run ~3–5 min
-  wall + ~1.6M tokens, or a Freehand/manual second-family predictions
+- **Done (Gate B):** live 40-case trigger re-run above; authoring ablation
+  re-measure above. **Not done:** A0/A1/A2 arms on `hard-13`/`hard-14`
+  fixtures and second-model-family routing (Freehand/manual predictions
   file). Exact commands in `REMAINING_ISSUES.md` R8. No results fabricated.
 
 ## Ecosystem audit (all 50 skills)

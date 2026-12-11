@@ -12,7 +12,7 @@ All scores from executions recorded in this audit and the evaluation phase
 | Self-audit cleanliness | ✅ | 28 auditors, 0 findings (`audit_project.py .`) |
 | Manifest/version consistency | ✅ | `generate_manifests.py --check` OK; plugin.json = 50 paths, all on disk |
 | Task efficacy vs baseline | 🟡 | Ablation: A2 25/26 vs A1 19.5/22, 0 regressions; n=1/task, ceiling-limited |
-| Activation precision/recall | 🟡 | Description-router simulation 24/24 ×2 runs (leakage + single-model caveats); host-native UNVERIFIED |
+| Activation precision/recall | 🟡 | Live OpenCode 40-case (3 trials): test P=0.889/R=1.0, train P=0.909/R=1.0 (single-family + author-shared caveats); host-native UNVERIFIED |
 | Installer distribution (macOS) | ✅ | `distribution_smoke.py` 9/9: copy install, lock hash, list, duplicate, bad-agent, global, remove |
 | Installer distribution (Linux/Windows) | ✅ | CI runs 48745676054 (main) and 48753435527 (review branch @0dcd6c8): distribution job green on Ubuntu/macOS/Windows; validate matrix 3 OS × 3 Pythons green |
 | Cross-platform scripts | ✅ | macOS sweep 48×2, 0 tracebacks; CI matrix (3 OS × 3.10/3.12/3.13) green in runs 48745676054 + 48753435527 |
