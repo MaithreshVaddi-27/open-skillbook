@@ -59,3 +59,9 @@ macOS: proven for this working tree (98 tests + sweep green). Linux/Windows/Pyth
 `.github/workflows/validate.yml` (3 OS × 3.10/3.12/3.13 + pinned installer smoke), and
 claiming those cells green before that run would be fabrication. First push after commit
 is the acceptance test; any red cell blocks a “cross-platform” claim in release notes.
+
+**Addendum (2026-12-11, post-commit):** acceptance test ran — GitHub Actions run
+48745676054 on `main` finished 12/12 jobs success (validate matrix + distribution
+job on Ubuntu/macOS/Windows). Linux/Windows/Python-3.10/3.13 cells are therefore
+now CI-proven for this tree; interactive-shell behaviour on user machines remains
+covered by the documented fallbacks, not by CI.

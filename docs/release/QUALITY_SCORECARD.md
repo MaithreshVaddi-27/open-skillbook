@@ -14,8 +14,8 @@ All scores from executions recorded in this audit and the evaluation phase
 | Task efficacy vs baseline | 🟡 | Ablation: A2 25/26 vs A1 19.5/22, 0 regressions; n=1/task, ceiling-limited |
 | Activation precision/recall | 🟡 | Description-router simulation 24/24 ×2 runs (leakage + single-model caveats); host-native UNVERIFIED |
 | Installer distribution (macOS) | ✅ | `distribution_smoke.py` 9/9: copy install, lock hash, list, duplicate, bad-agent, global, remove |
-| Installer distribution (Linux/Windows) | 🔴 | CI job configured (3 OS), never run on this tree — UNVERIFIED |
-| Cross-platform scripts | 🟡 | macOS sweep 48 entrypoints ×2, 0 tracebacks; 3.10/3.13 + Linux/Windows pending CI |
+| Installer distribution (Linux/Windows) | ✅ | CI run 48745676054: distribution job green on Ubuntu + Windows (+ macOS); validate matrix 3 OS × 3 Pythons green |
+| Cross-platform scripts | ✅ | macOS sweep 48×2, 0 tracebacks; CI matrix (3 OS × 3.10/3.12/3.13) green in run 48745676054 |
 | Security (secrets/exec/injection) | ✅ | Sweeps clean; fakes never echoed; symlink escape + Stripe pattern + own-regex P0 found **and fixed** in evaluation phase |
 | CI supply-chain hygiene | ✅ | `contents: read`, all actions SHA-pinned, own pipeline auditor exit 0 |
 | Licenses/provenance | ✅ | MIT + THIRD_PARTY_NOTICES; CC-BY-SA material paraphrased only |
@@ -25,9 +25,9 @@ All scores from executions recorded in this audit and the evaluation phase
 
 ## Totals
 
-- **Proven:** 9 dimensions · **Partially proven:** 3 · **Unproven:** 3
-- **Known defects open:** 0 code defects; 3 release gates (R1–R3 in
-  REMAINING_ISSUES.md) are evidence/human-decision items, not failures.
-- **Overall verdict: CONDITIONAL** — releasable as v1.8.0 on the committed
-  tree once the first CI run (incl. distribution job ×3 OS) is green;
-  in-host activation claims stay UNVERIFIED until smoked per harness.
+- **Proven:** 11 dimensions · **Partially proven:** 2 · **Unproven:** 2
+- **Known defects open:** 0 code defects. R1 (CI) and R3 (commit) closed
+  2026-12-11; remaining gate is R2 (in-host activation smokes).
+- **Overall verdict: CONDITIONAL** — v1.8.0 is committed, pushed, and
+  CI-green on all three OSes; in-host activation claims stay UNVERIFIED
+  until smoked per harness.

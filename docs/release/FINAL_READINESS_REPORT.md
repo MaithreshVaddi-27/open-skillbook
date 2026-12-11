@@ -80,16 +80,18 @@ claim corrected to match the tree, evaluation test counts 96 → 97.
 
 ## 5. Conditions for PASS
 
-1. **First CI run on the committed tree must be green** — especially the
-   new `distribution` job on Linux and Windows and the 3.10/3.13 cells.
-   Until then those platforms are *configured, not proven* (honestly
-   labeled UNVERIFIED in `docs/evaluation/PORTABILITY_TEST_REPORT.md`).
+1. ~~**First CI run on the committed tree must be green**~~ **MET** —
+   run 48745676054 (2026-12-11): 12/12 jobs success across
+   Ubuntu/macOS/Windows × Python 3.10/3.12/3.13 plus the distribution
+   job on all three OSes. Three real CI-only defects were found and
+   fixed on the way (stderr-discarded smoke pipe, ANSI-split grep
+   phrase, cp1252 decoding crash, runner Node < CLI engine floor).
 2. **One in-host smoke per harness** before claiming live activation for
    it (procedure in `docs/distribution/HARNESS_SUPPORT_MATRIX.md`).
    Installer-level verification is complete; host-level is not.
-3. **Human commit decision:** the tree mixes the user's pre-existing WIP
-   with the v1.8.0 wave; splitting/reviewing that diff is the maintainer's
-   call at commit time. This audit did not commit anything.
+3. ~~**Human commit decision**~~ **DONE** — maintainer approved commit/push;
+   tree landed as `65256a2` + CI fixes through `c7d951c` on `main` and
+   `review/skillbook-quality-audit`.
 
 ## 6. What "production-ready" means here
 

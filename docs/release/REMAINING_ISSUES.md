@@ -7,7 +7,7 @@ the evaluation/audit phases; nothing here is speculation presented as fact.
 
 | # | Issue | Evidence | Owner action |
 | :--- | :--- | :--- | :--- |
-| R1 | Linux/Windows + Python 3.10/3.13 CI cells never executed | Tree uncommitted; no CI run exists. Local Windows execution unavailable (no host; Docker daemon was down for Linux) | Push/commit, watch `validate` matrix + `distribution` job; fix any red cell before release notes claim cross-platform |
+| R1 | ~~Linux/Windows + Python 3.10/3.13 CI cells never executed~~ **FIXED** | Run 48745676054 on `main`: 12/12 jobs success (validate 3 OS × 3.10/3.12/3.13 + distribution ×3 OS), after fixing stderr/ANSI/Node-version/cp1252 failures the first runs exposed. Local-only gaps (interactive shells) remain untested by definition. | — |
 | R2 | Live in-host activation unproven for every harness | Installer-verified placements only; no `claude`/`codex`/`droid`/`agy` session driven against an installed copy | Run the 5-step in-host smoke per harness (matrix doc); record host versions |
 | R3 | Working tree mixes pre-existing user WIP with the v1.8.0 wave (195 status entries, 120 files changed) | `git status`/`git diff --stat` at audit time | Maintainer reviews/splits the diff at commit; nothing here is auto-committable |
 

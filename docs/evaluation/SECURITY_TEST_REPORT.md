@@ -58,3 +58,8 @@ not a real credential. Results are reproducible from the descriptions here.
 No critical unfixed security failures remain in the tested surfaces. F1 was the only
 High finding and is fixed with re-verification. Residual risks above are documented,
 bounded, and tracked — none is silently claimed as PASS.
+
+**Post-release addendum (2026-12-11):** the DNS-rebinding residual listed under
+"Known limitations" is now fixed — probes dial the validated IP with the original
+hostname preserved for Host/SNI, covered by a regression test and live-verified
+(HTTP 200 / TLSv1.3 against example.com). See docs/release/REMAINING_ISSUES.md R6.
