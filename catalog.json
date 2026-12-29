@@ -32,13 +32,15 @@
         "realtime-streaming-and-ws",
         "payments-ledger-and-billing-safety",
         "observability-and-slo-engineering",
-        "feature-flags-and-experimentation"
+        "feature-flags-and-experimentation",
+        "lockfree-memory-ordering-and-deadlock-proofs"
       ]
     },
     "security": {
       "description": "Application security, cryptography, differential PR/lockfile forensics, CI/CD, and cloud/IaC hardening.",
       "skills": [
         "auth-session-and-rbac-architect",
+        "protocol-state-confusion-and-auth-proofs",
         "applied-cryptography-and-key-hygiene",
         "differential-security-and-supply-chain-forensics",
         "file-uploads-and-storage-safety",
@@ -56,6 +58,7 @@
         "llm-eval-and-structured-outputs",
         "eval-statistics-and-bias-calibration",
         "agent-context-and-tool-design",
+        "ml-training-dynamics-and-silent-divergence",
         "skill-authoring"
       ]
     },
@@ -79,7 +82,8 @@
     "sci-comp": {
       "description": "IEEE-754 floating-point conditioning, scientific computing, RNG isolation, and unit invariants.",
       "skills": [
-        "numerical-stability-and-scientific-computing"
+        "numerical-stability-and-scientific-computing",
+        "scientific-solver-verification-and-uq"
       ]
     },
     "ops-editorial": {

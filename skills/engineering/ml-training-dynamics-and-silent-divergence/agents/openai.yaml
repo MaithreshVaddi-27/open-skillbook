@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ml Training Dynamics And Silent Divergence"
+  short_description: "Diagnose silent ML/PyTorch training bugs including NaN onset, loss spikes, grad-norm saturation, train/val divergence..."

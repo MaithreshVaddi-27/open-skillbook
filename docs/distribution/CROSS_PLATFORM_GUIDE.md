@@ -7,9 +7,9 @@ Open Skillbook — and what is actually proven where.
 
 | Claim | macOS | Linux | Windows |
 | :--- | :--- | :--- | :--- |
-| `npx skills@1.10.1` discovery (`add . --list`) | ✅ executed (50 skills on v1.8.0; 55 pending push) | ✅ v1.8.0 CI green (12/12, runs `48745676054`–`48767786651`); 55-skill commit pending CI | — (discovery smoke runs on Linux in CI) |
+| `npx skills@1.10.1` discovery (`add . --list`) | ✅ executed (50 skills on v1.8.0; 59 pending push) | ✅ v1.8.0 CI green (12/12, runs `48745676054`–`48767786651`); 59-skill commit pending CI | — (discovery smoke runs on Linux in CI) |
 | Installer smoke (`scripts/distribution_smoke.py`) | ✅ 9/9 checks | ✅ v1.8.0 CI green | ✅ v1.8.0 CI green |
-| Python stdlib helpers (49 skill scripts + 7 repo scripts) | ✅ unit tests + self-audit clean (see local run) | ✅ v1.8.0 CI matrix (3.10/3.12/3.13) green; Phases 1–3 pending CI | ✅ v1.8.0 CI matrix green; Phases 1–3 pending CI |
+| Python stdlib helpers (53 skill scripts + 8 repo scripts) | ✅ unit tests + self-audit clean (see local run) | ✅ v1.8.0 CI matrix (3.10/3.12/3.13) green; Phases 1–5 pending CI | ✅ v1.8.0 CI matrix green; Phases 1–5 pending CI |
 | Live host activation | OpenCode + `agy` project-scope PASS (`root-cause-debugger` only); Claude/Droid BLOCKED | UNVERIFIED | UNVERIFIED |
 
 The CI workflow (`.github/workflows/validate.yml`) runs validation, lexical trigger coverage, verifier fixtures, manifest drift checks, umbrella self-audit, CI/Docker audit, and unit tests on Ubuntu/macOS/Windows × Python 3.10/3.12/3.13, plus the `npx skills@1.10.1` distribution smoke on all three OSes.

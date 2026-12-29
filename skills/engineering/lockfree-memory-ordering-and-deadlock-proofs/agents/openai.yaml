@@ -1,0 +1,3 @@
+interface:
+  display_name: "Lockfree Memory Ordering And Deadlock Proofs"
+  short_description: "Prove lock-order deadlock cycles, atomic memory-ordering bugs (Relaxed publish, missing release/acquire, ABA CAS), an..."

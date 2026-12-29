@@ -48,6 +48,7 @@ metadata:
 | **CSV/NDJSON imports, bulk exports, HTTP downloads** | `streaming-etl-and-memory-bounds` (`backend`) | Constant-RAM chunks, `stream=True`, poison isolation (`audit_streaming_io.py`) |
 | **Live SEV outages, SRE runbooks, postmortems** | `incident-postmortem-and-runbooks` (`backend`) | Mitigate first, blameless guardrails (`audit_postmortem.py`) |
 | **Login, OAuth2 PKCE, JWT, cookies, multi-tenant RBAC** | `auth-session-and-rbac-architect` (`security`) | Refresh family rotation, tenant isolation (`audit_auth.py`) |
+| **OAuth2 mix-up, WebAuthn replay, SAML XSW, JWT `jku`/`kid`** | `protocol-state-confusion-and-auth-proofs` (`security`) | Trace binding checks & DOM XSW scan (`check_protocol_trace.py`) |
 | **File uploads, archives, SVGs, presigned storage** | `file-uploads-and-storage-safety` (`security`) | Magic bytes, Zip Slip, pixel caps (`audit_upload_paths.py`) |
 | **Prompts, MCP tools, RAG injection, output sinks** | `ai-agent-and-llm-security` (`security`) | Server tool authZ, XSS/shell caps (`audit_agent_surface.py`) |
 | **GitHub Actions, lockfiles, OIDC, Dockerfiles** | `cicd-and-container-hardening` (`security`) | Pwn-Request, SHA pins, non-root (`audit_pipeline_and_docker.py`) |
@@ -73,6 +74,9 @@ metadata:
 | **Playwright/Cypress/Selenium browser E2E suites** | `e2e-and-browser-testing` (`engineering`) | Semantic locators, no sleeps, worker isolation (`audit_e2e.py`) |
 | **CLI tools, stdout/stderr pipes, `--json`, exit codes** | `cli-and-sdk-ergonomics` (`engineering`) | CI non-TTY safety, `NO_COLOR`, exits (`audit_cli_ergonomics.py`) |
 | **Slow loops, async event-loop blocks, OOMs** | `performance-and-concurrency-laws` (`engineering`) | Bounded fan-out, AST blocking check (`audit_perf_hazards.py`) |
+| **Mutex deadlock cycles, atomic orderings, CAS ABA, Go `defer` locks** | `lockfree-memory-ordering-and-deadlock-proofs` (`engineering`) | Tarjan SCC, litmus ordering & src audit (`check_lock_graph.py`) |
+| **PyTorch NaN onset, loss spikes, `zero_grad`, `bf16`, DDP scaling** | `ml-training-dynamics-and-silent-divergence` (`engineering`) | Curve forensics & zero-PyTorch AST audit (`audit_training_logs.py`) |
+| **PDE/ODE order, GCI, CFL/Fourier, stiffness, SI dimensions** | `scientific-solver-verification-and-uq` (`engineering`) | Richardson/GCI, stability & Fraction dims (`verify_convergence.py`) |
 | **Timezones, DST, Unicode, CSV, zero/falsy bugs** | `data-correctness-and-invariants` (`engineering`) | UTC vs `(wall_time, IANA)`, UTF-8 (`check_data_hazards.py`) |
 | **Bloated READMEs, narrator comments, template slop** | `zero-slop` (`engineering`) | Remove unsupported claims and redundant prose (`check_craft.py`) |
 | **Final pre-done or pre-PR verification check** | `change-verification-gate` (`engineering`) | Snapshot-matched evidence: `PASS`, `FAIL`, `BLOCKED`, or `CONDITIONAL` |

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Scientific Solver Verification And Uq"
+  short_description: "Verify ODE/PDE solvers for convergence order, Grid Convergence Index (GCI), CFL/Fourier stability, stiffness ratio, s..."
