@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Uses file inspection and the project's test runner. Optional static linter uses Python 3.10+ standard library."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Behavioral Test & Mutation Audit

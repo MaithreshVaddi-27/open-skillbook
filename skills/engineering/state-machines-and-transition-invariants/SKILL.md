@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. State-table design and concurrency reviews require only file reading. Optional transition-graph and boolean-soup checking uses Python 3.10+ stdlib via scripts/audit_state_machines.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # State Machines & Transition Invariants

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core architecture and audit workflows require only file reading and text search. Optional deterministic retrieval-eval and chunk hygiene checks use Python 3.10+ stdlib via scripts/eval_retrieval.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # RAG & Retrieval Architecture

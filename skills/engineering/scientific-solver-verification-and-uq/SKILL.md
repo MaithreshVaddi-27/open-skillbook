@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core solver-verification methodology requires only file reading. Optional exact rational dimensional checks, convergence order, GCI, CFL/diffusion stability, and stiffness checks use Python 3.10+ stdlib via scripts/verify_convergence.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Scientific Solver Verification & UQ

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Uses file reading, text search, supplied logs, and existing project commands when authorized."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Root-Cause Debugger

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Streaming pipeline architecture and batch error-isolation audits require only file reading. Optional AST/static detection of full-file RAM materialization uses Python 3.10+ stdlib via scripts/audit_streaming_io.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Streaming ETL & Memory Bounds

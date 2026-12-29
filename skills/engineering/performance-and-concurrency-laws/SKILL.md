@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core concurrency and bottleneck analysis require only file reading and text search. Optional static AST/regex hazard scanning (blocking sync I/O inside async functions, unbounded Promise.all) uses Python 3.10+ stdlib via scripts/audit_perf_hazards.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Performance & Concurrency Laws

@@ -24,6 +24,20 @@ except ImportError:
     yaml = None
 
 
+def _unquote_yaml_scalar(val: str) -> str:
+    val = val.strip()
+    if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+        inner = val[1:-1]
+        return inner.replace('\\"', '"').replace("\\\\", "\\").replace("\\n", "\n")
+    if len(val) >= 2 and val[0] == "'" and val[-1] == "'":
+        return val[1:-1].replace("''", "'")
+    # Strip trailing inline YAML comment outside quotes
+    comment_pos = val.find(" #")
+    if comment_pos != -1:
+        val = val[:comment_pos].rstrip()
+    return val
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     """Parse YAML frontmatter using PyYAML when installed, or strict stdlib fallback."""
     normalized = text.replace("\r\n", "\n")
@@ -41,26 +55,38 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
         return loaded, body
 
     fm: dict[str, Any] = {}
+    lines = fm_text.splitlines()
+    i = 0
     current_map: str | None = None
-    for line in fm_text.splitlines():
+    while i < len(lines):
+        line = lines[i]
+        i += 1
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if line.startswith(("  ", "\t")) and current_map is not None:
             if ":" not in line:
                 raise ValueError(f"Malformed nested YAML line: {line}")
             k, v = line.strip().split(":", 1)
-            fm[current_map][k.strip()] = v.strip().strip("\"'")
+            fm[current_map][k.strip()] = _unquote_yaml_scalar(v)
             continue
         if ":" not in line:
             raise ValueError(f"Malformed frontmatter line: {line}")
         key, val = line.split(":", 1)
         key = key.strip()
-        val = val.strip()
-        if not val:
+        val_stripped = val.strip()
+        if val_stripped in (">", "|", ">-", "|-"):
+            block_lines: list[str] = []
+            while i < len(lines) and (not lines[i].strip() or lines[i].startswith((" ", "\t"))):
+                block_lines.append(lines[i].strip())
+                i += 1
+            joiner = "\n" if val_stripped.startswith("|") else " "
+            fm[key] = joiner.join(part for part in block_lines if part).strip()
+            current_map = None
+        elif not val_stripped:
             fm[key] = {}
             current_map = key
         else:
-            fm[key] = val.strip("\"'")
+            fm[key] = _unquote_yaml_scalar(val_stripped)
             current_map = None
     return fm, body
 
@@ -242,6 +268,71 @@ def validate_plugin_manifest(skill_dirs: list[Path]) -> list[str]:
     return errors
 
 
+def validate_catalog_sync(skill_dirs: list[Path], root: Path | None = None) -> list[str]:
+    """Verify catalog.json packs cover every skill once and auditor_modes accounts for every script."""
+    repo_root = root or ROOT
+    cat_path = repo_root / "catalog.json"
+    if not cat_path.is_file():
+        return []
+    errors: list[str] = []
+    try:
+        cat = json.loads(cat_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"catalog.json: Invalid JSON ({exc})"]
+
+    skill_names = {d.name for d in skill_dirs}
+    seen_in_packs: dict[str, str] = {}
+    packs = cat.get("packs")
+    if not isinstance(packs, dict):
+        errors.append("catalog.json: `packs` must be an object")
+    else:
+        for pack_name, pack in packs.items():
+            items = pack.get("skills") if isinstance(pack, dict) else None
+            if not isinstance(items, list):
+                errors.append(f"catalog.json: pack `{pack_name}` missing `skills` list")
+                continue
+            for sk in items:
+                if sk in seen_in_packs:
+                    errors.append(f"catalog.json: skill `{sk}` duplicated in packs `{seen_in_packs[sk]}` and `{pack_name}`")
+                seen_in_packs[sk] = pack_name
+        for missing in sorted(skill_names - set(seen_in_packs)):
+            errors.append(f"catalog.json: skill `{missing}` missing from all role packs")
+        for extra in sorted(set(seen_in_packs) - skill_names):
+            errors.append(f"catalog.json: pack references unknown skill `{extra}`")
+
+    modes = cat.get("auditor_modes")
+    if not isinstance(modes, dict):
+        return errors
+    auto_scan = set(modes.get("auto_scan", []))
+    targeted_cli = set(modes.get("targeted_cli", []))
+    overlap = sorted(auto_scan & targeted_cli)
+    for p in overlap:
+        errors.append(f"catalog.json: script `{p}` listed in both auto_scan and targeted_cli")
+
+    all_scripts = {
+        p.relative_to(repo_root).as_posix()
+        for p in (repo_root / "skills").glob("*/*/scripts/*.py")
+        if p.is_file()
+    }
+    for unaccounted in sorted(all_scripts - auto_scan - targeted_cli):
+        errors.append(f"catalog.json: script `{unaccounted}` missing from auditor_modes (auto_scan or targeted_cli)")
+    for missing_file in sorted((auto_scan | targeted_cli) - all_scripts):
+        errors.append(f"catalog.json: auditor_modes references missing script `{missing_file}`")
+
+    ap_path = repo_root / "scripts" / "audit_project.py"
+    if ap_path.is_file():
+        ap_text = ap_path.read_text(encoding="utf-8")
+        registered = {
+            f"skills/{c}/{sk}/scripts/{sc}"
+            for _aid, c, sk, sc in re.findall(r'add\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"', ap_text)
+        }
+        for p in sorted(registered - auto_scan):
+            errors.append(f"catalog.json: audit_project.py registers `{p}` but auto_scan omits it")
+        for p in sorted(auto_scan - registered):
+            errors.append(f"catalog.json: auto_scan lists `{p}` but audit_project.py does not register it")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate all skills under skills/ against Agent Skills rules.")
     parser.add_argument("--max-lines", type=int, default=250, help="Hard max SKILL.md lines (default: 250; target advisory: 150).")
@@ -275,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"PASS: {sdir.relative_to(SKILLS_DIR).as_posix()}{note}")
 
     all_errors.extend(validate_plugin_manifest(skill_dirs))
+    all_errors.extend(validate_catalog_sync(skill_dirs))
 
     if all_errors:
         for err in all_errors:

@@ -26,10 +26,10 @@ format, the spec wins and this standard is amended. Applies to every skill under
 name: skill-name
 description: "Imperative WHAT + WHEN + Do not use …"   # ≤600 target, ≤1024 hard
 license: MIT
-compatibility: "Requires Python 3.12+ (stdlib only) for optional scripts/audit_x.py; core audit needs only file reading."  # top-level, ≤500
+compatibility: "Requires Python 3.10+ (stdlib only) for optional scripts/audit_x.py; core audit needs only file reading."  # top-level, ≤500
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"        # generated from release version — never hand-edited
+  version: "1.9.0"        # generated from release version — never hand-edited
 ---
 ```
 
@@ -55,7 +55,7 @@ Follow the spec's optimizing-descriptions guidance:
 - ≤600 chars target, ≤1,024 hard, no `<`/`>` (Claude Code escapes them; spec discourages).
 - Body-stays-in-context corollary (Claude Code docs): every line costs recurring tokens once
   loaded — write imperatives and gotchas, not narration. Existing repo descriptions
-  (median ~430 chars) already comply; mechanism lists should shrink toward this target.
+  (avg ~274 chars across 68 skills) stay well within this target.
 
 ## 4. Body skeleton (required sections)
 
@@ -91,8 +91,7 @@ Rules inside the body:
 | L3 each reference | focused, ≤~150 lines, TOC if >100 | — | review |
 | L3 whole skill | load-on-condition only | references one level deep from `SKILL.md` | validator link check |
 
-Today's outliers are the shrink queue: `website-launch-readiness` (156L), `ui-ux-laws` (127L),
-`using-skillbook` (95L but generated-table fix pending).
+All former v1.7 shrink-queue outliers are resolved (`website-launch-readiness` 90L, `ui-ux-laws` 98L, `using-skillbook` 113L).
 
 ## 6. References, scripts, assets organization
 

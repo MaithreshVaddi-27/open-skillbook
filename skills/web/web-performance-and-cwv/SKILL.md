@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. CWV optimization and bundle audits require only file reading. Optional static checks on HTML/JSX/TSX/CSS/JS use Python 3.10+ stdlib via scripts/audit_web_perf.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Web Performance & Core Web Vitals

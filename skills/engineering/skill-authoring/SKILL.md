@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Authoring needs file reading/writing plus the repo validators (Python 3.10+ stdlib); optional skills-ref check needs network on first install."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Skill Authoring (Open Skillbook Standard)
@@ -25,7 +25,7 @@ Act as a **Senior Skill Engineer**. Produce skills that trigger precisely, execu
 
 1. **Establish scope:** name the decision the skill owns, its nearest neighbors, and the overlap owner if it collides. Confirm the priority score and that no existing/competitor skill already covers it.
 2. **Draft the description first**, then the body skeleton: Role & Objective → Non-Negotiable Rules (gotchas here) → Workflow (numbered, defaults not menus, fragility-calibrated) → References index with load-when conditions → Examples (≥2, incl. 1 near-miss that must NOT trigger this skill) → Limitations.
-3. **Budgets:** `SKILL.md` ≤100 lines (~1,200 words); references focused one-topic files, one level deep, load-when pointers (“read this reference when …”); scripts stdlib-only Python with `--json`, exit 0/1/2, sorted deterministic output, symlink-skipping traversal (see `docs/architecture/PORTABILITY_STANDARD.md`).
+3. **Budgets:** `SKILL.md` target `<=150` lines (hard cap `250`); references focused one-topic files, one level deep, load-when pointers (“read this reference when …”); scripts stdlib-only Python 3.10+ with `--json`, exit 0/1/2, sorted deterministic output, pruned `os.walk` with symlink-skipping traversal (see `docs/architecture/PORTABILITY_STANDARD.md`).
 4. **Validate & exercise:** run `<PY> scripts/validate_skills.py` and `skills-ref validate skills/<category>/<skill>` when available; give every script flag-fixture + clean-fixture unit tests; add one positive + one near-miss-negative case to `evals/` (trigger cases in `evals/trigger-cases.jsonl`). Review **every bundled file** as untrusted third-party code before finishing.
 5. **Sync the catalog in the same change-set:** regenerate manifests (`<PY> scripts/generate_manifests.py`), update README/router tables and `CHANGELOG.md`; one conventional commit per skill change-set. Merges keep the retired name as a documented alias for one release.
 
@@ -45,7 +45,7 @@ Act as a **Senior Skill Engineer**. Produce skills that trigger precisely, execu
 
 **Example 1 — Add a missing auditor-backed skill:**
 Input: `"Add a skill for auditing webhook retry handling — our generic backend skill misses poison-message DLQ checks."`
-Action: Score it (value 3/frequency 2/depth 3/uniqueness 2/measurability 3 = 13); draft description with `Do not use` pointing at `resilient-backend-workflows` for general design; write body ≤100 lines, script `audit_webhook_retries.py` with flag/clean tests; add positive + near-miss eval cases; regenerate manifests; sync README/router/CHANGELOG in one change-set.
+Action: Score it (value 3/frequency 2/depth 3/uniqueness 2/measurability 3 = 13); draft description with `Do not use` pointing at `resilient-backend-workflows` for general design; write body `<=150` lines target (`250` hard cap), script `audit_webhook_retries.py` with flag/clean tests; add positive + near-miss eval cases; register script in `catalog.json`; regenerate manifests; sync README/router/CHANGELOG in one change-set.
 
 **Example 2 — Near-miss (must NOT use this skill):**
 Input: `"Write a marketing landing page with a hero animation."`

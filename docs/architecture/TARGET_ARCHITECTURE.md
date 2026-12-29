@@ -1,6 +1,6 @@
 # Open Skillbook — Target Architecture (Next Generation)
 
-> **Status: IMPLEMENTED (v1.8.0 baseline, committed on `main`).** Historical Phase 2 design snapshot; for current strategy, verified defects, and Phases 0–5 roadmap see [`docs/roadmap/README.md`](../roadmap/README.md). Decisions D1–D10 were resolved as proposed in §9. Deferred with cause:
+> **Status: IMPLEMENTED (`v1.8.0` baseline, expanded in `v1.9.0`).** Historical Phase 2 design snapshot; for current catalog state see [`docs/CATALOG.md`](../CATALOG.md), and for Phases 0–5 roadmap/status see [`docs/roadmap/README.md`](../roadmap/README.md). Decisions D1–D10 were resolved as proposed in §9. Deferred with cause:
 > `skills-ref` CI gate and marketplace/discovery-index schemas (no verified local install;
 > see `HARNESS_ADAPTER_STRATEGY.md`). Existing valuable work was preserved throughout.
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core Unicode and dual-parser reasoning requires only file reading. Optional automated stdlib unicodedata, JSON duplicate-key, and URL differential scanning use Python 3.10+ stdlib via scripts/audit_unicode_and_json_diffs.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Unicode, Bidi, Normalization & Parser Differentials

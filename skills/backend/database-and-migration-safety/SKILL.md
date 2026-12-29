@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core query, indexing, and migration safety analysis requires only file reading and SQL/ORM inspection. Optional deterministic SQL lock-hazard linting uses Python 3.10+ stdlib via scripts/lint_migrations.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Database Query, Concurrency & Migration Safety

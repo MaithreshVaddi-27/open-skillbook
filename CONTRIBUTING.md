@@ -4,7 +4,8 @@ Every skill under `skills/<category>/<skill-name>/` must be **model-agnostic**, 
 
 ## Structure Standards
 - Keep `skills/<category>/<skill-name>/` **one category level deep** (`ui-ux`, `web`, `rag`, `backend`, `security`, `engineering`) so `npx skills` (`skills.sh`) and cross-agent loaders discover every `SKILL.md` automatically without `--full-depth`.
-- Keep `.claude-plugin/plugin.json` and per-skill `agents/openai.yaml` generated via `<PY> scripts/generate_manifests.py` — never hand-edit generated manifests or `metadata.version`.
+- Keep `.claude-plugin/plugin.json`, `docs/CATALOG.md`, and per-skill `agents/openai.yaml` generated via `<PY> scripts/generate_manifests.py` — never hand-edit generated manifests or `metadata.version`.
+- Register any new script in `catalog.json` (`auditor_modes.auto_scan` matching `scripts/audit_project.py`, or `auditor_modes.targeted_cli`), and assign each skill to exactly one role pack in `catalog.json`. Optional dev tooling (`pyyaml`, `ruff`) is configured in `pyproject.toml` for `uv run`, with zero runtime dependencies.
 - Follow both the [Agent Skills specification](https://agentskills.io) and repository authoring rules:
   - Top-level frontmatter keys: `name`, `description`, `license`, `compatibility`, `allowed-tools`, `metadata` (`compatibility` is the spec top-level field, ≤500 chars; `metadata` holds `author` and generated `version` only).
   - `name`: lowercase alphanumeric + single hyphens (`<=64` chars), matching the leaf skill directory name and case-insensitively unique across all categories.
@@ -26,6 +27,7 @@ python3 scripts/trigger_eval.py --runner lexical --check-coverage && \
 python3 evals/runners/run_ablation.py --mode verify-only && \
 python3 evals/runners/run_ablation.py --mode reference && \
 python3 scripts/generate_manifests.py --check && \
+python3 scripts/render_harness_matrix.py --check && \
 python3 scripts/audit_project.py . && \
 python3 skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py . && \
 python3 -m unittest discover -s tests -q
@@ -33,7 +35,7 @@ python3 -m unittest discover -s tests -q
 
 ```powershell
 # Windows
-py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 scripts/trigger_eval.py --runner lexical --check-coverage }; if ($?) { py -3 evals/runners/run_ablation.py --mode verify-only }; if ($?) { py -3 evals/runners/run_ablation.py --mode reference }; if ($?) { py -3 scripts/generate_manifests.py --check }; if ($?) { py -3 scripts/audit_project.py . }; if ($?) { py -3 -m unittest discover -s tests -q }
+py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 scripts/trigger_eval.py --runner lexical --check-coverage }; if ($?) { py -3 evals/runners/run_ablation.py --mode verify-only }; if ($?) { py -3 evals/runners/run_ablation.py --mode reference }; if ($?) { py -3 scripts/generate_manifests.py --check }; if ($?) { py -3 scripts/render_harness_matrix.py --check }; if ($?) { py -3 scripts/audit_project.py . }; if ($?) { py -3 skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py . }; if ($?) { py -3 -m unittest discover -s tests -q }
 ```
 
 Use conventional commit messages (e.g., `feat(skills): add <skill-name> skill`, `fix(skills): ...`, `docs: ...`).

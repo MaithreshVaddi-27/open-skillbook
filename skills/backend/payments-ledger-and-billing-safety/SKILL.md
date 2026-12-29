@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core billing architecture and audit workflows require only file reading and text search. Optional static checking for float money math and client-trusted amount hazards uses Python 3.10+ stdlib via scripts/check_money_safety.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Payments, Ledger & Billing Safety

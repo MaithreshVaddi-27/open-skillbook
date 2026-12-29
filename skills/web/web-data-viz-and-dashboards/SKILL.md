@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with plain HTML/SVG/CSS or any chart/table library (Recharts, Chart.js, ECharts, Visx, D3, TanStack Table)."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Web Data Visualization & Dashboard Engineering

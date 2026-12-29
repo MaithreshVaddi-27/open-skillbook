@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Compatibility analysis and expand-contract rollouts require only file reading. Optional automated JSON Schema / OpenAPI contract diffing uses Python 3.10+ stdlib via scripts/diff_wire_contracts.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # API & Schema Wire Evolution

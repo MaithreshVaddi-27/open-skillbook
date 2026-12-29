@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core reproducible-build forensics require only file reading. Optional artifact diffing and build-config scanning use Python 3.10+ stdlib via scripts/diff_build_artifacts.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Build Hermeticity & Reproducibility Forensics

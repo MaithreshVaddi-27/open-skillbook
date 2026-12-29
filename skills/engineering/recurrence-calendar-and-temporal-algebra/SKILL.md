@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core recurrence and interval algebra require only file reading. Optional multi-year zoneinfo DST simulation and interval checking use Python 3.10+ stdlib via scripts/verify_temporal_rules.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Recurrence, Calendar & Temporal Algebra

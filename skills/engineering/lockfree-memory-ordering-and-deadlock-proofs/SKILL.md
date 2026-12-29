@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core happens-before and lock-inversion analysis require only file reading. Optional deterministic SCC deadlock detection, litmus ordering verification, and static source scanning use Python 3.10+ stdlib via scripts/check_lock_graph.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Lock-Free Memory Ordering & Deadlock Proofs

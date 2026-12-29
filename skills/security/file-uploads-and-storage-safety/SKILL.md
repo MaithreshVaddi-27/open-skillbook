@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core security rules and architecture audits require only file reading. Optional static code checks use Python 3.10+ stdlib via scripts/audit_upload_paths.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # File Uploads & Storage Safety

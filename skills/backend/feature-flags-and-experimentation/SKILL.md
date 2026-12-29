@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture, flag taxonomy, and experiment design require only file reading. Optional SRM chi-square math and static flag-hygiene scanning use Python 3.10+ stdlib via scripts/check_srm_and_flags.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Feature Flags & Experimentation Rigor

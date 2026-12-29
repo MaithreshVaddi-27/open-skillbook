@@ -23,9 +23,12 @@ EXEC_RESOURCES = {"pods/exec", "pods/attach", "serviceaccounts/token"}
 COMPUTE_PASSROLE_ACTIONS = {
     "lambda:createfunction",
     "ec2:runinstances",
+    "ec2:requestspotinstances",
     "ecs:registertaskdefinition",
     "glue:createjob",
     "cloudformation:createstack",
+    "sagemaker:createnotebookinstance",
+    "codebuild:createproject",
 }
 IAM_MUTATE_ACTIONS = {
     "iam:putrolepolicy",
@@ -69,7 +72,9 @@ def analyze_k8s(raw: Any) -> list[Finding]:
 
     findings: list[Finding] = []
     dangerous_roles: set[str] = {"cluster-admin"}
+    bindings: list[dict[str, Any]] = []
 
+    # Pass 1: inspect all Role/ClusterRole definitions regardless of document order.
     for doc in docs:
         kind = str(doc.get("kind", ""))
         meta = doc.get("metadata") if isinstance(doc.get("metadata"), dict) else {}
@@ -82,6 +87,7 @@ def analyze_k8s(raw: Any) -> list[Finding]:
                     continue
                 verbs = {v.lower() for v in _as_list(rule.get("verbs"))}
                 resources = {r.lower() for r in _as_list(rule.get("resources"))}
+                api_groups = {g.lower() for g in _as_list(rule.get("apiGroups"))}
                 loc = f"{kind}/{name}:rule[{r_idx}]"
                 if "*" in verbs and "*" in resources:
                     dangerous_roles.add(name)
@@ -90,21 +96,33 @@ def analyze_k8s(raw: Any) -> list[Finding]:
                 if hit_high:
                     dangerous_roles.add(name)
                     findings.append(Finding("P0", "k8s-escalation-verb", loc, f"{kind} '{name}' grants escalation verb(s): {', '.join(hit_high)}."))
-                if ("create" in verbs or "*" in verbs) and (resources & {"daemonsets", "deployments", "pods"}) and "*" in _as_list(rule.get("apiGroups")):
-                    findings.append(Finding("P1", "k8s-workload-create-risk", loc, f"{kind} '{name}' can create workloads across wildcard apiGroups."))
+                if ("create" in verbs or "*" in verbs) and (
+                    ("*" in api_groups and (resources & {"daemonsets", "deployments", "statefulsets", "replicasets", "pods"}))
+                    or ("apps" in api_groups and (resources & {"daemonsets", "deployments", "statefulsets", "replicasets"}))
+                    or ("" in api_groups and "pods" in resources)
+                ):
+                    findings.append(Finding("P1", "k8s-workload-create-risk", loc, f"{kind} '{name}' can create workloads (host-mount/token escalation path)."))
                 hit_exec = sorted(resources & EXEC_RESOURCES)
                 if hit_exec and (verbs & {"create", "get", "*"}):
                     findings.append(Finding("P1", "k8s-exec-or-token-mint", loc, f"{kind} '{name}' grants access to {', '.join(hit_exec)}."))
                 if "secrets" in resources and (verbs & {"get", "list", "watch", "*"}) and not rule.get("resourceNames"):
                     findings.append(Finding("P1", "k8s-broad-secrets-read", loc, f"{kind} '{name}' reads secrets without resourceNames restriction."))
+        elif kind in {"ClusterRoleBinding", "RoleBinding"}:
+            bindings.append(doc)
 
-        elif kind == "ClusterRoleBinding":
-            role_ref = doc.get("roleRef") if isinstance(doc.get("roleRef"), dict) else {}
-            target_role = str(role_ref.get("name", ""))
-            subjects = doc.get("subjects") if isinstance(doc.get("subjects"), list) else []
-            if target_role in dangerous_roles:
-                sub_names = ", ".join(str(s.get("name", "?")) for s in subjects if isinstance(s, dict)) or "unknown"
-                findings.append(Finding("P0", "k8s-admin-cluster-binding", f"ClusterRoleBinding/{name}", f"Binds privileged role '{target_role}' cluster-wide to: {sub_names}."))
+    # Pass 2: resolve bindings after all roles are collected.
+    for doc in bindings:
+        kind = str(doc.get("kind", ""))
+        meta = doc.get("metadata") if isinstance(doc.get("metadata"), dict) else {}
+        name = str(meta.get("name", "unnamed"))
+        role_ref = doc.get("roleRef") if isinstance(doc.get("roleRef"), dict) else {}
+        target_role = str(role_ref.get("name", ""))
+        subjects = doc.get("subjects") if isinstance(doc.get("subjects"), list) else []
+        if target_role in dangerous_roles:
+            sub_names = ", ".join(str(s.get("name", "?")) for s in subjects if isinstance(s, dict)) or "unknown"
+            rule_id = "k8s-admin-cluster-binding" if kind == "ClusterRoleBinding" else "k8s-admin-role-binding"
+            scope = "cluster-wide" if kind == "ClusterRoleBinding" else f"in namespace '{meta.get('namespace', 'default')}'"
+            findings.append(Finding("P0", rule_id, f"{kind}/{name}", f"Binds privileged role '{target_role}' {scope} to: {sub_names}."))
     return findings
 
 
@@ -116,8 +134,24 @@ def analyze_iam(raw: dict[str, Any]) -> list[Finding]:
         raise ValueError("IAM JSON must contain a non-empty 'Statement' array")
 
     findings: list[Finding] = []
-    allowed_actions: dict[str, list[str]] = {}
-    has_passrole = False
+    explicit_denies: set[str] = set()
+    for stmt in stmts:
+        if not isinstance(stmt, dict):
+            continue
+        if str(stmt.get("Effect", "")).lower() == "deny" and not stmt.get("Condition"):
+            res = _as_list(stmt.get("Resource"))
+            if not res or "*" in res:
+                for a in _as_list(stmt.get("Action")):
+                    explicit_denies.add(a.lower())
+
+    def _is_denied(action: str) -> bool:
+        if action in explicit_denies or "*" in explicit_denies:
+            return True
+        prefix = action.split(":", 1)[0] + ":*"
+        return prefix in explicit_denies
+
+    has_passrole_wildcard = False
+    has_passrole_scoped = False
     passrole_locs: list[str] = []
     compute_hits: list[str] = []
 
@@ -136,28 +170,35 @@ def analyze_iam(raw: dict[str, Any]) -> list[Finding]:
             if not cond:
                 findings.append(Finding("P0", "iam-trust-wildcard-principal", sid, "Trust policy allows Principal '*' without constraining Condition."))
 
-        if "*" in actions and "*" in resources:
+        if "*" in actions and "*" in resources and not _is_denied("*"):
             findings.append(Finding("P0", "iam-full-admin-wildcard", sid, "Grants Action '*' on Resource '*' (full AdministratorAccess)."))
 
+        is_wildcard_res = not resources or any("*" in r or "?" in r for r in resources)
         for a in sorted(actions):
-            allowed_actions.setdefault(a, []).append(sid)
+            if _is_denied(a):
+                continue
             if a == "iam:passrole" or a == "iam:*":
-                has_passrole = True
                 passrole_locs.append(sid)
-            if a in COMPUTE_PASSROLE_ACTIONS or a == "lambda:*" or a == "ec2:*":
+                if is_wildcard_res and not cond:
+                    has_passrole_wildcard = True
+                else:
+                    has_passrole_scoped = True
+            if a in COMPUTE_PASSROLE_ACTIONS or a in {"lambda:*", "ec2:*", "sagemaker:*", "codebuild:*"}:
                 compute_hits.append(f"{a}@{sid}")
             if a in IAM_MUTATE_ACTIONS or a == "iam:*":
                 findings.append(Finding("P0", "iam-policy-mutation-escalation", sid, f"Allows direct IAM policy mutation '{a}' (privilege escalation)."))
             if a == "sts:assumerole" and "*" in resources and not cond:
                 findings.append(Finding("P1", "iam-wildcard-assumerole", sid, "Allows sts:AssumeRole on Resource '*' without Condition."))
 
-    if has_passrole and compute_hits:
+    if (has_passrole_wildcard or has_passrole_scoped) and compute_hits:
+        sev = "P0" if has_passrole_wildcard else "P2"
+        scope_note = "wildcard role resource" if has_passrole_wildcard else "scoped role resource/condition (verify least-privilege target role)"
         findings.append(
             Finding(
-                "P0",
+                sev,
                 "iam-passrole-2hop-escalation",
                 ",".join(passrole_locs[:2]),
-                f"2-hop escalation: iam:PassRole ({', '.join(passrole_locs[:2])}) + {', '.join(sorted(set(compute_hits))[:3])}.",
+                f"2-hop path ({scope_note}): iam:PassRole ({', '.join(passrole_locs[:2])}) + {', '.join(sorted(set(compute_hits))[:3])}.",
             )
         )
     return findings

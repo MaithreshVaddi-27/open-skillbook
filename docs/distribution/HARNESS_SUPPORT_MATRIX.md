@@ -15,6 +15,23 @@ Canonical layout reminder: installer writes one real copy under
 directories to it. Hosts that natively scan `.agents/skills/` need no
 agent-specific directory at all.
 
+## Evidence-Gated 5-Stage Status (Generated from `evals/results/harness-*.json`)
+
+<!-- GENERATED_HARNESS_MATRIX:START -->
+| Harness | Documented | Installed | Discovered | Activated | Execution-Tested | Evidence |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `opencode` | PASS | PASS | PASS | PASS | PASS | `harness-opencode.json` (v2.6.7 @ `8bf6f25`) |
+| `antigravity-cli` | PASS | PASS | PASS | PASS | UNVERIFIED | `harness-antigravity-cli.json` (1.6.5 @ `8bf6f25`) |
+| `claude-code` | PASS | PASS | UNVERIFIED | BLOCKED | UNVERIFIED | `harness-claude-code.json` (2.1.352 @ `8bf6f25`) |
+| `droid` | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | no `evals/results/harness-droid.json` |
+| `codex` | PASS | PASS | UNVERIFIED | BLOCKED | UNVERIFIED | `harness-codex.json` (0.180.0 @ `8bf6f25`) |
+| `cursor` | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | no `evals/results/harness-cursor.json` |
+| `gemini-cli` | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | no `evals/results/harness-gemini-cli.json` |
+| `github-copilot` | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | no `evals/results/harness-github-copilot.json` |
+<!-- GENERATED_HARNESS_MATRIX:END -->
+
+## Discovery Paths & Manual Verification Steps
+
 | Harness | `-a` flag | Project discovery | Global discovery | Evidence | In-host smoke still needed |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Claude Code | `claude-code` | `.claude/skills/<name>/SKILL.md` (symlinked folders supported) | `~/.claude/skills/` | Installer-verified + vendor-doc; live smoke **BLOCKED** (logged out in audit env) | Log in and run `harness_smoke.py --host claude` |

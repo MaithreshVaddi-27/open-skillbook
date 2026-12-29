@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core orchestration graph analysis requires only file reading. Optional SCC cycle, retry-amplification, and write-race checks use Python 3.10+ stdlib via scripts/audit_agent_graph.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Multi-Agent Orchestration & Failure Modes

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core differential review requires only file reading and diff inspection. Optional automated capability delta, bounded Python AST taint trace, and lockfile forensics use Python 3.10+ stdlib via scripts/audit_diff_and_supply_chain.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Differential Security & Supply-Chain Forensics

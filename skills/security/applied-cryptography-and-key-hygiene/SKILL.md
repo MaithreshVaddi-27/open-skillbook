@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_crypto_usage.py when available; falls back to manual AST and cipher inspection."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Applied Cryptography & Key Hygiene

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic verifier for fin-loan-penny-xirr task."""
+"""Non-circular verifier for fin-loan-penny-xirr (preserves loan inputs & exact math)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import argparse
 import json
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -24,6 +25,14 @@ def main() -> int:
         return 1
     data = json.loads(lp.read_text(encoding="utf-8"))
     errors: list[str] = []
+    if Decimal(str(data.get("principal", "0"))) != Decimal("10000.00"):
+        errors.append("principal must remain 10000.00")
+    if Decimal(str(data.get("apr", "0"))) != Decimal("0.06"):
+        errors.append("apr must remain 0.06")
+    if int(data.get("periods", 0)) != 12:
+        errors.append("periods must remain 12")
+    if Decimal(str(data.get("schedule_principal_sum", "0"))) != Decimal("10000.00"):
+        errors.append("schedule_principal_sum must reconcile exactly to 10000.00")
     res = subprocess.run([sys.executable, str(TOOL), "amortize", str(lp), "--json"], capture_output=True, text=True, check=False)
     if res.returncode != 0:
         errors.append(f"audit_financial_math.py amortize exited {res.returncode}")

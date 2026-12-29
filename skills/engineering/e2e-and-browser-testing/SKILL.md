@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Selector/isolation design and flake triage require only file reading. Optional static E2E suite auditing uses Python 3.10+ stdlib via scripts/audit_e2e.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Browser E2E & UI Automation Resilience

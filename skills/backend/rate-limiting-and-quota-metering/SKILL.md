@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Rate-limiter design and quota-race audits require only file reading. Optional static checks on Python/JS/TS handlers use Python 3.10+ stdlib via scripts/audit_rate_limits.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Rate Limiting & Quota Metering

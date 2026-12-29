@@ -1,4 +1,6 @@
-# Prioritized Skill Catalog — Target State
+# Prioritized Skill Catalog — Historical v1.8.0 Target State
+
+> **Historical note:** Superseded by generated [`docs/CATALOG.md`](../CATALOG.md) and [`catalog.json`](../../catalog.json) (68 skills, 7 role packs, 62 stdlib helpers). Retained for Phase 1–2 decision auditability.
 
 Baseline: Phase 1 quality matrix (`docs/audit/SKILL_QUALITY_MATRIX.md`, 52 skills ranked).
 This document dispositions **every** existing skill and every proposed addition.

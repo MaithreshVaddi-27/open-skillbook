@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. IaC architecture and K8s policy reviews require only file reading. Optional static scanning of .tf, Kubernetes YAML, and Compose files uses Python 3.10+ stdlib via scripts/audit_iac.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # IaC & Kubernetes Hardening

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core oracle design and harness review require only file reading. Optional read-only harness auditing and explicit opt-in (--allow-exec) isolated differential/metamorphic fuzzing with ddmin shrinking use Python 3.10+ stdlib via scripts/run_metamorphic_diff.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Differential Fuzzing & Metamorphic Testing

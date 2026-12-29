@@ -112,6 +112,50 @@ class DescriptionContractTests(unittest.TestCase):
                 mod.ROOT = orig_root
             self.assertTrue(any("Duplicate" in e for e in errors), errors)
 
+    def test_stdlib_fallback_parses_block_scalars_and_quoted_colons_or_hashes(self) -> None:
+        orig_yaml = mod.yaml
+        mod.yaml = None
+        try:
+            text_folded = (
+                "---\n"
+                "name: block-skill\n"
+                "description: >-\n"
+                "  Audit JSON: schema #1 cases.\n"
+                "  Use when validating YAML.\n"
+                "  Do not use for prose.\n"
+                "metadata:\n"
+                '  version: "1.8.0"\n'
+                "  note: \"contains: colon # and \\\"quotes\\\"\"\n"
+                "---\n# Body\n"
+            )
+            fm, body = mod.parse_frontmatter(text_folded)
+            self.assertEqual(fm["name"], "block-skill")
+            self.assertEqual(
+                fm["description"],
+                "Audit JSON: schema #1 cases. Use when validating YAML. Do not use for prose.",
+            )
+            self.assertEqual(fm["metadata"]["note"], 'contains: colon # and "quotes"')
+            self.assertIn("# Body", body)
+        finally:
+            mod.yaml = orig_yaml
+
+    def test_validate_catalog_sync_flags_missing_skill_and_unaccounted_script(self) -> None:
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = Path(tmp)
+            sdir = troot / "skills" / "engineering" / "alpha"
+            (sdir / "scripts").mkdir(parents=True)
+            (sdir / "SKILL.md").write_text("---\nname: alpha\n---\n", encoding="utf-8")
+            (sdir / "scripts" / "orphan.py").write_text("print('ok')\n", encoding="utf-8")
+            (troot / "catalog.json").write_text(json.dumps({
+                "packs": {"core": {"skills": []}},
+                "auditor_modes": {"auto_scan": [], "targeted_cli": []},
+            }), encoding="utf-8")
+            errors = mod.validate_catalog_sync([sdir], root=troot)
+            self.assertTrue(any("alpha" in e and "missing from all role packs" in e for e in errors), errors)
+            self.assertTrue(any("orphan.py" in e and "missing from auditor_modes" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

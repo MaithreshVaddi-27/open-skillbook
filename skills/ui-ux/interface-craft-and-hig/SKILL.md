@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_interface_craft.py when available; falls back to manual CSS/React/SwiftUI inspection."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Interface Craft & Apple HIG Mastery

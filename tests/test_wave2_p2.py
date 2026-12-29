@@ -46,12 +46,23 @@ class TestWave2P2Skills(unittest.TestCase):
             self.assertIn("archive-entry-order-drift", rules)
 
             mk = Path(td) / "Makefile"
-            mk.write_text("CFLAGS += -march=native -DBUILT=__DATE__\n", encoding="utf-8")
+            mk.write_text("CFLAGS += -march=native -DBUILT=__DATE__\nTZ=America/New_York gzip out.tar\n", encoding="utf-8")
             rc = _run([str(HERMETIC), "scan-config", str(mk), "--json"])
             self.assertEqual(rc.returncode, 1)
             crules = {f["rule"] for f in json.loads(rc.stdout)["findings"]}
             self.assertIn("march-native-flag", crules)
             self.assertIn("build-clock-macro", crules)
+            self.assertIn("non-utc-tz-pin", crules)
+            self.assertIn("gzip-timestamp-flag", crules)
+
+            # Duplicate ZIP entries must be flagged instead of silently overwritten
+            zdup = Path(td) / "dup.zip"
+            with zipfile.ZipFile(zdup, "w") as z:
+                z.writestr("same.py", b"v1")
+                z.writestr("same.py", b"v2")
+            rdup = _run([str(HERMETIC), "diff", str(zdup), str(zdup), "--json"])
+            self.assertEqual(rdup.returncode, 1)
+            self.assertIn("archive-duplicate-entry", {f["rule"] for f in json.loads(rdup.stdout)["findings"]})
 
     def test_otel_trace_critical_path_skew_and_waterfall(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -130,6 +141,13 @@ class TestWave2P2Skills(unittest.TestCase):
         self.assertEqual(s_al["parts"], ["33.34", "33.33", "33.33"])
         self.assertEqual(s_al["residual"], "0.00")
 
+        # Negative refunds/credit notes must preserve conservation without crashing
+        r_neg = _run([str(FIN), "allocate", "-100.00", "3", "--json"])
+        self.assertEqual(r_neg.returncode, 0, r_neg.stderr)
+        s_neg = json.loads(r_neg.stdout)["summary"]
+        self.assertEqual(s_neg["parts"], ["-33.34", "-33.33", "-33.33"])
+        self.assertEqual(s_neg["residual"], "0.00")
+
         r_dc = _run([str(FIN), "day-count", "2026-01-01", "2026-04-01", "ACT/360", "--json"])
         self.assertEqual(r_dc.returncode, 0, r_dc.stderr)
         self.assertEqual(json.loads(r_dc.stdout)["summary"]["year_fraction"], "0.25000000")
@@ -140,6 +158,30 @@ class TestWave2P2Skills(unittest.TestCase):
             r_am = _run([str(FIN), "amortize", str(am), "--json"])
             self.assertEqual(r_am.returncode, 0, r_am.stderr)
             self.assertEqual(json.loads(r_am.stdout)["summary"]["ending_balance"], "0.00")
+
+            # Row-by-row schedule validation catches balance drift
+            bad_sched = Path(td) / "bad_loan.json"
+            bad_sched.write_text(json.dumps({
+                "principal": "1000.00",
+                "apr": "0.12",
+                "periods": 1,
+                "schedule": [{"payment": "1010.00", "interest": "10.00", "principal": "999.00", "balance": "0.00"}],
+            }), encoding="utf-8")
+            r_bad = _run([str(FIN), "amortize", str(bad_sched), "--json"])
+            self.assertEqual(r_bad.returncode, 1)
+            brules = {f["rule"] for f in json.loads(r_bad.stdout)["findings"]}
+            self.assertIn("schedule-payment-mismatch", brules)
+            self.assertIn("schedule-balance-drift", brules)
+
+            # High annualized XIRR (>1000%) resolved via widened segmented grid
+            hi_cf = Path(td) / "hi_cf.json"
+            hi_cf.write_text(json.dumps({"cashflows": [
+                {"date": "2026-01-01", "amount": -100},
+                {"date": "2026-07-02", "amount": 500},
+            ]}), encoding="utf-8")
+            r_hi = _run([str(FIN), "xirr", str(hi_cf), "--json"])
+            self.assertEqual(r_hi.returncode, 0, r_hi.stderr)
+            self.assertGreater(json.loads(r_hi.stdout)["summary"]["xirr"], 10.0)
 
             cf = Path(td) / "cf.json"
             cf.write_text(json.dumps({"cashflows": [

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit needs only file reading; optional deterministic scanning of Python/JS/TS/Go/Java code uses Python 3.10+ stdlib via scripts/audit_resilient.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Resilient Backend Workflows & Distributed Reliability

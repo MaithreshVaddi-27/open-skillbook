@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core pipeline and container auditing require only file reading and text search. Optional static linting of GitHub Actions YAML and Dockerfiles uses Python 3.10+ stdlib via scripts/audit_pipeline_and_docker.py (no zizmor/trivy required)."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # CI/CD, Supply Chain & Container Hardening

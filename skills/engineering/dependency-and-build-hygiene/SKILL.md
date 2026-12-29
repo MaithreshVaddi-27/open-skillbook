@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Upgrade planning and dependency auditing require only file reading and project package managers. Optional static scanning of package.json, pyproject.toml, and requirements files uses Python 3.10+ stdlib via scripts/audit_manifest_deps.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Dependency & Build Hygiene

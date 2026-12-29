@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core Adya anomaly analysis and dialect reasoning require only file reading. Optional deterministic DSG cycle detection and bounded BFS interleaving model checking use Python 3.10+ stdlib via scripts/model_check_interleavings.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Isolation & Interleaving Model Checker

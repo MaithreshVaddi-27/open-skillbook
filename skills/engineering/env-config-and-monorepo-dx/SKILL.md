@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Config contracts and module boundary reviews require only file reading. Optional .env.example parity and AST Python circular-import detection use Python 3.10+ stdlib via scripts/check_env_and_cycles.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Env Config & Monorepo Developer Experience

@@ -4,7 +4,26 @@ All notable changes to `open-skillbook` are documented here. Formats follow [Kee
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
 ### Added
+- **Generated discovery catalog, optional `uv` workflow & growth/architecture guide:**
+  - Added [`docs/CATALOG.md`](docs/CATALOG.md), generated and drift-checked by `scripts/generate_manifests.py --check` (all 68 skills, 7 role packs with copyable `npx skills add` commands, script modes, L1 char budgets, reference depths, and verifier task links).
+  - Added zero-runtime-dependency [`pyproject.toml`](pyproject.toml) (`requires-python = ">=3.10"`, `dependencies = []`, optional `dev` group with `pyyaml`/`ruff`) for contributors using `uv run`.
+  - Added [`docs/GROWTH_AND_BENCHMARKS.md`](docs/GROWTH_AND_BENCHMARKS.md) documenting the measured Python-vs-`uv`-vs-Rust-vs-Go decision, honest positioning/evidence standard, zero-spam growth plan, reusable demos, and eval-gated next-wave specialist candidates.
+- **Deepened 5 thinnest Wave 2 specialist reference suites** (`build-hermeticity-and-reproducibility-forensics`, `recurrence-calendar-and-temporal-algebra`, `distributed-trace-causal-critical-path`, `legacy-binary-and-abi-compat-audit`, `k8s-rbac-graph-and-cloud-blast-radius`).
+
+### Changed
+- **Parallelized `scripts/audit_project.py` & expanded `SKIP_DIRS`:** Added bounded `ThreadPoolExecutor` (`--jobs`, deterministic result ordering) cutting self-audit runtime on macOS from `6.491s` → `2.211s` (~2.9×) in pure stdlib Python; added `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.tox`, `target`, and `coverage` to `SKIP_DIRS`.
+- **Single-source `catalog.json` & validator enforcement:** Added `auditor_modes.auto_scan` (32 scripts) and classified all 8 previously unaccounted scripts under `auditor_modes.targeted_cli` (30 scripts, `62/62` total). `scripts/validate_skills.py` now validates `catalog.json` pack/script parity and supports YAML block scalars (`>`, `|`, `>-`, `|-`), quoted colons/hashes, and inline comments in its stdlib fallback parser.
+- **Doc-locked harness matrix:** `scripts/render_harness_matrix.py` now generates and drift-checks the `GENERATED_HARNESS_MATRIX` block inside `docs/distribution/HARNESS_SUPPORT_MATRIX.md` from `evals/results/harness-*.json`.
+- **Hardened 4 `evals/tasks/` verifiers against trivial cheating:** Blocked empty-Makefile pass (`march-native-date`), empty/deny-all IAM pass (`iam-passrole-chain`), altered-input loan pass (`loan-penny-xirr`), and SQL-comment bypass (`oncall-write-skew`).
+- **Synced living docs & removed stray `.github/.DS_Store`:** Updated `README.md`, `CROSS_PLATFORM_GUIDE.md`, and added historical-snapshot banners to older v1.8.0 docs (`PRIORITIZED_SKILL_CATALOG.md`, `FINAL_EVALUATION_REPORT.md`, `SECURITY_TEST_REPORT.md`). Updated `scripts/trigger_eval.py` to print `test_single_intent` when multi-intent cases are present.
+
+### Fixed
+- **`diff_build_artifacts.py` DoS & parser-differential gaps:** Added archive member/size caps (`MAX_MEMBERS=5000`, `25 MB`/member, `100 MB` total), duplicate ZIP/tar entry detection (`archive-duplicate-entry`), tar symlink/hardlink & mode-bit drift checks, and `scan-config` checks for `gzip` without `-n` and non-UTC `TZ=` pins.
+- **`audit_financial_math.py` negative allocation, float payment & schedule checks:** Fixed `allocate_hamilton` crashing on negative refunds/credit notes, replaced binary `float` payment calculation with 40-digit `Decimal` arithmetic, added row-by-row `schedule` array validation, and widened `check_xirr` segmented root bracketing (`[-0.9999, 100.0]`).
+- **`trace_rbac_escalation.py` document-order, `RoleBinding`, `apps` & IAM `Deny` bugs:** Converted `analyze_k8s` to two-pass resolution (bindings appearing before roles are now caught), added `RoleBinding` and `apiGroups: ["apps"]` / `[""]` workload-create checks, honored unconditional explicit IAM `Deny` statements, expanded `PassRole` compute sinks (`ec2:RequestSpotInstances`, `sagemaker:CreateNotebookInstance`, `codebuild:CreateProject`), and downgraded scoped non-wildcard `iam:PassRole` chains to `P2`.
 - **Deep audit & innovation roadmap (`docs/roadmap/`):** 7-document read-only audit and roadmap (`README.md`, executive audit with 10 verified defects `AUD-01`–`AUD-10`, 50-skill matrix, 18 differentiated specialist proposals, Top-5 technical designs, cross-harness/eval architecture, and Phases 0–5 plan).
 - **Phase 1 — Evaluation-first infrastructure:** `evals/runners/analyze_eval_runs.py` (exact binomial McNemar, Wilson 95% CI, task-level cluster bootstrap, unbiased `pass@k` vs empirical `pass^k`, Cohen's κ/PABAK/QWK/Krippendorff's α, swap/verbosity bias, n-gram leakage), `evals/runners/run_ablation.py` (`verify-only`, `reference`, `command` modes with commit pinning & trace verification), `evals/runners/render_review.py` (HTML-escaped offline viewer), `scripts/_common.py` (repo-only helpers), `.skillbook-audit-ignore`, and 4 verifier-backed fixture tasks under `evals/tasks/`. Expanded `evals/trigger-cases.jsonl` to **113 queries covering 52/52 skills positively & negatively**, with zero-token `--runner lexical`, `--check-coverage`, and `--mode isolated` added to `scripts/trigger_eval.py`. Wired lexical coverage + verifier fixture checks into CI.
 - **Cross-platform CI fixes (`52495314716`), runner timeout fix & live OpenCode execution pilot (`17fab9c`):**

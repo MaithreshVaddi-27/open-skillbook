@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. PR review and ADR authoring require only file reading. Optional ADR directory auditing uses Python 3.10+ stdlib via scripts/audit_adrs.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Technical Review & ADR Craft

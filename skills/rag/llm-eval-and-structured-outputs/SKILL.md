@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Schema design and eval audits require only file reading. Optional deterministic JSONL eval analysis uses Python 3.10+ stdlib via scripts/check_eval_suite.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # LLM Evals & Structured Outputs

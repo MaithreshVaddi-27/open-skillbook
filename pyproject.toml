@@ -1,0 +1,28 @@
+[project]
+name = "open-skillbook"
+version = "1.9.0"
+description = "Portable, zero-dependency Agent Skills catalog with deterministic Python 3.10+ stdlib verification engines."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# Runtime stays strictly zero-dependency so every skill helper works standalone via `npx skills add`.
+dependencies = []
+
+[dependency-groups]
+# Optional tooling for contributors using `uv run` (never required to install or execute skills).
+dev = [
+  "pyyaml>=6.0.2",
+  "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["tests/fixtures", "evals/tasks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]
+
+[tool.uv]
+package = false

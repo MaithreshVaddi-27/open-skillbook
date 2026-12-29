@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture and hydration reviews require only file reading. Optional static checks on JSX/TSX/JS/Vue files use Python 3.10+ stdlib via scripts/audit_frontend_state.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Frontend State & Data Fetching

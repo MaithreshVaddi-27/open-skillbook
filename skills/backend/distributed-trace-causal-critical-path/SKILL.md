@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core critical-path reasoning requires only file reading. Optional automated trace critical-path and clock-skew analysis uses Python 3.10+ stdlib via scripts/analyze_otel_traces.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Distributed Trace Causal Critical Path

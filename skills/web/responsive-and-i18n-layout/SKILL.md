@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional static CSS scanning uses Python 3.10+ stdlib via scripts/audit_css_layout.py; narrow-viewport and RTL rendering checks optionally use browser DevTools or Playwright."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Responsive & Internationalized Layout Engineering

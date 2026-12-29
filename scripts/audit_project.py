@@ -9,6 +9,7 @@ into a unified console summary or `--json` report.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -19,7 +20,22 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
-SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", "__pycache__"}
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".next",
+    "dist",
+    "build",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".tox",
+    "target",
+    "coverage",
+}
 DEFAULT_TIMEOUT_S = 60
 K8S_KIND_RE = re.compile(
     r"^\s*kind\s*:\s*(?:Deployment|StatefulSet|DaemonSet|Pod|Job|CronJob|Role|ClusterRole|"
@@ -157,13 +173,62 @@ def _is_ignored_finding(row: dict[str, Any], prefixes: tuple[str, ...]) -> bool:
     return any(loc.startswith(prefix) for prefix in prefixes)
 
 
+def _execute_one_auditor(
+    item: tuple[str, Path, Path],
+    ignore_prefixes: tuple[str, ...],
+    timeout: int,
+) -> tuple[dict[str, Any], list[dict[str, Any]], str | None]:
+    auditor_id, script, arg = item
+    findings: list[dict[str, Any]] = []
+    exit_code = None
+    error_text = ""
+    try:
+        if not script.is_file():
+            raise FileNotFoundError(f"Missing auditor script: {script.name}")
+        res = subprocess.run(
+            [sys.executable, str(script), str(arg), "--json"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            timeout=timeout,
+            check=False,
+        )
+        exit_code = res.returncode
+        if exit_code not in (0, 1):
+            raise ValueError(f"Unexpected exit {exit_code}: {res.stderr.strip()[:200] or 'no diagnostics'}")
+        parsed = json.loads(res.stdout)
+        rows = parsed.get("findings") if isinstance(parsed, dict) else None
+        if not isinstance(rows, list) or any(
+            not isinstance(row, dict) or row.get("severity") not in ("P0", "P1", "P2", "P3")
+            for row in rows
+        ):
+            raise ValueError("Expected a findings list with P0–P3 severities")
+        expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in rows))
+        if exit_code != expected_exit:
+            raise ValueError(f"Exit {exit_code} contradicts reported findings (expected {expected_exit})")
+        findings = [row for row in rows if not _is_ignored_finding(row, ignore_prefixes)]
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        error_text = str(exc)
+
+    run_entry = {
+        "auditor": auditor_id,
+        "exit_code": exit_code,
+        "finding_count": len(findings),
+        **({"error": error_text} if error_text else {}),
+    }
+    tagged = [{**f, "auditor": auditor_id} for f in findings]
+    return run_entry, tagged, (f"{auditor_id}: {error_text}" if error_text else None)
+
+
 def run_project_audit(
     target: Path,
     only: set[str] | None = None,
     skip: set[str] | None = None,
     timeout: int = DEFAULT_TIMEOUT_S,
+    jobs: int | None = None,
 ) -> dict[str, Any]:
-    """Execute applicable auditors and aggregate results."""
+    """Execute applicable auditors (bounded thread pool, deterministic order) and aggregate results."""
     ignore_prefixes = _load_ignore_prefixes(target)
     surfaces = _discover_surfaces(target)
     plan = _select_auditors(target, surfaces)
@@ -183,50 +248,19 @@ def run_project_audit(
 
     runs: list[dict[str, Any]] = []
     all_findings: list[dict[str, Any]] = []
+    workers = max(1, jobs if jobs is not None else min(8, os.cpu_count() or 4))
 
-    for auditor_id, script, arg in plan:
-        findings: list[dict[str, Any]] = []
-        exit_code = None
-        error_text = ""
-        try:
-            if not script.is_file():
-                raise FileNotFoundError(f"Missing auditor script: {script.name}")
-            res = subprocess.run(
-                [sys.executable, str(script), str(arg), "--json"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-                timeout=timeout,
-                check=False,
-            )
-            exit_code = res.returncode
-            if exit_code not in (0, 1):
-                raise ValueError(f"Unexpected exit {exit_code}: {res.stderr.strip()[:200] or 'no diagnostics'}")
-            parsed = json.loads(res.stdout)
-            rows = parsed.get("findings") if isinstance(parsed, dict) else None
-            if not isinstance(rows, list) or any(
-                not isinstance(row, dict) or row.get("severity") not in ("P0", "P1", "P2", "P3")
-                for row in rows
-            ):
-                raise ValueError("Expected a findings list with P0–P3 severities")
-            expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in rows))
-            if exit_code != expected_exit:
-                raise ValueError(f"Exit {exit_code} contradicts reported findings (expected {expected_exit})")
-            findings = [row for row in rows if not _is_ignored_finding(row, ignore_prefixes)]
-        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-            error_text = str(exc)
-            errors.append(f"{auditor_id}: {error_text}")
+    if len(plan) <= 1 or workers == 1:
+        ordered_results = [_execute_one_auditor(item, ignore_prefixes, timeout) for item in plan]
+    else:
+        with ThreadPoolExecutor(max_workers=min(workers, len(plan))) as pool:
+            ordered_results = list(pool.map(lambda it: _execute_one_auditor(it, ignore_prefixes, timeout), plan))
 
-        all_findings.extend({**f, "auditor": auditor_id} for f in findings)
-        runs.append(
-            {
-                "auditor": auditor_id,
-                "exit_code": exit_code,
-                "finding_count": len(findings),
-                **({"error": error_text} if error_text else {}),
-            }
-        )
+    for run_entry, tagged_findings, err in ordered_results:
+        if err:
+            errors.append(err)
+        runs.append(run_entry)
+        all_findings.extend(tagged_findings)
 
     has_blocking = any(f.get("severity") in {"P0", "P1"} for f in all_findings)
     return {
@@ -247,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", help="Comma-separated auditor IDs to include.")
     parser.add_argument("--skip", help="Comma-separated auditor IDs to exclude.")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_S, help="Per-auditor timeout in seconds (default: 60).")
+    parser.add_argument("--jobs", type=int, default=None, help="Max concurrent auditor subprocesses (default: min(8, cpu_count); 1 = sequential).")
     parser.add_argument("--json", action="store_true", help="Emit aggregated JSON output.")
     args = parser.parse_args(argv)
 
@@ -257,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     only_set = {x.strip() for x in args.only.split(",") if x.strip()} if args.only is not None else None
     skip_set = {x.strip() for x in args.skip.split(",") if x.strip()} if args.skip else None
 
-    report = run_project_audit(args.target, only=only_set, skip=skip_set, timeout=args.timeout)
+    report = run_project_audit(args.target, only=only_set, skip=skip_set, timeout=args.timeout, jobs=args.jobs)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

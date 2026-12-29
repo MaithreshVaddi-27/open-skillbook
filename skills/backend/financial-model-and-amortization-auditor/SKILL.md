@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core financial-math auditing requires only file reading. Optional exact Decimal amortization, penny allocation, day-count, and XIRR verification use Python 3.10+ stdlib via scripts/audit_financial_math.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Financial Model & Amortization Auditor

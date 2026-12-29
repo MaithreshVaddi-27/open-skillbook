@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit requires only file reading and text search. Live HTTP/TLS/DNS checks optionally use curl, openssl, dig, or Python 3.10+ (scripts/preflight_probe.py). Rendered layout, contrast, and Core Web Vitals checks optionally use Playwright, Lighthouse CLI, or browser DevTools."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Website Launch Readiness & Production Audit

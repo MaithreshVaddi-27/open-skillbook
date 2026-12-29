@@ -20,6 +20,9 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESULTS_DIR = REPO_ROOT / "evals" / "results"
+DEFAULT_DOC = REPO_ROOT / "docs" / "distribution" / "HARNESS_SUPPORT_MATRIX.md"
+START_MARKER = "<!-- GENERATED_HARNESS_MATRIX:START -->"
+END_MARKER = "<!-- GENERATED_HARNESS_MATRIX:END -->"
 SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 KNOWN_HARNESSES = (
     "opencode",
@@ -108,14 +111,42 @@ def render_markdown(records: dict[str, tuple[Path, dict[str, Any]]]) -> str:
     return "\n".join(lines)
 
 
+def sync_doc_matrix(doc_path: Path, table_md: str, *, write: bool = False) -> list[str]:
+    """Validate or update the generated harness matrix block inside `doc_path`."""
+    if not doc_path.is_file():
+        return []
+    text = doc_path.read_text(encoding="utf-8")
+    if START_MARKER not in text or END_MARKER not in text:
+        return []
+    start_idx = text.index(START_MARKER) + len(START_MARKER)
+    end_idx = text.index(END_MARKER)
+    expected_block = "\n" + table_md + "\n"
+    actual_block = text[start_idx:end_idx]
+    if actual_block == expected_block:
+        return []
+    if write:
+        updated = text[:start_idx] + expected_block + text[end_idx:]
+        doc_path.write_text(updated, encoding="utf-8")
+        return []
+    return [f"{doc_path.name}: generated harness matrix block is out of sync with evals/results/harness-*.json (run --write-doc)"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render or validate evidence-backed harness support matrix.")
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
-    parser.add_argument("--check", action="store_true", help="Fail (exit 1) if any evidence JSON violates claim rules.")
+    parser.add_argument("--doc", type=Path, default=None, help="Markdown doc containing GENERATED_HARNESS_MATRIX markers (defaults to HARNESS_SUPPORT_MATRIX.md when using default --results-dir).")
+    parser.add_argument("--write-doc", action="store_true", help="Update the generated matrix block inside --doc.")
+    parser.add_argument("--check", action="store_true", help="Fail (exit 1) if any evidence JSON or doc block violates claim rules.")
     parser.add_argument("--json", action="store_true", help="Emit JSON summary.")
     args = parser.parse_args(argv)
 
     records, errors = load_records(args.results_dir)
+    table_md = render_markdown(records)
+    doc_path = args.doc
+    if doc_path is None and args.results_dir.resolve() == DEFAULT_RESULTS_DIR.resolve():
+        doc_path = DEFAULT_DOC
+    if (args.write_doc or args.check) and doc_path is not None:
+        errors.extend(sync_doc_matrix(doc_path, table_md, write=args.write_doc))
     if args.json:
         payload = {
             "count": len(errors),
@@ -124,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, indent=2))
     else:
-        print(render_markdown(records))
+        print(table_md)
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
     return 1 if (args.check and errors) else 0

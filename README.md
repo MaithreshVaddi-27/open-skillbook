@@ -117,7 +117,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 
 Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Windows via [`scripts/distribution_smoke.py`](scripts/distribution_smoke.py). **File placement ≠ live activation:** see the [Harness Support Matrix](docs/distribution/HARNESS_SUPPORT_MATRIX.md) for per-harness evidence levels and the [Installation Guide](docs/distribution/INSTALLATION.md) for `--copy` mode, troubleshooting, and offline setups.
 
-**Release status:** `v1.8.0` baseline carried a **CONDITIONAL** verdict (CI runs `48745676054`–`48767786651` green 12/12 across 3 OS × 3 Python versions). Unreleased commits on `main` complete Phase 0 contract hotfixes (`a4f650b`), Phase 1 evaluation infrastructure, Phase 2 AST/semantic/pruning/role-pack/L1-tightening upgrades, Phase 3 Top-5 specialist skills (`#1`–`#5`), Phase 4 evidence-gated matrix tooling, and Phase 5 Wave 2 (`#6`–`#18`, all 18 innovation backlog skills). Live cross-harness/second-model A0-vs-A2 LLM runs remain `UNVERIFIED`/`BLOCKED` pending authenticated runs; see [`docs/roadmap/`](docs/roadmap/README.md) and [`docs/archive/v1.8.0/`](docs/archive/v1.8.0/REMAINING_ISSUES.md).
+**Release status:** Latest release is **[`v1.9.0`](https://github.com/MaithreshVaddi-27/open-skillbook/releases/tag/v1.9.0)** (building on [`v1.8.0`](https://github.com/MaithreshVaddi-27/open-skillbook/releases/tag/v1.8.0)): completes Phase 0 contract hotfixes, Phase 1 evaluation infrastructure, Phase 2 AST/semantic/pruning/role-pack/L1-tightening upgrades, all 18/18 innovation backlog specialist skills (68 total, 62 stdlib helpers), Wave 2 engine security/math/graph fixes, deepened reference playbooks, anti-cheat verifier hardening, parallel `audit_project.py`, generated [`docs/CATALOG.md`](docs/CATALOG.md), optional `uv` [`pyproject.toml`](pyproject.toml), and OpenCode `n=1` pilot (`3535adc`, `DIRECTIONAL_OR_INCONCLUSIVE`). Live activation remains `BLOCKED` on Claude Code/Codex (logged out) and Droid (402), and `UNVERIFIED` on absent CLIs; see [Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases), [`docs/roadmap/`](docs/roadmap/README.md), [`docs/CATALOG.md`](docs/CATALOG.md), and [`docs/GROWTH_AND_BENCHMARKS.md`](docs/GROWTH_AND_BENCHMARKS.md).
 
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>
@@ -261,14 +261,17 @@ open-skillbook/
 │   ├── render_harness_matrix.py          # Evidence-gated 5-stage harness matrix renderer (--check)
 │   ├── harness_smoke.py                  # Headless in-host activation smoke (strict JSON event parsing)
 │   └── distribution_smoke.py             # Pinned npx skills install/lock/list/remove smoke
-├── catalog.json                          # 7 installable role packs covering all 68 skills
+├── catalog.json                          # 7 installable role packs + auto_scan/targeted_cli manifest
+├── pyproject.toml                        # Optional zero-runtime-dep config for `uv run` dev workflows
 ├── docs/
+│   ├── CATALOG.md                        # Generated discovery catalog (packs, modes, depth, tasks)
+│   ├── GROWTH_AND_BENCHMARKS.md          # Python/uv/Rust assessment, growth plan & future skill gates
 │   ├── roadmap/                          # Deep audit, 18-skill backlog, Top-5 designs & Phase 0–5 plan
 │   ├── distribution/                     # Installation, harness matrix, cross-platform & update guides
 │   ├── architecture/                     # Authoring, portability, taxonomy & provenance standards
 │   ├── audit/ & evaluation/              # Baseline Phase 1 audit & v1.8.0 ablation notes
 │   └── archive/v1.8.0/                   # Historical point-in-time v1.8.0 release reports
-├── tests/                                # 142 unit, contract, portability & specialist tests
+├── tests/                                # 177 unit, contract, portability & specialist tests
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -289,18 +292,29 @@ python3 scripts/trigger_eval.py --runner lexical --check-coverage && \
 python3 evals/runners/run_ablation.py --mode verify-only && \
 python3 evals/runners/run_ablation.py --mode reference && \
 python3 scripts/generate_manifests.py --check && \
+python3 scripts/render_harness_matrix.py --check && \
 python3 scripts/audit_project.py . && \
 python3 skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py . && \
 python3 -m unittest discover -s tests -q
 
 # Full repository gate (Windows PowerShell)
-py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 scripts/trigger_eval.py --runner lexical --check-coverage }; if ($?) { py -3 evals/runners/run_ablation.py --mode verify-only }; if ($?) { py -3 evals/runners/run_ablation.py --mode reference }; if ($?) { py -3 scripts/generate_manifests.py --check }; if ($?) { py -3 scripts/audit_project.py . }; if ($?) { py -3 -m unittest discover -s tests -q }
+py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if ($?) { py -3 scripts/trigger_eval.py --runner lexical --check-coverage }; if ($?) { py -3 evals/runners/run_ablation.py --mode verify-only }; if ($?) { py -3 evals/runners/run_ablation.py --mode reference }; if ($?) { py -3 scripts/generate_manifests.py --check }; if ($?) { py -3 scripts/render_harness_matrix.py --check }; if ($?) { py -3 scripts/audit_project.py . }; if ($?) { py -3 skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py . }; if ($?) { py -3 -m unittest discover -s tests -q }
 ```
 
 Exit codes for `audit_project.py` and registered auditors: `0` clean (no `P0`/`P1` blocking findings), `1` blocking findings detected, `2` incomplete/invalid input or timeout. Static scans never prove runtime behavior.
 
+### Optional `uv` Contributor Workflow
+
+Runtime stays strictly zero-dependency Python 3.10+ stdlib (no `uv` needed to install or run skills). Contributors who prefer [`uv`](https://docs.astral.sh/uv/) can use [`pyproject.toml`](pyproject.toml) for optional dev tools (`pyyaml`, `ruff`):
+
+```bash
+uv run python scripts/validate_skills.py
+uv run ruff check scripts evals tests
+```
+
 ## Documentation & Governance
 
+- **Discovery Catalog & Strategy:** [Skill Catalog](docs/CATALOG.md) · [Growth, Benchmarks & Architecture](docs/GROWTH_AND_BENCHMARKS.md)
 - **Roadmap & Deep Audit:** [docs/roadmap/README.md](docs/roadmap/README.md)
 - **Installation & Harnesses:** [Installation](docs/distribution/INSTALLATION.md) · [Harness Support Matrix](docs/distribution/HARNESS_SUPPORT_MATRIX.md) · [Cross-Platform Guide](docs/distribution/CROSS_PLATFORM_GUIDE.md) · [Update & Maintenance](docs/distribution/UPDATE_AND_MAINTENANCE.md)
 - **Standards & Architecture:** [Skill Authoring Standard](docs/architecture/SKILL_AUTHORING_STANDARD.md) · [Portability Standard](docs/architecture/PORTABILITY_STANDARD.md) · [Security & Provenance](docs/architecture/SECURITY_AND_PROVENANCE_POLICY.md)

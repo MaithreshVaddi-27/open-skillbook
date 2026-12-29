@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Statistical reasoning and audit templates require only file reading. Optional exact tests, bootstrap CIs, judge agreement, and leakage checks use Python 3.10+ stdlib via scripts/analyze_eval_runs.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Evaluation Statistics & Judge Bias Calibration

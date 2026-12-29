@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with any frontend framework, template engine, or i18n JSON/YAML catalog."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # UX Writing & Interface Microcopy

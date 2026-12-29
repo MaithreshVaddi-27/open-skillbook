@@ -39,12 +39,13 @@ Three version surfaces, one source of truth:
 
 | Surface | Value | Checked by |
 | :--- | :--- | :--- |
-| `.claude-plugin/plugin.json` `version` | catalog version (1.8.0) | `scripts/generate_manifests.py --check` in CI + tests |
+| `.claude-plugin/plugin.json` `version` | catalog version (`1.9.0`) | `scripts/generate_manifests.py --check` in CI + tests |
 | Every `SKILL.md` frontmatter `metadata.version` | same catalog version | same generator (drift = CI failure) |
+| `catalog.json` `version`, `pyproject.toml` `version` | same catalog version | kept in sync at release time (`docs/CATALOG.md` regenerated) |
 | `skills-lock.json` (user installs) `computedHash` per skill | content hash of installed copy | installer; compare after update/re-add |
 
-If `--check` fails, run `python scripts/generate_manifests.py` and commit
-the regenerated plugin.json + per-skill `agents/openai.yaml` + version
+If `--check` fails, run `python3 scripts/generate_manifests.py` (`py -3` on Windows) and commit
+the regenerated `plugin.json`, `docs/CATALOG.md`, per-skill `agents/openai.yaml`, and version
 stamps together. Never hand-edit generated files.
 
 ## Duplicate detection
@@ -79,7 +80,7 @@ installs are removed by deleting their folders.
 ## Maintainer checklist (this repo)
 
 1. `python3 scripts/generate_manifests.py` (`py -3` on Windows) after any skill/version change.
-2. `python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 scripts/trigger_eval.py --runner lexical --check-coverage && python3 evals/runners/run_ablation.py --mode verify-only && python3 evals/runners/run_ablation.py --mode reference && python3 scripts/generate_manifests.py --check && python3 scripts/audit_project.py . && python3 -m unittest discover -s tests -q`
+2. `python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 scripts/trigger_eval.py --runner lexical --check-coverage && python3 evals/runners/run_ablation.py --mode verify-only && python3 evals/runners/run_ablation.py --mode reference && python3 scripts/generate_manifests.py --check && python3 scripts/render_harness_matrix.py --check && python3 scripts/audit_project.py . && python3 skills/security/cicd-and-container-hardening/scripts/audit_pipeline_and_docker.py . && python3 -m unittest discover -s tests -q`
 3. `python3 scripts/distribution_smoke.py` locally (macOS) — plus CI's
    Linux/Windows cells once the tree is pushed.
 4. Bump catalog version in lockstep: generator stamps all skills + plugin

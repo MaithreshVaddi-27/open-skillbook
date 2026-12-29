@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core token architecture and audit workflows require only file reading and text search. Optional deterministic WCAG contrast math and DTCG alias validation use Python 3.10+ stdlib via scripts/check_tokens.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Design Tokens Architect

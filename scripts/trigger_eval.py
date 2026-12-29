@@ -476,6 +476,11 @@ def main() -> int:
         print(f"test: precision={test['precision']} recall={test['recall']} "
               f"accuracy={test['accuracy']} forbidden={test['forbidden_activations']} "
               f"(tp={test['tp']} fp={test['fp']} fn={test['fn']})")
+        single = report["results"].get("test_single_intent") or {}
+        if single and single.get("total") != test.get("total"):
+            print(f"test_single_intent: precision={single['precision']} recall={single['recall']} "
+                  f"accuracy={single['accuracy']} forbidden={single['forbidden_activations']} "
+                  f"(n={single['total']}/{test['total']})")
     if args.runner == "lexical":
         ok = (not args.check_coverage) or cov["full_coverage"]
     else:

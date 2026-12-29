@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Context architecture and tool consolidation require only file reading. Optional JSON/MCP tool schema linting uses Python 3.10+ stdlib via scripts/audit_tool_schemas.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Agent Context & Tool Design

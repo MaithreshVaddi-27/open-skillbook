@@ -172,6 +172,29 @@ class ScriptContractTests(unittest.TestCase):
             yaml_text = gen_manifests.openai_yaml(sdir)
             self.assertIn('\\"quoted\\"', yaml_text)
 
+    def test_audit_project_parallel_matches_sequential_deterministically(self) -> None:
+        seq = audit_project.run_project_audit(ROOT, jobs=1)
+        par = audit_project.run_project_audit(ROOT, jobs=4)
+        self.assertTrue(seq["complete"], seq["errors"])
+        self.assertTrue(par["complete"], par["errors"])
+        self.assertEqual(seq["auditors_run"], par["auditors_run"])
+        self.assertEqual(seq["findings"], par["findings"])
+        self.assertIn(".pytest_cache", audit_project.SKIP_DIRS)
+        self.assertIn("target", audit_project.SKIP_DIRS)
+
+    def test_render_harness_matrix_detects_stale_doc_block(self) -> None:
+        rhm = _load("render_harness_matrix_contract", ROOT / "scripts" / "render_harness_matrix.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / "HARNESS_SUPPORT_MATRIX.md"
+            doc.write_text(
+                "Header\n<!-- GENERATED_HARNESS_MATRIX:START -->\nstale\n<!-- GENERATED_HARNESS_MATRIX:END -->\nFooter\n",
+                encoding="utf-8",
+            )
+            errs = rhm.sync_doc_matrix(doc, "| fresh |", write=False)
+            self.assertEqual(len(errs), 1)
+            self.assertEqual(rhm.sync_doc_matrix(doc, "| fresh |", write=True), [])
+            self.assertEqual(rhm.sync_doc_matrix(doc, "| fresh |", write=False), [])
+
 
 if __name__ == "__main__":
     unittest.main()

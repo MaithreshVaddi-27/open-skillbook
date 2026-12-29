@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core query-plan analysis requires only file reading. Optional automated PG JSON and SQLite plan forensics use Python 3.10+ stdlib via scripts/analyze_explain_plan.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # SQL Planner, Dialect & Cost Forensics

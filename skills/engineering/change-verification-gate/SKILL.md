@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Uses file inspection, Git when available, and the project's existing checks. Optional report-evidence audit uses Python 3.10+ stdlib via scripts/check_verification_evidence.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Change Verification Gate

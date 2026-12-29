@@ -1,4 +1,6 @@
-# Final Evaluation Report — Open Skillbook v1.8.0 (working tree)
+# Final Evaluation Report — Open Skillbook v1.8.0 (Historical Baseline Snapshot)
+
+> **Historical snapshot (50-skill v1.8.0 baseline):** Retained intact for reproducibility. For the current 68-skill catalog, generated pack index, and live pilot caveats see [`docs/CATALOG.md`](../CATALOG.md), [`docs/GROWTH_AND_BENCHMARKS.md`](../GROWTH_AND_BENCHMARKS.md), and [`evals/results/`](../../evals/results/).
 
 **Evaluator stance:** independent/adversarial. Every number below traces to a recorded run
 (fixture, prompt, session ID) in `ABLATION_RESULTS.md`, a deterministic local sweep, or a

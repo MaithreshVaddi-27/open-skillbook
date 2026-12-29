@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit and rewriting workflows require only file reading and text search. Optional deterministic scanning of Markdown prose and code files uses Python 3.10+ stdlib via scripts/check_craft.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Zero Slop (Human-Grade Prose, Code, UI & Commits)

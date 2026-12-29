@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core auth architecture and review require only file reading and text search. Optional static scanning of session/JWT/cookie hazards uses Python 3.10+ stdlib via scripts/audit_auth.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Auth, Session & Multi-Tenant RBAC Architect

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture and security audits require only file reading. Optional static checks on Python/JS/TS realtime handlers use Python 3.10+ stdlib via scripts/audit_realtime.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Realtime Streaming & WebSocket Architecture

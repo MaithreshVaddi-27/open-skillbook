@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. CLI ergonomics and POSIX stream design require only file reading. Optional static checks on Python/JS/TS CLIs use Python 3.10+ stdlib via scripts/audit_cli_ergonomics.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # CLI & SDK Ergonomics

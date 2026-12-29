@@ -27,10 +27,15 @@ SELF_PATH = Path(__file__).resolve()
 CONFIG_NAMES = {"Makefile", "CMakeLists.txt", "Dockerfile", "build.rs", "setup.py", "pyproject.toml"}
 CONFIG_EXTS = {".mk", ".cmake", ".c", ".cc", ".cpp", ".h", ".toml", ".sh"}
 MAX_BYTES = 1_500_000
+MAX_MEMBERS = 5_000
+MAX_SINGLE_MEMBER_BYTES = 25_000_000
+MAX_TOTAL_ARCHIVE_BYTES = 100_000_000
 
 NON_HERMETIC_RULES = (
     ("P1", "march-native-flag", re.compile(r"-march=native\b"), "Avoid -march=native in release builds; pin explicit target ISA."),
     ("P1", "build-clock-macro", re.compile(r"\b(?:__DATE__|__TIME__|__TIMESTAMP__)\b"), "Embedded wall-clock macro breaks reproducible builds."),
+    ("P1", "gzip-timestamp-flag", re.compile(r"\bgzip\b(?![^\n|;&]*(?:\s-n\b|--no-name\b))"), "Pass `gzip -n` / `--no-name` so archive headers do not embed wall-clock timestamps."),
+    ("P1", "non-utc-tz-pin", re.compile(r"\bTZ=(?!UTC\b|GMT\b|Etc/UTC\b|\"?\$)([A-Za-z0-9_./+-]+)"), "Non-UTC TZ leaks host/region timezone formatting into builds; pin TZ=UTC."),
     ("P2", "absolute-build-path-risk", re.compile(r"\$(?:HOME|USER|PWD)\b"), "Check whether host path/user env vars leak into generated artifacts."),
 )
 
@@ -55,62 +60,121 @@ def _walk_files(root: Path) -> list[Path]:
     return out
 
 
-def _read_artifact(path: Path) -> tuple[list[str], dict[str, str], dict[str, str]]:
-    """Return (member_order, content_sha256_map, metadata_map) read-only."""
+def _read_bounded_stream(fh, name: str, running_total: int) -> tuple[str, int]:
+    """Hash a stream read-only while enforcing single-member and total decompression caps."""
+    h = hashlib.sha256()
+    member_bytes = 0
+    while True:
+        chunk = fh.read(65536)
+        if not chunk:
+            break
+        member_bytes += len(chunk)
+        running_total += len(chunk)
+        if member_bytes > MAX_SINGLE_MEMBER_BYTES:
+            raise ValueError(f"Archive member '{name}' exceeds single-member limit ({MAX_SINGLE_MEMBER_BYTES} bytes)")
+        if running_total > MAX_TOTAL_ARCHIVE_BYTES:
+            raise ValueError(f"Archive exceeds total read limit ({MAX_TOTAL_ARCHIVE_BYTES} bytes)")
+        h.update(chunk)
+    return h.hexdigest(), running_total
+
+
+def _read_artifact(path: Path) -> tuple[list[str], dict[str, str], dict[str, str], list[str], dict[str, str]]:
+    """Return (member_order, content_sha256_map, metadata_map, duplicate_names, link_targets) read-only."""
     order: list[str] = []
     hashes: dict[str, str] = {}
     meta: dict[str, str] = {}
+    duplicates: list[str] = []
+    links: dict[str, str] = {}
+    seen: set[str] = set()
+    total_bytes = 0
 
     if path.is_dir():
         for fp in _walk_files(path):
             rel = fp.relative_to(path).as_posix()
-            order.append(rel)
-            hashes[rel] = hashlib.sha256(fp.read_bytes()).hexdigest()
             st = fp.stat()
-            meta[rel] = f"mtime={int(st.st_mtime)}"
-        return order, hashes, meta
+            if st.st_size > MAX_SINGLE_MEMBER_BYTES:
+                raise ValueError(f"Directory file '{rel}' exceeds single-file limit ({MAX_SINGLE_MEMBER_BYTES} bytes)")
+            order.append(rel)
+            with fp.open("rb") as fh:
+                hashes[rel], total_bytes = _read_bounded_stream(fh, rel, total_bytes)
+            mode_exec = "x" if (st.st_mode & 0o111) else "-"
+            meta[rel] = f"mtime={int(st.st_mtime)},exec={mode_exec}"
+        return order, hashes, meta, duplicates, links
 
     lower = path.name.lower()
     if lower.endswith((".zip", ".whl", ".jar")):
         with zipfile.ZipFile(path, "r") as zf:
-            for info in zf.infolist():
+            infos = zf.infolist()
+            if len(infos) > MAX_MEMBERS:
+                raise ValueError(f"Archive exceeds member limit ({MAX_MEMBERS})")
+            for info in infos:
                 if info.is_dir():
                     continue
+                if info.filename in seen:
+                    duplicates.append(info.filename)
+                    continue
+                seen.add(info.filename)
                 order.append(info.filename)
+                if info.file_size > MAX_SINGLE_MEMBER_BYTES:
+                    raise ValueError(f"Archive member '{info.filename}' exceeds single-member limit ({MAX_SINGLE_MEMBER_BYTES} bytes)")
                 with zf.open(info, "r") as fh:
-                    h = hashlib.sha256()
-                    for chunk in iter(lambda: fh.read(65536), b""):
-                        h.update(chunk)
-                    hashes[info.filename] = h.hexdigest()
-                meta[info.filename] = f"dt={info.date_time}"
-        return order, hashes, meta
+                    hashes[info.filename], total_bytes = _read_bounded_stream(fh, info.filename, total_bytes)
+                perm = (info.external_attr >> 16) & 0o777
+                meta[info.filename] = f"dt={info.date_time},mode={oct(perm) if perm else 'unset'}"
+        return order, hashes, meta, duplicates, links
 
     if lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tar.xz")):
         with tarfile.open(path, "r:*") as tf:
-            for m in tf.getmembers():
+            members = tf.getmembers()
+            if len(members) > MAX_MEMBERS:
+                raise ValueError(f"Archive exceeds member limit ({MAX_MEMBERS})")
+            for m in members:
+                if m.isdir():
+                    continue
+                if m.name in seen:
+                    duplicates.append(m.name)
+                    continue
+                seen.add(m.name)
+                if m.issym() or m.islnk():
+                    kind = "symlink" if m.issym() else "hardlink"
+                    links[m.name] = f"{kind}->{m.linkname}"
+                    order.append(m.name)
+                    meta[m.name] = f"mtime={int(m.mtime)},uid={m.uid},gid={m.gid},mode={oct(m.mode & 0o777)}"
+                    continue
                 if not m.isfile():
                     continue
+                if m.size > MAX_SINGLE_MEMBER_BYTES:
+                    raise ValueError(f"Archive member '{m.name}' exceeds single-member limit ({MAX_SINGLE_MEMBER_BYTES} bytes)")
                 order.append(m.name)
                 fh = tf.extractfile(m)
                 if fh is not None:
-                    h = hashlib.sha256()
-                    for chunk in iter(lambda: fh.read(65536), b""):
-                        h.update(chunk)
-                    hashes[m.name] = h.hexdigest()
-                meta[m.name] = f"mtime={int(m.mtime)},uid={m.uid},gid={m.gid}"
-        return order, hashes, meta
+                    with fh:
+                        hashes[m.name], total_bytes = _read_bounded_stream(fh, m.name, total_bytes)
+                meta[m.name] = f"mtime={int(m.mtime)},uid={m.uid},gid={m.gid},mode={oct(m.mode & 0o777)}"
+        return order, hashes, meta, duplicates, links
 
-    data = path.read_bytes()
+    st = path.stat()
+    if st.st_size > MAX_SINGLE_MEMBER_BYTES:
+        raise ValueError(f"File '{path.name}' exceeds single-file limit ({MAX_SINGLE_MEMBER_BYTES} bytes)")
     order.append(path.name)
-    hashes[path.name] = hashlib.sha256(data).hexdigest()
-    meta[path.name] = f"size={len(data)}"
-    return order, hashes, meta
+    with path.open("rb") as fh:
+        hashes[path.name], _ = _read_bounded_stream(fh, path.name, 0)
+    meta[path.name] = f"size={st.st_size}"
+    return order, hashes, meta, duplicates, links
 
 
 def diff_artifacts(a: Path, b: Path) -> list[Finding]:
-    ord_a, h_a, m_a = _read_artifact(a)
-    ord_b, h_b, m_b = _read_artifact(b)
+    ord_a, h_a, m_a, dup_a, links_a = _read_artifact(a)
+    ord_b, h_b, m_b, dup_b, links_b = _read_artifact(b)
     findings: list[Finding] = []
+
+    for label, dups in (("A", dup_a), ("B", dup_b)):
+        for name in sorted(set(dups))[:10]:
+            findings.append(Finding("P1", "archive-duplicate-entry", f"{label}:{name}", f"Duplicate archive entry '{name}' in artifact {label} (parser-differential risk)."))
+
+    for name in sorted(set(links_a) | set(links_b)):
+        if links_a.get(name) != links_b.get(name):
+            findings.append(Finding("P1", "archive-link-drift", name, f"Link target differs ({links_a.get(name, 'absent')} vs {links_b.get(name, 'absent')})."))
 
     only_a = sorted(set(h_a) - set(h_b))
     only_b = sorted(set(h_b) - set(h_a))
@@ -124,7 +188,7 @@ def diff_artifacts(a: Path, b: Path) -> list[Finding]:
         if h_a[name] != h_b[name]:
             findings.append(Finding("P0", "artifact-content-mismatch", name, f"Content SHA-256 differs ({h_a[name][:12]} vs {h_b[name][:12]})."))
         elif m_a[name] != m_b[name]:
-            findings.append(Finding("P1", "artifact-metadata-drift", name, f"Metadata differs despite identical content ({m_a[name]} vs {m_b[name]}); pin SOURCE_DATE_EPOCH."))
+            findings.append(Finding("P1", "artifact-metadata-drift", name, f"Metadata differs despite identical content ({m_a[name]} vs {m_b[name]}); pin SOURCE_DATE_EPOCH and normalized modes."))
 
     if set(ord_a) == set(ord_b) and ord_a != ord_b:
         findings.append(Finding("P1", "archive-entry-order-drift", "archive", "Identical file sets packed in different member order; sort entries deterministically."))

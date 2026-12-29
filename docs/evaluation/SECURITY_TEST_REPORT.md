@@ -1,4 +1,6 @@
-# Security Test Report
+# Security Test Report (Historical v1.8.0 Baseline Snapshot)
+
+> **Historical snapshot (50-skill v1.8.0 baseline):** Current automated checks also cover archive-bomb/duplicate-entry caps in `diff_build_artifacts.py`, two-pass K8s/IAM Deny scoping in `trace_rbac_escalation.py`, and full script-contract validation in `tests/test_script_contracts.py`.
 
 Scope: repository scripts and skill instructions under adversarial fixtures, executed
 locally (macOS, Python 3.12) during this evaluation. Fixtures were generated in temp

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit and implementation require only file reading and text search. Optional rendered verification (narrow overflow, computed WCAG contrast, keyboard focus order, latency states) uses Playwright, browser DevTools, or Lighthouse when available."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Universal UX Laws & Interface Engineering

@@ -138,6 +138,56 @@ class TestRbacAndIamEscalation(unittest.TestCase):
             self.assertIn("iam-trust-wildcard-principal", irules)
             self.assertIn("iam-passrole-2hop-escalation", irules)
 
+            # Binding listed BEFORE Role + RoleBinding + apps/deployments workload create
+            reversed_k8s = Path(td) / "rev_rbac.json"
+            reversed_k8s.write_text(json.dumps({
+                "items": [
+                    {
+                        "kind": "RoleBinding",
+                        "metadata": {"name": "rb-first", "namespace": "prod"},
+                        "roleRef": {"name": "late-role"},
+                        "subjects": [{"kind": "ServiceAccount", "name": "dev"}],
+                    },
+                    {
+                        "kind": "Role",
+                        "metadata": {"name": "late-role"},
+                        "rules": [
+                            {"apiGroups": ["rbac.authorization.k8s.io"], "resources": ["roles"], "verbs": ["bind"]},
+                            {"apiGroups": ["apps"], "resources": ["daemonsets"], "verbs": ["create"]},
+                        ],
+                    },
+                ]
+            }), encoding="utf-8")
+            r_rev = _run([str(RBAC), "k8s", str(reversed_k8s), "--json"])
+            self.assertEqual(r_rev.returncode, 1)
+            rrules = {f["rule"] for f in json.loads(r_rev.stdout)["findings"]}
+            self.assertIn("k8s-admin-role-binding", rrules)
+            self.assertIn("k8s-workload-create-risk", rrules)
+
+            # Explicit Deny neutralizes PassRole; scoped ARN PassRole downgrades to P2 (exit 0)
+            denied_iam = Path(td) / "denied.json"
+            denied_iam.write_text(json.dumps({
+                "Statement": [
+                    {"Sid": "AllowPass", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "arn:aws:iam::123456789012:role/lambda-exec"},
+                    {"Sid": "AllowFn", "Effect": "Allow", "Action": "lambda:CreateFunction", "Resource": "*"},
+                ]
+            }), encoding="utf-8")
+            r_scoped = _run([str(RBAC), "iam", str(denied_iam), "--json"])
+            self.assertEqual(r_scoped.returncode, 0, r_scoped.stdout + r_scoped.stderr)
+            sfindings = json.loads(r_scoped.stdout)["findings"]
+            self.assertEqual(sfindings[0]["severity"], "P2")
+
+            denied_all = Path(td) / "denied_all.json"
+            denied_all.write_text(json.dumps({
+                "Statement": [
+                    {"Sid": "AllowPass", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "*"},
+                    {"Sid": "AllowFn", "Effect": "Allow", "Action": "lambda:CreateFunction", "Resource": "*"},
+                    {"Sid": "DenyPass", "Effect": "Deny", "Action": "iam:PassRole", "Resource": "*"},
+                ]
+            }), encoding="utf-8")
+            r_den = _run([str(RBAC), "iam", str(denied_all), "--json"])
+            self.assertEqual(r_den.returncode, 0, r_den.stdout + r_den.stderr)
+
 
 class TestUnicodeAndParserDifferentials(unittest.TestCase):
     def test_bidi_dup_json_nfkc_and_url_spoof(self) -> None:

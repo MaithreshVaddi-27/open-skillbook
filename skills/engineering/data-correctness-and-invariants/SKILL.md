@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core correctness analysis requires only file reading and text search. Optional static AST/regex hazard scanning (Python open() without encoding, datetime.utcnow, JS uncomparator .sort() and date-string traps) uses Python 3.10+ stdlib via scripts/check_data_hazards.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Data Correctness & Domain Invariants

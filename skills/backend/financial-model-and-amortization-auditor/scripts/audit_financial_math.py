@@ -18,7 +18,7 @@ import json
 import sys
 from dataclasses import asdict, dataclass
 from datetime import date
-from decimal import Decimal, ROUND_DOWN, ROUND_HALF_EVEN
+from decimal import Decimal, localcontext, ROUND_DOWN, ROUND_HALF_EVEN
 from pathlib import Path
 from typing import Any
 
@@ -34,17 +34,21 @@ class Finding:
 
 
 def allocate_hamilton(amount: Decimal, parts: int) -> list[Decimal]:
+    """Allocate `amount` across `parts` with exact conservation (handles negatives/refunds)."""
     if parts <= 0:
         raise ValueError("parts must be > 0")
-    exact = amount / Decimal(parts)
+    sign = -1 if amount < 0 else 1
+    abs_amt = abs(amount)
+    exact = abs_amt / Decimal(parts)
     floored = exact.quantize(CENT, rounding=ROUND_DOWN)
     items = [floored] * parts
-    residual_cents = int(((amount - sum(items)) / CENT).to_integral_value(rounding=ROUND_HALF_EVEN))
+    residual_cents = int(((abs_amt - sum(items)) / CENT).to_integral_value(rounding=ROUND_HALF_EVEN))
     for idx in range(residual_cents):
         items[idx] += CENT
-    if sum(items) != amount:
+    signed = [(-x if sign < 0 else x) for x in items]
+    if sum(signed) != amount:
         raise ValueError("Allocation reconciliation failed unexpectedly")
-    return items
+    return signed
 
 
 def day_count_fraction(d1: date, d2: date, conv: str) -> Decimal:
@@ -73,9 +77,11 @@ def check_amortization(data: dict[str, Any]) -> tuple[list[Finding], dict[str, A
     if r == 0:
         pmt = (principal / Decimal(n)).quantize(CENT, rounding=ROUND_HALF_EVEN)
     else:
-        f_r = float(r)
-        f_pmt = float(principal) * f_r / (1.0 - (1.0 + f_r) ** (-n))
-        pmt = Decimal(f"{f_pmt:.2f}")
+        with localcontext() as ctx:
+            ctx.prec = 40
+            factor = (Decimal(1) + r) ** (-n)
+            dec_pmt = principal * r / (Decimal(1) - factor)
+        pmt = dec_pmt.quantize(CENT, rounding=ROUND_HALF_EVEN)
 
     bal = principal
     prin_sum = Decimal("0.00")
@@ -94,14 +100,41 @@ def check_amortization(data: dict[str, Any]) -> tuple[list[Finding], dict[str, A
     if bal != Decimal("0.00") or prin_sum != principal:
         findings.append(Finding("P0", "amortization-residual", "schedule", f"Ending balance {bal} or principal sum {prin_sum} != {principal}."))
 
-    # Optional supplied schedule reconciliation check
+    # Optional supplied schedule row-by-row reconciliation check
+    supplied_rows = data.get("schedule")
+    if isinstance(supplied_rows, list) and supplied_rows:
+        row_bal = principal
+        row_prin_sum = Decimal("0.00")
+        for idx, row in enumerate(supplied_rows, start=1):
+            if not isinstance(row, dict):
+                raise ValueError(f"schedule[{idx}] must be an object")
+            r_int = Decimal(str(row["interest"])).quantize(CENT)
+            r_prin = Decimal(str(row["principal"])).quantize(CENT)
+            r_end = Decimal(str(row["balance"])).quantize(CENT)
+            expected_int = (row_bal * r).quantize(CENT, rounding=ROUND_HALF_EVEN)
+            if r_int != expected_int:
+                findings.append(Finding("P1", "schedule-interest-mismatch", f"schedule[{idx}]", f"Row interest {r_int} != expected {expected_int}."))
+            if "payment" in row:
+                r_pmt = Decimal(str(row["payment"])).quantize(CENT)
+                if r_prin + r_int != r_pmt:
+                    findings.append(Finding("P0", "schedule-payment-mismatch", f"schedule[{idx}]", f"principal ({r_prin}) + interest ({r_int}) != payment ({r_pmt})."))
+            if row_bal - r_prin != r_end:
+                findings.append(Finding("P0", "schedule-balance-drift", f"schedule[{idx}]", f"prev_balance ({row_bal}) - principal ({r_prin}) != balance ({r_end})."))
+            row_bal = r_end
+            row_prin_sum += r_prin
+        if row_bal != Decimal("0.00") or row_prin_sum != principal:
+            findings.append(Finding("P0", "supplied-schedule-mismatch", "schedule", f"Schedule ends at {row_bal} with principal sum {row_prin_sum} != {principal}."))
+
+    # Optional supplied schedule aggregate reconciliation check
     supplied = data.get("schedule_principal_sum")
     if supplied is not None:
         sup_dec = Decimal(str(supplied)).quantize(CENT)
         if sup_dec != principal:
             findings.append(Finding("P0", "supplied-schedule-mismatch", "schedule", f"Supplied principal sum {sup_dec} != initial principal {principal} (residual {principal - sup_dec})."))
 
-    apy = (Decimal(1) + r) ** 12 - Decimal(1)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        apy = (Decimal(1) + r) ** 12 - Decimal(1)
     return findings, {
         "principal": str(principal),
         "payment": str(pmt),
@@ -131,22 +164,33 @@ def check_xirr(data: dict[str, Any]) -> tuple[list[Finding], dict[str, Any]]:
     def npv(rate: float) -> float:
         return sum(amt / ((1.0 + rate) ** ((d - d0).days / 365.0)) for d, amt in rows)
 
-    # Bracket search + bisection
-    lo, hi = -0.99, 10.0
-    f_lo, f_hi = npv(lo), npv(hi)
+    # Segmented bracket search + bisection over wider range to catch extreme IRRs
+    grid = [-0.9999, -0.99, -0.9, -0.5, -0.1, 0.0, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 50.0, 100.0]
     root: float | None = None
-    if f_lo * f_hi <= 0:
-        for _ in range(100):
-            mid = (lo + hi) / 2.0
-            f_mid = npv(mid)
-            if abs(f_mid) < 1e-9 or (hi - lo) < 1e-9:
-                root = mid
-                break
-            if f_lo * f_mid <= 0:
-                hi, f_hi = mid, f_mid
-            else:
-                lo, f_lo = mid, f_mid
-    return findings, {"sign_changes": sign_changes, "xirr": round(root, 6) if root is not None else None}
+    roots_found: list[float] = []
+    for a, b in zip(grid, grid[1:]):
+        try:
+            fa, fb = npv(a), npv(b)
+        except OverflowError:
+            continue
+        if fa == 0.0:
+            roots_found.append(round(a, 6))
+            continue
+        if fa * fb < 0:
+            lo, hi, f_lo = a, b, fa
+            for _ in range(100):
+                mid = (lo + hi) / 2.0
+                f_mid = npv(mid)
+                if abs(f_mid) < 1e-9 or (hi - lo) < 1e-9:
+                    roots_found.append(round(mid, 6))
+                    break
+                if f_lo * f_mid <= 0:
+                    hi = mid
+                else:
+                    lo, f_lo = mid, f_mid
+    if roots_found:
+        root = roots_found[0]
+    return findings, {"sign_changes": sign_changes, "xirr": root, "xirr_roots": sorted(set(roots_found))}
 
 
 def main(argv: list[str] | None = None) -> int:

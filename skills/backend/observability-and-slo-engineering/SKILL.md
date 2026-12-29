@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core telemetry architecture and SLO math require only file reading and text search. Optional static scanning for sensitive log fields and high-cardinality metric labels uses Python 3.10+ stdlib via scripts/check_telemetry.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Observability, Telemetry Hygiene & SLO Engineering

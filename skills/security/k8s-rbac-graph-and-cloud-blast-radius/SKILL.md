@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core RBAC/IAM escalation graph analysis requires only file reading. Optional automated graph tracing uses Python 3.10+ stdlib via scripts/trace_rbac_escalation.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # K8s RBAC Graph & Cloud Blast Radius

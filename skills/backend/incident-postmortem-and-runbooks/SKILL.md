@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Triage playbooks and postmortem authoring require only file reading. Optional Markdown runbook/postmortem quality auditing uses Python 3.10+ stdlib via scripts/audit_postmortem.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Incident Response, Postmortems & Runbooks

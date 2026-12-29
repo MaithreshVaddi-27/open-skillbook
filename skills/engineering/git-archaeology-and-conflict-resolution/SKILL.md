@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Git archaeology and conflict resolution require standard git CLI and file reading. Optional marker scanning across working trees uses Python 3.10+ stdlib via scripts/scan_conflict_markers.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Git Archaeology & Conflict Resolution

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core training-loop debugging requires only file reading. Optional CSV/JSONL curve forensics and zero-PyTorch Python AST checks use Python 3.10+ stdlib via scripts/audit_training_logs.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # ML Training Dynamics & Silent Divergence

@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. WAI-ARIA APG design and screen-reader reviews require only file reading. Optional static widget auditing uses Python 3.10+ stdlib via scripts/audit_aria_widgets.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # ARIA Widgets & Keyboard Accessibility

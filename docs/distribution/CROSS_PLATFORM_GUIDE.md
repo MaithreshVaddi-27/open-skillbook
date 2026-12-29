@@ -7,10 +7,10 @@ Open Skillbook — and what is actually proven where.
 
 | Claim | macOS | Linux | Windows |
 | :--- | :--- | :--- | :--- |
-| `npx skills@1.10.1` discovery (`add . --list`) | ✅ executed live (**68 skills** on `8bf6f25`) | ✅ green (`52492430419` @ `ccf01da`, `52493488341` @ `bc5554e`; `8bf6f25` queued) | — (discovery smoke runs on Linux in CI) |
-| Installer smoke (`scripts/distribution_smoke.py`) | ✅ 9/9 checks | ✅ v1.8.0 CI green | ✅ v1.8.0 CI green |
-| Python stdlib helpers (62 skill scripts + 8 repo scripts) | ✅ unit tests + self-audit clean (see local run) | ✅ green (`52492430419` @ `ccf01da` 55 skills, `52493488341` @ `bc5554e` 59 skills) | ✅ green (`52492430419` & `52493488341`) |
-| Live host activation | OpenCode + `agy` project-scope PASS (`root-cause-debugger` only); Claude/Droid BLOCKED | UNVERIFIED | UNVERIFIED |
+| `npx skills@1.10.1` discovery (`add . --list`) | ✅ executed live (**68 skills** on `8bf6f25`) | ✅ CI-gated (`validate.yml` asserts `Found 68 skills`) | — (discovery smoke runs on Linux in CI) |
+| Installer smoke (`scripts/distribution_smoke.py`) | ✅ 9/9 checks | ✅ CI-gated | ✅ CI-gated |
+| Python stdlib helpers (62 skill scripts + 8 repo scripts) | ✅ 177 unit tests + self-audit clean (2.21s parallel) | ✅ CI-gated (Python 3.10/3.12/3.13) | ✅ CI-gated (Python 3.10/3.12/3.13) |
+| Live host activation | OpenCode (`root-cause-debugger` + isolation `n=1` pilot) & `agy` project-scope PASS; Claude/Codex BLOCKED (logged out); Droid/others UNVERIFIED | UNVERIFIED | UNVERIFIED |
 
 The CI workflow (`.github/workflows/validate.yml`) runs validation, lexical trigger coverage, verifier fixtures, manifest drift checks, umbrella self-audit, CI/Docker audit, and unit tests on Ubuntu/macOS/Windows × Python 3.10/3.12/3.13, plus the `npx skills@1.10.1` distribution smoke on all three OSes.
 

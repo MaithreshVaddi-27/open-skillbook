@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core framing and wire-format analysis require only file reading. Optional automated pcap/pcapng parsing, length-field correlation, entropy scanning, CRC-16/32 brute-forcing, and protobuf varint decoding use Python 3.10+ stdlib via scripts/inspect_wire_capture.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Binary Protocol & PCAP Forensics

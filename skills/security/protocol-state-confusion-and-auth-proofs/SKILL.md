@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core Dolev-Yao trace analysis requires only file reading. Optional automated trace checking and XML/JWT static pattern scanning use Python 3.10+ stdlib via scripts/check_protocol_trace.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Protocol State Confusion & Auth Proofs

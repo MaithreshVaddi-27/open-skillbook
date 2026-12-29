@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Uses file inspection, caller search, and existing project checks."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Spec Grilling & Safe Refactor

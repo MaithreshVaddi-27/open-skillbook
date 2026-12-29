@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Portable across coding agents and LLMs. Core ABI layout reasoning requires only file reading. Optional LP64/LLP64 struct diffing and ELF64/PE header inspection use Python 3.10+ stdlib via scripts/audit_abi_layout.py."
 metadata:
   author: Maithresh Vaddi
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Legacy Binary & ABI Compatibility Audit
