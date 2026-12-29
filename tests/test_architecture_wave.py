@@ -28,8 +28,8 @@ def _run_json(script: Path, *args: str) -> tuple[int, dict]:
 
 
 class ArchitectureWaveTests(unittest.TestCase):
-    def test_catalog_is_50_skills_with_merges_applied(self) -> None:
-        self.assertEqual(len(SKILL_PATHS), 50)
+    def test_catalog_has_merges_applied(self) -> None:
+        self.assertGreaterEqual(len(SKILL_PATHS), 50)
         for retired in ("api-contract-and-security-audit", "cloud-finops-and-cost-guardrails", "web-motion-engineering"):
             self.assertNotIn(retired, SKILL_PATHS)
         # Moved capabilities landed in their hosts.

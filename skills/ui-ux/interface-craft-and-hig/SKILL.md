@@ -48,7 +48,7 @@ Classify the requested surface before styling:
 
 1. **Detect Mode & Incumbent System:** Identify stack (React/CSS/Tailwind/SwiftUI/Compose) and preserve working tokens/conventions unless redesigning.
 2. **Load Deep References:** Read `references/tactile-motion-and-surfaces.md` (springs, velocity handoff, concentric radii, Liquid Glass) and `references/hig-platforms-and-modes.md` (iOS/macOS/visionOS/mobile parity). For web animation/View Transitions/reduced-motion work, read `references/motion-patterns-and-performance.md` and `references/reduced-motion-and-accessibility.md`; format motion-only audits with `references/motion-audit-template.md`.
-3. **Run Deterministic Auditor:** Execute `python3 scripts/audit_interface_craft.py <target> --json` (or audit CSS/SwiftUI/JSX files manually).
+3. **Run Deterministic Auditor:** Execute `<PY> <skill-dir>/scripts/audit_interface_craft.py <target> --json` (or audit CSS/SwiftUI/JSX files manually).
 4. **Deliver All Interactive States:** Verify `:active`, `:focus-visible`, loading skeletons, empty states, inline errors, and reduced-motion fallbacks before finishing.
 
 ## Examples

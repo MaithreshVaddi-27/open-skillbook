@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SKILLS_CLI = "skills@1.10.1"
+CMD_META_RE = re.compile(r"[%&|<>^!\r\n]")
 AGENTS = [
     "claude-code", "opencode", "codex", "cursor", "droid",
     "gemini-cli", "github-copilot", "antigravity-cli",
@@ -39,16 +41,20 @@ def run_cli(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> su
     full_env = dict(os.environ)
     if env:
         full_env.update(env)
-    if os.name == "nt":
-        # cmd.exe quoting differs from POSIX shlex; list2cmdline is the
-        # Windows-native argv->command-line conversion.
-        command = subprocess.list2cmdline([npx, "-y", SKILLS_CLI, *args])
-        return subprocess.run(command, cwd=cwd, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace",
-                              timeout=TIMEOUT_S, shell=True, env=full_env)
-    return subprocess.run([npx, "-y", SKILLS_CLI, *args], cwd=cwd,
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=TIMEOUT_S, env=full_env)
+    if os.name == "nt" and npx.lower().endswith((".cmd", ".bat")):
+        if any(CMD_META_RE.search(arg) for arg in args):
+            raise ValueError("Refusing to pass cmd.exe metacharacters to Windows npx shim")
+    return subprocess.run(
+        [npx, "-y", SKILLS_CLI, *args],
+        cwd=cwd,
+        shell=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=TIMEOUT_S,
+        env=full_env,
+    )
 
 
 def check(results: list[dict], name: str, ok: bool, detail: str = "") -> None:

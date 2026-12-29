@@ -7,7 +7,7 @@ All scores from executions recorded in this audit and the evaluation phase
 | Dimension | Score | Evidence |
 | :--- | :--- | :--- |
 | Spec compliance (50/50 skills) | ✅ | `validate_skills.py` exit 0; bodies ≤98/100 lines, descriptions ≤563/600 |
-| Golden-case dataset | ✅ | 67 cases (100% coverage), 40 trigger queries (pos/neg/ambiguous/adversarial incl. multi-file/multi-step); `score_ablation.py` PASS. Live P/R figures still describe the prior 36-case snapshot — see SKILL_ROUTING_EVALUATION.md |
+| Golden-case dataset | ✅ | 67 cases (100% coverage), 40 trigger queries (pos/neg/ambiguous/adversarial incl. multi-file/multi-step); `score_ablation.py` PASS. Live 40-case P/R figures appear below (`trigger-opencode-40.json`) — see SKILL_ROUTING_EVALUATION.md |
 | Unit tests | ✅ | 111/111 OK post-audit-fix (`python3 -m unittest discover -s tests`); baseline was 104/104 |
 | Self-audit cleanliness | ✅ | 28 auditors, 0 findings (`audit_project.py .`) |
 | Manifest/version consistency | ✅ | `generate_manifests.py --check` OK; plugin.json = 50 paths, all on disk |

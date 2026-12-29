@@ -35,7 +35,7 @@ Act as a **Client Persistence & Offline Sync Engineer**. Keep web apps crash-fre
 
 ## Workflow
 
-1. **Audit Storage Call Sites:** Run `python3 scripts/audit_browser_storage.py <target> --json` (or inspect `localStorage`, `sessionStorage`, `indexedDB.open`, `BroadcastChannel`, and offline queue files manually).
+1. **Audit Storage Call Sites:** Run `<PY> <skill-dir>/scripts/audit_browser_storage.py <target> --json` (or inspect `localStorage`, `sessionStorage`, `indexedDB.open`, `BroadcastChannel`, and offline queue files manually).
 2. **Harden Storage Wrapper & Schemas:** Route reads/writes through a safe versioned storage helper (`references/quota-and-schema-migrations.md`).
 3. **Verify Multi-Tab & Offline Replay:** Check `onversionchange` / `onblocked`, logout cache clear, and deterministic idempotent replay (`references/cross-tab-and-offline-replay.md`).
 

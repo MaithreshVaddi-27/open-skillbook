@@ -33,7 +33,7 @@ Act as a **Parser & Pattern Reliability Engineer**. Ensure untrusted strings nev
 
 1. **Inventory Pattern & Parser Entry Points:** Locate regex literals, dynamic `re.compile`/`new RegExp` sites, YAML/XML/JSON/Markdown/template parsers, and user-facing glob/search endpoints.
 2. **Run Deterministic Auditor (or Manual Fallback):**
-   - Execute `python3 scripts/audit_regex_and_parsing.py <target> --json` (read `references/redos-and-linear-engines.md` and `references/bounded-parsers-and-limits.md` for engine-specific mitigations).
+   - Execute `<PY> <skill-dir>/scripts/audit_regex_and_parsing.py <target> --json` (read `references/redos-and-linear-engines.md` and `references/bounded-parsers-and-limits.md` for engine-specific mitigations).
 3. **Refactor & Bound:** Replace nested-quantifier/wildcard regexes with linear equivalents or explicit string parsing, escape dynamic patterns, hoist compilation, and enforce byte + depth caps on parsers.
 4. **Verify With Adversarial Inputs:** Benchmark with long near-match non-matching strings (e.g., `"a" * 30_000 + "!"`) and deeply nested inputs (`"[" * 10_000`) to confirm millisecond linear completion and clean rejection.
 

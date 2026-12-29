@@ -20,5 +20,5 @@
 
 ## Verification
 
-- Auditor command (`python3 scripts/audit_finops_iac.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_finops_iac.py <target> --json`): `<exit code & count | UNVERIFIED>`
 - Dry-run / `terraform plan` review before apply: `<PASS / UNVERIFIED>`

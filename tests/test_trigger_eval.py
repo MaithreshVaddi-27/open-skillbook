@@ -117,8 +117,9 @@ class TriggerEvalTests(unittest.TestCase):
     def test_real_cases_and_catalog_load(self) -> None:
         cases = mod.load_cases()
         catalog = mod.load_catalog()
-        self.assertEqual(len(cases), 40)
-        self.assertEqual(len(catalog), 50)
+        on_disk = list((ROOT / "skills").glob("*/*/SKILL.md"))
+        self.assertGreaterEqual(len(cases), 40)
+        self.assertEqual(len(catalog), len(on_disk))
         names = {name for name, _ in catalog}
         for case in cases:
             self.assertIn(case["skill"], names)

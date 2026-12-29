@@ -31,7 +31,7 @@ Act as a **Staff Platform & Distributed Contracts Engineer**. Prevent silent ser
 | :--- | :--- | :--- | :--- |
 | **Add required field** | **BREAKING (`P0`)** — old clients fail validation | Safe *only* if consumers ignore unknown fields & new field is additive | Make new request field optional with deterministic server default first. |
 | **Remove or rename property** | **BREAKING (`P0`)** if client still sends strict payload | **BREAKING (`P0`)** — old consumers read `undefined`/crash | Dual-emit old + new keys; deprecate & sunset after telemetry confirms 0 callers. |
-| **Narrow enum (`A\|B\|C` → `A\|B`)** | **BREAKING (`P0`)** — old client sends `C` | **Safe** for strict clients (wait: unless new value `D` was *added* to response!) | Adding a new value `D` to a *response* enum breaks closed client `switch` without default! |
+| **Narrow enum (`A\|B\|C` → `A\|B`)** | **BREAKING (`P0`)** — old client sends `C` | **BREAKING (`P0`)** if old clients branch on, display, or persist `C`; safe *only* after telemetry proves `0` consumers depend on `C` | Deprecate `C` before removing; add `UNKNOWN` fallback in clients for future *added* response values `D`. |
 | **Change scalar type (`int` → `str`)** | **BREAKING (`P0`)** | **BREAKING (`P0`)** | Introduce a distinct additive field (`id_str`) and migrate incrementally. |
 | **Reuse Protobuf field number** | **DATA CORRUPTION (`P0`)** | **DATA CORRUPTION (`P0`)** | Add `reserved <tag>;` permanently when retiring Protobuf fields. |
 

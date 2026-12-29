@@ -268,12 +268,13 @@ def main() -> int:
         return 2
 
     findings = scan_target(target)
-    blocking = [f for f in findings if f.severity == "P0"]
+    blocking = [f for f in findings if f.severity in {"P0", "P1"}]
     if args.json:
         print(
             json.dumps(
                 {
                     "target": str(target),
+                    "count": len(findings),
                     "finding_count": len(findings),
                     "blocking_count": len(blocking),
                     "findings": [asdict(f) for f in findings],

@@ -9,7 +9,7 @@ into enforceable rules. “Supported” below means **CI-tested**, nothing vague
 | Surface | Standard |
 |---|---|
 | OS | Ubuntu + macOS + Windows (latest runners), CI matrix always 3-OS |
-| Python | **Floor = tested matrix.** Near-term target: 3.10 / 3.12 / 3.13 in CI; docs may claim only versions in the matrix. The current blanket “3.9+” claim (76 mentions) is non-compliant until 3.9 joins CI or the claim is restated — D7 picks one. Syntax must stay within the floor (`from __future__ import annotations`; no `tomllib` <3.11, no `match` <3.10 unless floor allows). |
+| Python | **Floor = tested matrix (3.10 / 3.12 / 3.13 in CI).** Docs may claim only versions in the matrix. Syntax must stay within Python 3.10 (`from __future__ import annotations`; no `tomllib` <3.11). |
 | Node | Only for the `npx skills` installer path: **≥22.20** (Vercel CLI requirement), documented in README install section. Not a runtime dependency of any skill. |
 | Shell | None required. All automation is Python invoked explicitly; docs give POSIX and PowerShell spellings side by side. No `chmod +x`, no shebang dependence (files are 0644 by design). |
 

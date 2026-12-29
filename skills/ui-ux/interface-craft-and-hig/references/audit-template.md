@@ -22,5 +22,5 @@
 
 ## Verification
 
-- Auditor command (`python3 scripts/audit_interface_craft.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_interface_craft.py <target> --json`): `<exit code & count | UNVERIFIED>`
 - Rendered browser / Simulator tactile check: `<PASS / UNVERIFIED>`

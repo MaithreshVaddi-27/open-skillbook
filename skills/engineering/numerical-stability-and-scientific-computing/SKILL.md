@@ -34,7 +34,7 @@ Act as a **Staff Scientific Computing & Numerical Engineer**. Prevent silent pre
 ## Workflow
 
 1. **Identify Numerical Kernel & Units:** Map float types (`float32`/`float64`), exponentials/logs/variances, broadcasting boundaries, and physical dimensions.
-2. **Run Deterministic Auditor:** Execute `python3 scripts/audit_numerical_hazards.py <target> --json` (read `references/ieee754-and-conditioning.md` and `references/arrays-rng-and-units.md`).
+2. **Run Deterministic Auditor:** Execute `<PY> <skill-dir>/scripts/audit_numerical_hazards.py <target> --json` (read `references/ieee754-and-conditioning.md` and `references/arrays-rng-and-units.md`).
 3. **Stabilize Formulas & Isolate State:** Replace unstable expressions (`log-sum-exp`, `expm1`, `log1p`, Welford), use `isclose`, upcast accumulators, and pass local RNG instances.
 4. **Verify Across Extreme Scales:** Test subnormal values (`1e-12`), large shifts (`1e9 + 1e-6`), NaN/Inf sanitization, and shape mismatches cleanly.
 

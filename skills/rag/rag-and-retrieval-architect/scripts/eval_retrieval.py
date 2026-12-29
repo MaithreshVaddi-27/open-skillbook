@@ -125,7 +125,7 @@ def audit_chunks(chunks: list[dict[str, Any]], min_chars: int, max_chars: int, r
         if require_tenant and not meta.get("tenant_id") and not meta.get("acl_principals"):
             findings.append({"severity": "P0", "rule": "missing-tenant-acl", "chunk_id": cid, "message": "Missing tenant_id or acl_principals metadata for pre-filtering."})
 
-    return {"chunk_count": len(chunks), "finding_count": len(findings), "findings": findings}
+    return {"chunk_count": len(chunks), "count": len(findings), "finding_count": len(findings), "findings": findings}
 
 
 def main(argv: list[str] | None = None) -> int:

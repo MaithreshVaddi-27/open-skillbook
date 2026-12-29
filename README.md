@@ -109,7 +109,7 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 
 Paths above are where each host *discovers* skills per its vendor documentation, and where the `npx skills` installer writes (the installer canonicalizes shared installs into `.agents/skills/` and symlinks agent-specific dirs to it; use `--copy` where symlinks are unavailable). Installer behaviour was verified on macOS for every flag above (`scripts/distribution_smoke.py`, 9/9 checks); live activation inside each host is **not** claimed — see the [harness support matrix](docs/distribution/HARNESS_SUPPORT_MATRIX.md) for per-harness evidence levels, and [installation docs](docs/distribution/INSTALLATION.md) for setup, updates, and troubleshooting. Freebuff/FreeHand have no verified installer flag or vendor-confirmed path in this repository's evidence; treat `.agents/skills/` there as an unverified hypothesis and confirm in-host before relying on it.
 
-**Release status:** v1.8.0 carries a CONDITIONAL verdict — local gates green (50 skills validated, 0 self-audit findings) and CI green on Ubuntu/macOS/Windows (runs 48745676054, 48753435527, 48754459857); OpenCode + Antigravity activation live-proven at project scope, other hosts UNVERIFIED (see [remaining issues](docs/release/REMAINING_ISSUES.md)).
+**Release status:** v1.8.0 carries a CONDITIONAL verdict — local gates green (50 skills validated, 0 self-audit findings) and CI green on Ubuntu/macOS/Windows (runs 48745676054, 48753435527, 48754459857, 48762610795, 48767786651); OpenCode + Antigravity activation live-proven at project scope, other hosts UNVERIFIED (see [remaining issues](docs/archive/v1.8.0/REMAINING_ISSUES.md)).
 
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>
@@ -162,7 +162,7 @@ Paths above are where each host *discovers* skills per its vendor documentation,
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [database-and-migration-safety](skills/backend/database-and-migration-safety/SKILL.md) | `EXPLAIN (ANALYZE, BUFFERS)`, composite/partial indexes, keyset pagination, `SKIP LOCKED`, expand-contract DDL. | Stdlib SQL lock-hazard linter (`scripts/lint_migrations.py`) |
-| [resilient-backend-workflows](skills/backend/resilient-backend-workflows/SKILL.md) | Transactional outbox, consumer idempotency, backoff + jitter + DLQs, fencing locks, stampede defense, graceful drain. | Failure decision matrices |
+| [resilient-backend-workflows](skills/backend/resilient-backend-workflows/SKILL.md) | Transactional outbox, consumer idempotency, backoff + jitter + DLQs, fencing locks, stampede defense, graceful drain. | Stdlib retry/queue auditor (`scripts/audit_resilient.py`) + decision matrices |
 | [rate-limiting-and-quota-metering](skills/backend/rate-limiting-and-quota-metering/SKILL.md) | Sliding-window/token-bucket limiters, spoof-proof proxy IPs, atomic credit reservations, `Retry-After` on `429`. | Stdlib rate-limit auditor (`scripts/audit_rate_limits.py`) |
 | [streaming-etl-and-memory-bounds](skills/backend/streaming-etl-and-memory-bounds/SKILL.md) | Constant-memory CSV/NDJSON/export streaming, `stream=True` HTTP caps, chunked upserts, poison-row isolation. | Stdlib streaming I/O auditor (`scripts/audit_streaming_io.py`) |
 | [realtime-streaming-and-ws](skills/backend/realtime-streaming-and-ws/SKILL.md) | SSE vs WebSocket selection, WS `Origin` CSWSH checks, session revocation, bounded slow-consumer queues, reconnect jitter. | Stdlib realtime auditor (`scripts/audit_realtime.py`) |
@@ -197,7 +197,7 @@ Paths above are where each host *discovers* skills per its vendor documentation,
 | [dependency-and-build-hygiene](skills/engineering/dependency-and-build-hygiene/SKILL.md) | Isolated major upgrades, frozen lockfiles, stdlib-first threshold, runtime vs. dev dependency boundaries. | Stdlib manifest auditor (`scripts/audit_manifest_deps.py`) |
 | [technical-review-and-adr-craft](skills/engineering/technical-review-and-adr-craft/SKILL.md) | Non-sycophantic evidence-based review responses, `Blocking` vs `[nit]` PR triage, concise numbered ADRs. | Stdlib ADR completeness auditor (`scripts/audit_adrs.py`) |
 | [profiling-and-benchmark-rigor](skills/engineering/profiling-and-benchmark-rigor/SKILL.md) | Flamegraph-first profiling, warmup & DCE prevention, release builds, tail stats (`p50`/`p95`/`p99`/`IQR`), noise floors. | Stdlib benchmark comparator (`scripts/compare_benchmarks.py`) |
-| [change-verification-gate](skills/engineering/change-verification-gate/SKILL.md) | Pre-PR gate with rationalization stop-signs, two-axis diff review, and `PASS \| CONDITIONAL \| FAIL \| BLOCKED` proof. | Diff & risk checklist |
+| [change-verification-gate](skills/engineering/change-verification-gate/SKILL.md) | Pre-PR gate with rationalization stop-signs, two-axis diff review, and `PASS \| CONDITIONAL \| FAIL \| BLOCKED` proof. | Stdlib report-evidence checker (`scripts/check_verification_evidence.py`) + diff checklist |
 | [root-cause-debugger](skills/engineering/root-cause-debugger/SKILL.md) | Reproduce, instrument boundaries, trace backward, fix once, and prove regression across CI flakes and bugs. | Failure playbooks |
 | [behavioral-test-and-mutation-audit](skills/engineering/behavioral-test-and-mutation-audit/SKILL.md) | Mutant-flip coverage, boundary-only mocks, revert-to-verify proofs, algebraic properties, flake removal. | Stdlib AST test-hygiene auditor (`scripts/audit_tests.py`) |
 | [e2e-and-browser-testing](skills/engineering/e2e-and-browser-testing/SKILL.md) | Semantic locators, zero sleep/`networkidle` flakes, per-worker isolation, real-stack journeys, failure traces. | Stdlib E2E spec linter (`scripts/audit_e2e.py`) |
@@ -245,6 +245,6 @@ py -3 scripts/validate_skills.py; if ($?) { py -3 evals/score_ablation.py }; if 
 
 The project audit selects from registered auditors based on the target. It does not run every bundled helper. Exit `0` means the selected checks completed without blocking findings, `1` means they completed with blockers, and `2` means the audit was incomplete or invalid. Inspect the report for findings and errors; a static scan is not runtime verification.
 
-- **Changelog & releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.7.0`).
+- **Changelog & releases:** See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/MaithreshVaddi-27/open-skillbook/releases) (`v1.8.0`).
 - **Agent evaluation:** See [evals/README.md](evals/README.md) for matched runs with no skill, the previous skill, and the revised skill.
 - **Security & Contributing:** See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [MIT License](LICENSE).

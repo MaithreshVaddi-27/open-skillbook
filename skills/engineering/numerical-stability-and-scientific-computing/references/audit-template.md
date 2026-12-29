@@ -18,4 +18,4 @@
 ## Verification
 
 - Scale-stress & edge test (`1e-12`, `1e9`, NaN guard, shape check): `<PASS / FAIL / Not run>`
-- Auditor command (`python3 scripts/audit_numerical_hazards.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_numerical_hazards.py <target> --json`): `<exit code & count | UNVERIFIED>`

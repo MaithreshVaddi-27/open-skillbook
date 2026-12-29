@@ -19,4 +19,4 @@
 
 - ReDoS near-match probe (e.g., `N = 20,000` mismatching string): `<elapsed ms | Not run>`
 - Deep nesting / DTD rejection check: `<PASS / FAIL / N/A>`
-- Auditor command (`python3 scripts/audit_regex_and_parsing.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_regex_and_parsing.py <target> --json`): `<exit code & count | UNVERIFIED>`

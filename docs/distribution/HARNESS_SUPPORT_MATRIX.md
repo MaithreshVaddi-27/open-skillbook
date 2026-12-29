@@ -7,10 +7,8 @@ Evidence levels — a harness is only as "supported" as its evidence:
   dirs (`scripts/distribution_smoke.py`, 9/9 checks, this evaluation).
 - **Vendor-doc** — the host's official documentation states the discovery
   path/behaviour, fetched and read during this evaluation.
-- **UNVERIFIED (live activation)** — no run inside the actual host proved
-  the model discovers/invokes these skills. This applies to **every**
-  harness below until someone runs the in-host smoke in the last column.
-  File placement ≠ activation.
+- **Live-activated (project scope)** — `scripts/harness_smoke.py` proved discovery + match invocation + unrelated non-invocation inside the actual host (OpenCode tool event; Antigravity `agy` loaded-skill path reference). See archived [HARNESS_ACTIVATION_EVIDENCE.md](../archive/v1.8.0/HARNESS_ACTIVATION_EVIDENCE.md) and [CROSS_HARNESS_EVIDENCE.md](../archive/v1.8.0/CROSS_HARNESS_EVIDENCE.md).
+- **BLOCKED / UNVERIFIED (live activation)** — hosts without auth/subscription (Claude Code, Droid) or absent CLIs (Codex, Cursor, Gemini CLI, GitHub Copilot, Freebuff) have **no** live activation proof. File placement ≠ activation.
 
 Canonical layout reminder: installer writes one real copy under
 `.agents/skills/<name>/` and symlinks (default) or copies (`--copy`) agent
@@ -19,14 +17,14 @@ agent-specific directory at all.
 
 | Harness | `-a` flag | Project discovery | Global discovery | Evidence | In-host smoke still needed |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Claude Code | `claude-code` | `.claude/skills/<name>/SKILL.md` (symlinked folders supported) | `~/.claude/skills/` | Installer-verified + vendor-doc (symlinks explicitly supported; `/reload-skills`) | `/skills` lists a test skill; prompt matching its description invokes it |
-| OpenCode | `opencode` | `.opencode/skills/` native; `.claude/skills/`, `.agents/skills/` compat | `~/.config/opencode/skills/` native; `~/.claude/skills/`, `~/.agents/skills/` compat | Installer-verified + vendor-doc (compat dirs, precedence, `skill` permissions) | `@<skill-id>` loads body; `opencode/autoinvoke` respected |
+| Claude Code | `claude-code` | `.claude/skills/<name>/SKILL.md` (symlinked folders supported) | `~/.claude/skills/` | Installer-verified + vendor-doc; live smoke **BLOCKED** (logged out in audit env) | Log in and run `harness_smoke.py --host claude` |
+| OpenCode | `opencode` | `.opencode/skills/` native; `.claude/skills/`, `.agents/skills/` compat | `~/.config/opencode/skills/` native; `~/.claude/skills/`, `~/.agents/skills/` compat | Installer-verified + vendor-doc + **PASS (project scope)** via `skill` tool event (`root-cause-debugger` only) | Multi-skill + execution-verifier runs |
 | Codex CLI | `codex` | `.agents/skills/` (walked CWD → repo root) | `~/.agents/skills/` (vendor-doc; **not** `~/.codex/skills/`) | Installer-verified + vendor-doc (symlinked folders followed; duplicate names both listed) | `$skill` mention + implicit match on description |
 | Cursor | `cursor` | `.agents/skills/` | `~/.cursor/skills/` | Installer-verified; vendor doc page redirected off-site during evaluation → discovery path from installer table only | Confirm `.agents/skills/` scan in current Cursor build |
-| Droid (Factory) | `droid` | `.factory/skills/` native; `.agents/skills/**` compat | `~/.factory/skills/` native; `~/.agents/skills/` compat | Installer-verified + vendor-doc (compat scopes, `/skills` manager, `disabledSkills`) | `/skills` Effective tab shows skill enabled |
+| Droid (Factory) | `droid` | `.factory/skills/` native; `.agents/skills/**` compat | `~/.factory/skills/` native; `~/.factory/skills/` compat | Installer-verified + vendor-doc; live smoke **BLOCKED** (402 no active subscription) | Set `FACTORY_API_KEY` / subscription and run `harness_smoke.py --host droid` |
 | Gemini CLI | `gemini-cli` | `.gemini/skills/` or `.agents/skills/` (alias wins in-tier) | `~/.gemini/skills/` or `~/.agents/skills/` | Installer-verified + vendor-doc (`/skills list`, `/skills reload`, consent prompt). Note: vendor now steers unpaid users to Antigravity CLI | `/skills list` shows skill; activation prompts for consent |
 | GitHub Copilot | `github-copilot` | `.agents/skills/` or `.github/skills/` | `~/.copilot/skills/` | Installer-verified + vendor-doc (Copilot CLI/app/VS Code surfaces) | Skill appears in Copilot CLI `/skills` (VS Code paths may differ — verify in your surface) |
-| Antigravity CLI | `antigravity-cli` | `.agents/skills/` | **Conflict:** vendor doc lists `~/.gemini/antigravity-cli/skills/` (+ `~/.gemini/antigravity/skills/`, `~/.gemini/skills/`); installer table lists `~/.gemini/config/skills/` | Installer-verified (project, via universal path) + vendor-doc; **global path UNVERIFIED due to conflict** — prefer project installs or manual copy to the vendor-listed dir, then confirm in-host | `agy` skill list shows the skill from your chosen global dir |
+| Antigravity CLI | `antigravity-cli` | `.agents/skills/` | **Conflict:** vendor doc lists `~/.gemini/antigravity-cli/skills/` (+ `~/.gemini/antigravity/skills/`, `~/.gemini/skills/`); installer table lists `~/.gemini/config/skills/` | Installer-verified + vendor-doc + **PASS (project scope, path ref)** (`root-cause-debugger` only); **global path UNVERIFIED due to conflict** — prefer project installs | Resolve global dir (`R4`) + tool-event / execution-verifier smoke |
 | Freebuff | *(none verified)* | Hypothesised `.agents/skills/` only — **no vendor evidence gathered** | — | **UNVERIFIED entirely.** No installer flag found; do not treat README mentions elsewhere as support | Manual copy to `.agents/skills/`, then confirm the host lists/invokes it |
 | FreeHand | *(none verified)* | Unknown — no vendor documentation located in this evaluation | — | **UNVERIFIED entirely** | Same manual-confirm procedure; report findings before claiming support |
 | Other agents | `'*'` / picker | Installer-detected agents only | — | Installer rejects unknown `-a` values loudly (exit 1 + valid list) | Per-agent smoke as above |
@@ -56,8 +54,9 @@ intersection. Consequences:
   packaged as a plugin; this repo currently distributes via `npx skills`
   folder installs. No Codex plugin package is published — do not claim one.
 - **skills.sh / `npx skills` registry:** discovery smoke (`add . --list` →
-  "Found 50 skills") runs in CI on Linux. Registry *listing* on skills.sh is
-  **UNVERIFIED** (repo not submitted/checked there in this evaluation).
+  "Found 50 skills") runs in CI on Linux. Live listing exists at
+  `skills.sh/MaithreshVaddi-27/open-skillbook` but was **stale** at last check
+  (52 skills incl. 3 retired, missing `skill-authoring`; see `R10`).
 
 ## How to upgrade a harness from UNVERIFIED
 

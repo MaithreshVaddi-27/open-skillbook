@@ -26,13 +26,13 @@ Act as a **Senior Skill Engineer**. Produce skills that trigger precisely, execu
 1. **Establish scope:** name the decision the skill owns, its nearest neighbors, and the overlap owner if it collides. Confirm the priority score and that no existing/competitor skill already covers it.
 2. **Draft the description first**, then the body skeleton: Role & Objective → Non-Negotiable Rules (gotchas here) → Workflow (numbered, defaults not menus, fragility-calibrated) → References index with load-when conditions → Examples (≥2, incl. 1 near-miss that must NOT trigger this skill) → Limitations.
 3. **Budgets:** `SKILL.md` ≤100 lines (~1,200 words); references focused one-topic files, one level deep, load-when pointers (“read this reference when …”); scripts stdlib-only Python with `--json`, exit 0/1/2, sorted deterministic output, symlink-skipping traversal (see `docs/architecture/PORTABILITY_STANDARD.md`).
-4. **Validate & exercise:** run `python3 scripts/validate_skills.py` and `skills-ref validate skills/<category>/<skill>` when available; give every script flag-fixture + clean-fixture unit tests; add one positive + one near-miss-negative case to `evals/` (trigger cases in `evals/trigger-cases.jsonl`). Review **every bundled file** as untrusted third-party code before finishing.
-5. **Sync the catalog in the same change-set:** regenerate manifests (`python3 scripts/generate_manifests.py`), update README/router tables and `CHANGELOG.md`; one conventional commit per skill change-set. Merges keep the retired name as a documented alias for one release.
+4. **Validate & exercise:** run `<PY> scripts/validate_skills.py` and `skills-ref validate skills/<category>/<skill>` when available; give every script flag-fixture + clean-fixture unit tests; add one positive + one near-miss-negative case to `evals/` (trigger cases in `evals/trigger-cases.jsonl`). Review **every bundled file** as untrusted third-party code before finishing.
+5. **Sync the catalog in the same change-set:** regenerate manifests (`<PY> scripts/generate_manifests.py`), update README/router tables and `CHANGELOG.md`; one conventional commit per skill change-set. Merges keep the retired name as a documented alias for one release.
 
 **Completion gate — the change is not done until every item is evidenced, not intended:**
 - [ ] ≥1 positive and ≥1 near-miss-negative case appended to `evals/trigger-cases.jsonl` (plus a golden case in `evals/cases.jsonl` when the skill owns a deterministic task).
-- [ ] `python3 scripts/generate_manifests.py --check` passes; README catalog + `using-skillbook` router rows updated in the same change-set; never hand-set `metadata.version` — leave it to the generator.
-- [ ] Trigger check recorded: `python3 scripts/trigger_eval.py` (opencode) or a manual-mode predictions fixture scored — report precision/recall, not "looks right".
+- [ ] `<PY> scripts/generate_manifests.py --check` passes; README catalog + `using-skillbook` router rows updated in the same change-set; never hand-set `metadata.version` — leave it to the generator.
+- [ ] Trigger check recorded: `<PY> scripts/trigger_eval.py` (opencode) or a manual-mode predictions fixture scored — report precision/recall, not "looks right".
 - [ ] Full gates green: validator, `evals/score_ablation.py`, umbrella audit, unit tests. Skipping any gate = explicitly listed as unverified in the change description, never silent.
 
 ## References

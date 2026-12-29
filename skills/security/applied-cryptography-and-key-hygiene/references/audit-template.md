@@ -18,4 +18,4 @@
 ## Verification
 
 - Tampered tag/AAD & constant-time check tests: `<PASS / FAIL / Not run>`
-- Auditor command (`python3 scripts/audit_crypto_usage.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_crypto_usage.py <target> --json`): `<exit code & count | UNVERIFIED>`

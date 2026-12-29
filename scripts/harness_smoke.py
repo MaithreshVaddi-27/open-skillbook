@@ -18,12 +18,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shlex
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+CMD_META_RE = re.compile(r"[%&|<>^!\r\n]")
 
 REPO = Path(__file__).resolve().parents[1]
 SKILL_NAME = "root-cause-debugger"
@@ -46,12 +48,22 @@ HOST_PROJECT_PATHS = {
 
 
 def run_cmd(argv: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
-    if os.name == "nt":
-        command = subprocess.list2cmdline(argv)
-        return subprocess.run(command, cwd=cwd, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=timeout, shell=True)
-    return subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", timeout=timeout)
+    exe = shutil.which(argv[0])
+    if not exe:
+        raise FileNotFoundError(f"host CLI '{argv[0]}' not on PATH")
+    if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+        if any(CMD_META_RE.search(arg) for arg in argv[1:]):
+            raise ValueError("Refusing to pass cmd.exe metacharacters to Windows .cmd/.bat shim without shell=True")
+    return subprocess.run(
+        [exe, *argv[1:]],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+        shell=False,
+    )
 
 
 def host_argv(host: str, prompt: str) -> list[str]:
@@ -66,23 +78,51 @@ def host_argv(host: str, prompt: str) -> list[str]:
     raise ValueError(host)
 
 
+def _is_skill_tool_event(node: object) -> bool:
+    """Return True if a parsed JSON event node represents invoking SKILL_NAME via a skill tool."""
+    if isinstance(node, dict):
+        tool_val = str(node.get("tool") or "").lower()
+        name_val = str(node.get("name") or "").lower()
+        type_val = str(node.get("type") or "").lower()
+        is_skill_tool = tool_val == "skill" or name_val == "skill"
+        if is_skill_tool:
+            serialized = json.dumps(node).lower()
+            if SKILL_NAME in serialized:
+                return True
+        if type_val == "tool_use" and (name_val == SKILL_NAME or tool_val == SKILL_NAME):
+            return True
+        if type_val == "tool_use" and is_skill_tool:
+            return SKILL_NAME in json.dumps(node.get("input", {})).lower()
+        for value in node.values():
+            if _is_skill_tool_event(value):
+                return True
+    elif isinstance(node, list):
+        return any(_is_skill_tool_event(item) for item in node)
+    return False
+
+
 def invoked_in_output(host: str, text: str) -> bool:
     """True only with positive evidence a skill tool fired for SKILL_NAME.
 
-    opencode/claude stream-json: a single-line event carrying both the skill
-    tool name and this skill's id/name. droid/agy text/json: the response must
-    reference the skill at its installed project path (their transcripts echo
-    loaded skills by path); a bare name mention -- e.g. the discovery listing
-    the match prompt asks for first -- does not count as invocation.
+    opencode/claude stream-json: a parsed JSON event carrying a skill tool
+    invocation targeting SKILL_NAME (never a raw substring echo). droid/agy
+    text/json: the response must reference the skill at its installed project
+    path (with OS separator normalization).
     """
     if host in ("opencode", "claude"):
         for line in text.splitlines():
-            lowered = line.lower()
-            is_tool_event = "tool_use" in lowered or '"tool":"skill"' in lowered or '"tool": "skill"' in lowered
-            if is_tool_event and SKILL_NAME in lowered:
+            stripped = line.strip()
+            if not stripped.startswith("{"):
+                continue
+            try:
+                event = json.loads(stripped)
+            except json.JSONDecodeError:
+                continue
+            if _is_skill_tool_event(event):
                 return True
         return False
-    return f"{HOST_PROJECT_PATHS[host]}/{SKILL_NAME}" in text
+    normalized = text.replace("\\", "/")
+    return f"{HOST_PROJECT_PATHS[host]}/{SKILL_NAME}" in normalized
 
 
 AUTH_ERROR_MARKERS = (

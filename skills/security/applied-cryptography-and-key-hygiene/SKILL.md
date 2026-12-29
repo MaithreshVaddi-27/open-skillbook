@@ -34,7 +34,7 @@ Act as a **Cryptographic Security Engineer**. Eliminate homegrown crypto, ECB/un
 ## Workflow
 
 1. **Inventory Crypto Primitives & Key Flows:** Locate cipher calls, password helpers, token generators, MAC/HMAC checks, and KMS/secret loading.
-2. **Run Deterministic Auditor:** Execute `python3 scripts/audit_crypto_usage.py <target> --json` (or inspect manually when Python is unavailable).
+2. **Run Deterministic Auditor:** Execute `<PY> <skill-dir>/scripts/audit_crypto_usage.py <target> --json` (or inspect manually when Python is unavailable).
 3. **Remediate & Bind AAD/Keys:** Swap unsafe modes/nonces/PRNGs/comparisons, attach `key_id` + context AAD, and avoid secret division/branching.
 4. **Verify With Adversarial & Wycheproof Edge Cases:** Test forged tags, bit-flipped AAD, truncated signatures, invalid ECDSA/DER encodings, and key-rotation dual-read rounds.
 

@@ -19,4 +19,4 @@
 
 - Restricted/corrupt storage check (malformed JSON + mocked `QuotaExceededError`): `<PASS / FAIL / Not run>`
 - Multi-tab IDB upgrade & offline duplicate-replay test: `<PASS / FAIL / N/A>`
-- Auditor command (`python3 scripts/audit_browser_storage.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Auditor command (`<PY> <skill-dir>/scripts/audit_browser_storage.py <target> --json`): `<exit code & count | UNVERIFIED>`

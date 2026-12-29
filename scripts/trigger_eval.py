@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,16 +38,25 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "evals" / "trigger-cases.jsonl"
 SKILLS_GLOB = "skills/*/*/SKILL.md"
+CMD_META_RE = re.compile(r"[%&|<>^!\r\n]")
+
+if str(REPO / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO / "scripts"))
+from validate_skills import parse_frontmatter  # noqa: E402
 
 
 def load_catalog() -> list[tuple[str, str]]:
     catalog = []
     for path in sorted(REPO.glob(SKILLS_GLOB)):
         text = path.read_text(encoding="utf-8")
-        name_m = re.search(r"^name:\s*(.+)$", text, re.M)
-        desc_m = re.search(r"^description:\s*(.+)$", text, re.M)
-        if name_m and desc_m:
-            catalog.append((name_m.group(1).strip().strip('"'), desc_m.group(1).strip().strip('"')))
+        try:
+            fm, _ = parse_frontmatter(text)
+        except Exception:  # noqa: BLE001
+            continue
+        name = fm.get("name")
+        desc = fm.get("description")
+        if isinstance(name, str) and isinstance(desc, str) and name.strip() and desc.strip():
+            catalog.append((name.strip(), " ".join(desc.split())))
     return catalog
 
 
@@ -148,15 +158,24 @@ def _event_texts_and_tokens(raw: str) -> tuple[str, dict]:
 
 
 def run_opencode_trial(prompt: str, timeout: int) -> tuple[dict[str, str | None], dict]:
-    argv = ["opencode", "run", "--format", "json", prompt]
+    exe = shutil.which("opencode")
+    if not exe:
+        raise FileNotFoundError("opencode CLI not found on PATH")
+    argv = [exe, "run", "--format", "json", prompt]
+    if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+        if any(CMD_META_RE.search(arg) for arg in argv[1:]):
+            raise ValueError("Refusing to pass cmd.exe metacharacters to Windows .cmd/.bat shim without shell=True")
     with tempfile.TemporaryDirectory(prefix="trigger-eval-") as tmp:
-        if os.name == "nt":
-            proc = subprocess.run(subprocess.list2cmdline(argv), cwd=tmp, shell=True,
-                                  capture_output=True, text=True, encoding="utf-8",
-                                  errors="replace", timeout=timeout)
-        else:
-            proc = subprocess.run(argv, cwd=tmp, capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace", timeout=timeout)
+        proc = subprocess.run(
+            argv,
+            cwd=tmp,
+            shell=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
     raw = (proc.stdout or "") + (proc.stderr or "")
     text, tokens = _event_texts_and_tokens(raw)
     try:

@@ -26,14 +26,19 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 PLUGIN_PATH = ROOT / ".claude-plugin" / "plugin.json"
 CATEGORY_ORDER = ["ui-ux", "web", "rag", "backend", "security", "engineering"]
+FRONTMATTER_RE = re.compile(r"^(---\n)(.*?)(\n---\n?)", re.DOTALL)
+
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from validate_skills import parse_frontmatter  # noqa: E402
 
 
 def discover_skills() -> list[tuple[str, Path]]:
     skills: list[tuple[str, Path]] = []
-    for cat in CATEGORY_ORDER:
+    present_cats = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
+    ordered_cats = [c for c in CATEGORY_ORDER if c in present_cats] + [c for c in present_cats if c not in CATEGORY_ORDER]
+    for cat in ordered_cats:
         cat_dir = SKILLS_DIR / cat
-        if not cat_dir.is_dir():
-            continue
         for skill_md in sorted(cat_dir.glob("*/SKILL.md")):
             skills.append((cat, skill_md.parent))
     return skills
@@ -41,8 +46,12 @@ def discover_skills() -> list[tuple[str, Path]]:
 
 def skill_description(skill_dir: Path) -> str:
     text = skill_dir.joinpath("SKILL.md").read_text(encoding="utf-8")
-    match = re.search(r"^description:\s*(.*)$", text, re.MULTILINE)
-    return match.group(1).strip().strip("\"'") if match else ""
+    try:
+        fm, _ = parse_frontmatter(text)
+    except Exception:  # noqa: BLE001
+        return ""
+    desc = fm.get("description")
+    return " ".join(desc.split()) if isinstance(desc, str) else ""
 
 
 def display_name(skill_name: str) -> str:
@@ -58,8 +67,8 @@ def openai_yaml(skill_dir: Path) -> str:
     desc = skill_description(skill_dir)
     return (
         "interface:\n"
-        f'  display_name: "{display_name(skill_dir.name)}"\n'
-        f'  short_description: "{short_description(desc)}"\n'
+        f"  display_name: {json.dumps(display_name(skill_dir.name), ensure_ascii=False)}\n"
+        f"  short_description: {json.dumps(short_description(desc), ensure_ascii=False)}\n"
     )
 
 
@@ -77,19 +86,25 @@ def plugin_manifest(version: str, plugin: dict, skills: list[tuple[str, Path]]) 
 
 
 def set_skill_version(skill_dir: Path, version: str) -> bool:
-    """Rewrite metadata.version in SKILL.md; return True if the file changed."""
+    """Rewrite metadata.version strictly inside YAML frontmatter; return True if changed."""
     path = skill_dir / "SKILL.md"
-    text = path.read_text(encoding="utf-8")
-    new_text, count = re.subn(
+    raw = path.read_text(encoding="utf-8")
+    normalized = raw.replace("\r\n", "\n")
+    fm_match = FRONTMATTER_RE.match(normalized)
+    if not fm_match:
+        raise ValueError(f"{path}: missing YAML frontmatter")
+    open_d, fm_body, close_d = fm_match.groups()
+    new_fm, count = re.subn(
         r'^(\s*version:\s*)"[^"]*"',
         rf'\g<1>"{version}"',
-        text,
+        fm_body,
         count=1,
         flags=re.MULTILINE,
     )
     if count == 0:
-        raise ValueError(f"{path}: no metadata.version line to update")
-    if new_text != text:
+        raise ValueError(f"{path}: no metadata.version line in frontmatter to update")
+    new_text = open_d + new_fm + close_d + normalized[fm_match.end():]
+    if new_text != normalized:
         path.write_text(new_text, encoding="utf-8")
         return True
     return False
@@ -120,8 +135,10 @@ def main(argv: list[str] | None = None) -> int:
 
     version_drift: list[str] = []
     for _cat, skill_dir in skills:
-        text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-        m = re.search(r'^\s*version:\s*"([^"]*)"', text, re.MULTILINE)
+        text = (skill_dir / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+        fm_match = FRONTMATTER_RE.match(text)
+        fm_body = fm_match.group(2) if fm_match else ""
+        m = re.search(r'^\s*version:\s*"([^"]*)"', fm_body, re.MULTILINE)
         if not m or m.group(1) != version:
             version_drift.append(skill_dir.name)
         yaml_path = skill_dir / "agents" / "openai.yaml"

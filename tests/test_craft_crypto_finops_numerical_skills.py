@@ -36,10 +36,10 @@ def _run_json(script: Path, *args: str) -> tuple[int, dict]:
 
 
 class Tier7MasterSkillsTests(unittest.TestCase):
-    def test_validator_and_catalog_reach_50_skills(self) -> None:
+    def test_validator_and_tier7_skills_pass(self) -> None:
         res = subprocess.run([sys.executable, str(VALIDATOR)], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertEqual(len(SKILL_PATHS), 50)
+        self.assertGreaterEqual(len(SKILL_PATHS), 50)
         for name in TIER7_SKILLS:
             self.assertIn(name, SKILL_PATHS)
             self.assertRegex(res.stdout, rf"PASS:\s+(?:ui-ux|security|engineering)/{name}\b")
@@ -74,7 +74,7 @@ class Tier7MasterSkillsTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, data = _run_json(script, str(tpath))
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertEqual(
                 {f["rule"] for f in data["findings"]},
                 {

@@ -1,6 +1,6 @@
 # Open Skillbook — Target Architecture (Next Generation)
 
-> **Status: IMPLEMENTED (v1.8.0, working tree — not yet committed).** Phase 2 design from
+> **Status: IMPLEMENTED (v1.8.0, committed on `main`).** Phase 2 design from
 > the Phase 1 audit (`docs/audit/`), implemented in the Phase 3 wave: decisions D1–D10
 > resolved as the proposed defaults in §9 (merges executed, rewrites shrunk, `skill-authoring`
 > added, adapters generated, Python floor 3.10–3.13 in CI). Deferred with cause:

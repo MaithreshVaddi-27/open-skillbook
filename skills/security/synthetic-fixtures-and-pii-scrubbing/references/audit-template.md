@@ -18,4 +18,4 @@
 ## Verification
 
 - Determinism & schema validity check (2 identical factory runs + constraint check): `<PASS / FAIL / N/A>`
-- Residual PII / reserved-domain scan (`python3 scripts/audit_fixtures_and_pii.py <target> --json`): `<exit code & count | UNVERIFIED>`
+- Residual PII / reserved-domain scan (`<PY> <skill-dir>/scripts/audit_fixtures_and_pii.py <target> --json`): `<exit code & count | UNVERIFIED>`

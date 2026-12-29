@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,40 +20,64 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", "__pycache__"}
+DEFAULT_TIMEOUT_S = 60
+K8S_KIND_RE = re.compile(
+    r"^\s*kind\s*:\s*(?:Deployment|StatefulSet|DaemonSet|Pod|Job|CronJob|Role|ClusterRole|"
+    r"RoleBinding|ClusterRoleBinding|Service|Ingress|NetworkPolicy|ConfigMap|Secret|"
+    r"HorizontalPodAutoscaler)\b",
+    re.M,
+)
+COMPOSE_SERVICES_RE = re.compile(r"^\s*services\s*:", re.M)
 
 
 def _script_path(category: str, skill: str, script_name: str) -> Path:
     return SKILLS_DIR / category / skill / "scripts" / script_name
 
 
-def _discover_surfaces(target: Path) -> set[str]:
-    """Detect relevant technology/artifact surfaces under target directory."""
-    surfaces: set[str] = {"always"}
-    for p in target.rglob("*"):
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
-            continue
-        ext = p.suffix.lower()
-        name = p.name
-        parts_lower = {part.lower() for part in p.parts}
+def _is_iac_yaml(path: Path, name: str) -> bool:
+    if "compose" in name.lower():
+        return True
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            head = fh.read(16_384)
+    except OSError:
+        return False
+    return bool(K8S_KIND_RE.search(head) or (COMPOSE_SERVICES_RE.search(head) and "kind:" not in head))
 
-        if ext in {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
-            surfaces.add("code")
-        if ext in {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"}:
-            surfaces.add("web_ui")
-        if ext in {".css", ".scss"}:
-            surfaces.add("css")
-        if ext == ".sql":
-            surfaces.add("sql")
-        if name.startswith("Dockerfile") or ".github" in p.parts or name == ".gitlab-ci.yml":
-            surfaces.add("cicd")
-        if ext in {".tf", ".tofu", ".yaml", ".yml"} or "compose" in name.lower():
-            surfaces.add("iac")
-        if name == "package.json" or name == "pyproject.toml" or (name.startswith("requirements") and ext == ".txt"):
-            surfaces.add("deps")
-        if ".spec." in name or ".e2e." in name or "e2e" in parts_lower:
-            surfaces.add("e2e")
-        if "adr" in parts_lower and ext == ".md":
-            surfaces.add("adr")
+
+def _discover_surfaces(target: Path) -> set[str]:
+    """Detect relevant technology/artifact surfaces under target directory with pruned walk."""
+    surfaces: set[str] = {"always"}
+    for dirpath, dirnames, filenames in os.walk(target, topdown=True, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        cur = Path(dirpath)
+        parts_lower = {part.lower() for part in cur.parts}
+        for name in sorted(filenames):
+            p = cur / name
+            if p.is_symlink():
+                continue
+            ext = p.suffix.lower()
+
+            if ext in {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
+                surfaces.add("code")
+            if ext in {".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"}:
+                surfaces.add("web_ui")
+            if ext in {".css", ".scss"}:
+                surfaces.add("css")
+            if ext == ".sql":
+                surfaces.add("sql")
+            if name.startswith("Dockerfile") or ".github" in cur.parts or name == ".gitlab-ci.yml":
+                surfaces.add("cicd")
+            if ext in {".tf", ".tofu"} or "compose" in name.lower():
+                surfaces.add("iac")
+            elif ext in {".yaml", ".yml"} and ".github" not in cur.parts and _is_iac_yaml(p, name):
+                surfaces.add("iac")
+            if name == "package.json" or name == "pyproject.toml" or (name.startswith("requirements") and ext == ".txt"):
+                surfaces.add("deps")
+            if ".spec." in name or ".e2e." in name or "e2e" in parts_lower:
+                surfaces.add("e2e")
+            if "adr" in parts_lower and ext == ".md":
+                surfaces.add("adr")
     return surfaces
 
 
@@ -117,6 +142,7 @@ def run_project_audit(
     target: Path,
     only: set[str] | None = None,
     skip: set[str] | None = None,
+    timeout: int = DEFAULT_TIMEOUT_S,
 ) -> dict[str, Any]:
     """Execute applicable auditors and aggregate results."""
     surfaces = _discover_surfaces(target)
@@ -151,6 +177,7 @@ def run_project_audit(
                 text=True,
                 encoding="utf-8",
                 env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                timeout=timeout,
                 check=False,
             )
             exit_code = res.returncode
@@ -167,7 +194,7 @@ def run_project_audit(
             expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in findings))
             if exit_code != expected_exit:
                 raise ValueError(f"Exit {exit_code} contradicts reported findings (expected {expected_exit})")
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             error_text = str(exc)
             errors.append(f"{auditor_id}: {error_text}")
 
@@ -199,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("target", type=Path, help="Target project directory to audit.")
     parser.add_argument("--only", help="Comma-separated auditor IDs to include.")
     parser.add_argument("--skip", help="Comma-separated auditor IDs to exclude.")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_S, help="Per-auditor timeout in seconds (default: 60).")
     parser.add_argument("--json", action="store_true", help="Emit aggregated JSON output.")
     args = parser.parse_args(argv)
 
@@ -209,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     only_set = {x.strip() for x in args.only.split(",") if x.strip()} if args.only is not None else None
     skip_set = {x.strip() for x in args.skip.split(",") if x.strip()} if args.skip else None
 
-    report = run_project_audit(args.target, only=only_set, skip=skip_set)
+    report = run_project_audit(args.target, only=only_set, skip=skip_set, timeout=args.timeout)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

@@ -36,7 +36,7 @@ Act as a **Data Privacy & Test-Data Reliability Engineer**. Ensure staging datab
 
 1. **Inventory Fixtures, Seeders & Scrubbers:** Locate test factories, SQL/JSON/CSV seed files, staging snapshot jobs, and LLM/export redaction helpers.
 2. **Run Static Auditor (or Manual Fallback):**
-   - Execute `python3 scripts/audit_fixtures_and_pii.py <target> --json` (read `references/anonymization-and-hmac.md` and `references/deterministic-factories.md`).
+   - Execute `<PY> <skill-dir>/scripts/audit_fixtures_and_pii.py <target> --json` (read `references/anonymization-and-hmac.md` and `references/deterministic-factories.md`).
 3. **Remediate Leaks & Lock Allowlists:** Replace unsalted hashes with keyed HMAC or synthetic generation, switch synthetic domains to RFC 2606 `.example`/`.test`, and enforce column-level allowlists.
 4. **Verify With Leak-Check Assertions:** Confirm zero real-domain emails, zero raw credential prefixes, deterministic factory output across runs, and preserved FK integrity.
 

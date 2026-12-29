@@ -29,14 +29,14 @@ license: MIT
 compatibility: "Requires Python 3.12+ (stdlib only) for optional scripts/audit_x.py; core audit needs only file reading."  # top-level, ≤500
 metadata:
   author: Maithresh Vaddi
-  version: "1.7.0"        # generated from release version — never hand-edited (drift today: 48×"1.0.0")
+  version: "1.8.0"        # generated from release version — never hand-edited
 ---
 ```
 
 - Required: `name`, `description`. Repo-required: `license: MIT`.
 - **`compatibility` moves to the spec's top-level field** (proposed standard; decision D3).
   Rationale: spec hosts read top-level only; the current nested `metadata.compatibility`
-  (52/52 skills, mandated by CONTRIBUTING.md) is invisible to them. Migration is mechanical.
+  `compatibility` is placed at the top level on all 50 skills (validator-enforced).
 - `allowed-tools`: **omit by default.** It is experimental in spec; in Claude Code it
   pre-approves tools (a security decision, see policy doc). Add only with written justification
   per skill, least-privilege, and a note that non-Claude hosts ignore it.
