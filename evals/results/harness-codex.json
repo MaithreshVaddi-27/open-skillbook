@@ -1,0 +1,12 @@
+{
+  "harness": "codex",
+  "version": "0.180.0",
+  "commit": "8bf6f25a740988d51678481e9d84cbbd0ccb9276",
+  "timestamp": "2026-12-29T10:06:00Z",
+  "documented": true,
+  "installed": true,
+  "discovered": null,
+  "activated": "blocked",
+  "execution_tested": null,
+  "evidence_summary": "codex login status reported Not logged in; live activation smoke not run (agents/openai.yaml generated and drift-checked)."
+}

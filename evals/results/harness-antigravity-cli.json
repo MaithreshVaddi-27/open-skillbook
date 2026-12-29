@@ -1,0 +1,12 @@
+{
+  "harness": "antigravity-cli",
+  "version": "1.6.5",
+  "commit": "8bf6f25a740988d51678481e9d84cbbd0ccb9276",
+  "timestamp": "2026-12-29T10:08:11Z",
+  "documented": true,
+  "installed": true,
+  "discovered": true,
+  "activated": true,
+  "execution_tested": null,
+  "evidence_summary": "scripts/harness_smoke.py --host agy --json passed (root-cause-debugger): match.invoked=true (40.37s, 52164 total tokens, exit 0, loaded .agents/skills/root-cause-debugger), nomatch.invoked=false (conv 459c85a3-f12f-4244-a69c-431f7ffd6361, 21.29s, 43830 total tokens, exit 0). Global path conflict R4 remains unresolved."
+}
