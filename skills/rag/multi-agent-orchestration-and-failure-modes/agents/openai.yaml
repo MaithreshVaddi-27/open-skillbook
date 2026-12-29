@@ -1,0 +1,3 @@
+interface:
+  display_name: "Multi Agent Orchestration And Failure Modes"
+  short_description: "Audit multi-agent workflow graphs for unbounded supervisor-worker cycles, retry amplification blowups (3^4=81x), para..."

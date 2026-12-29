@@ -33,6 +33,7 @@
         "payments-ledger-and-billing-safety",
         "observability-and-slo-engineering",
         "feature-flags-and-experimentation",
+        "sql-planner-dialect-and-cost-forensics",
         "lockfree-memory-ordering-and-deadlock-proofs"
       ]
     },
@@ -47,6 +48,8 @@
         "ai-agent-and-llm-security",
         "cicd-and-container-hardening",
         "iac-and-kubernetes-hardening",
+        "k8s-rbac-graph-and-cloud-blast-radius",
+        "unicode-bidi-normalization-and-parser-differentials",
         "synthetic-fixtures-and-pii-scrubbing",
         "regex-safety-and-bounded-parsing"
       ]
@@ -59,6 +62,7 @@
         "eval-statistics-and-bias-calibration",
         "agent-context-and-tool-design",
         "ml-training-dynamics-and-silent-divergence",
+        "multi-agent-orchestration-and-failure-modes",
         "skill-authoring"
       ]
     },

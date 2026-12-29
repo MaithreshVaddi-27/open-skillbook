@@ -1,0 +1,3 @@
+interface:
+  display_name: "K8s Rbac Graph And Cloud Blast Radius"
+  short_description: "Trace multi-hop privilege escalation paths in Kubernetes RBAC (bind, escalate, impersonate, pods/exec, secrets, servi..."

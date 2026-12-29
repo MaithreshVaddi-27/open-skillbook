@@ -1,0 +1,3 @@
+interface:
+  display_name: "Sql Planner Dialect And Cost Forensics"
+  short_description: "Parse PostgreSQL EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) and SQLite EXPLAIN QUERY PLAN outputs for cardinality misest..."

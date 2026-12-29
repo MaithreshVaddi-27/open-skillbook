@@ -37,7 +37,9 @@ metadata:
 | **JSON schemas, LLM evals, LLM-as-judge** | `llm-eval-and-structured-outputs` (`rag`) | Constrained decoding, swap-consistent evals (`check_eval_suite.py`) |
 | **Eval stats, McNemar, `pass^k`, judge κ/α, leakage** | `eval-statistics-and-bias-calibration` (`rag`) | Exact McNemar, Wilson CI, cluster bootstrap, judge bias (`analyze_eval_runs.py`) |
 | **Agent tools, MCP schemas, context compaction** | `agent-context-and-tool-design` (`rag`) | Workflow consolidation, error recovery (`audit_tool_schemas.py`) |
+| **Multi-agent cycles, retry blowups, parallel write races** | `multi-agent-orchestration-and-failure-modes` (`rag`) | Graph SCCs, amplification & write-race check (`audit_agent_graph.py`) |
 | **SQL indexes, `EXPLAIN`, locks, schema migrations** | `database-and-migration-safety` (`backend`) | Zero-downtime expand-contract (`lint_migrations.py`) |
+| **PG `EXPLAIN JSON` / SQLite plans, misestimates, disk spills** | `sql-planner-dialect-and-cost-forensics` (`backend`) | Exclusive time, `100x` misestimate & ESR (`analyze_explain_plan.py`) |
 | **SQL write skew, phantoms, DB/cache/lease races** | `isolation-and-interleaving-model-checker` (`backend`) | Adya DSG cycles + bounded BFS interleavings (`model_check_interleavings.py`) |
 | **Queues, outbox, retries, caching, fencing locks** | `resilient-backend-workflows` (`backend`) | At-least-once idempotency, jitter + DLQ, stampede defense |
 | **WebSockets, SSE, live streams, reconnects** | `realtime-streaming-and-ws` (`backend`) | SSE vs WS fit, CSWSH Origin, jitter (`audit_realtime.py`) |
@@ -53,6 +55,8 @@ metadata:
 | **Prompts, MCP tools, RAG injection, output sinks** | `ai-agent-and-llm-security` (`security`) | Server tool authZ, XSS/shell caps (`audit_agent_surface.py`) |
 | **GitHub Actions, lockfiles, OIDC, Dockerfiles** | `cicd-and-container-hardening` (`security`) | Pwn-Request, SHA pins, non-root (`audit_pipeline_and_docker.py`) |
 | **Terraform/OpenTofu, K8s manifests, Compose, cloud cost traps** | `iac-and-kubernetes-hardening` (`security`) | Restricted pods, `for_each`, RBAC, CIDRs + FinOps pass: NAT endpoints, `gp3`, log TTL, ASG/HPA caps (`audit_iac.py`, `audit_finops_iac.py`) |
+| **K8s RBAC & AWS IAM multi-hop privilege escalation** | `k8s-rbac-graph-and-cloud-blast-radius` (`security`) | `bind`/`impersonate`/`PassRole` blast radius (`trace_rbac_escalation.py`) |
+| **Trojan Source bidi, duplicate JSON keys, URL differentials** | `unicode-bidi-normalization-and-parser-differentials` (`security`) | Bidi, zero-width, NFKC & URL confusion (`audit_unicode_and_json_diffs.py`) |
 | **Test factories, seed dumps, PII anonymization** | `synthetic-fixtures-and-pii-scrubbing` (`security`) | RFC 2606 domains, keyed HMAC pepper, zero dumps (`audit_fixtures_and_pii.py`) |
 | **AEAD encryption, passwords, CSPRNG, HMAC compare** | `applied-cryptography-and-key-hygiene` (`security`) | GCM/Argon2id/timing-safe checks + key rotation (`audit_crypto_usage.py`) |
 | **PR diffs, removed guards, taint paths, lockfile attacks** | `differential-security-and-supply-chain-forensics` (`security`) | Capability delta, 3-hop Python taint, SRI/host/typosquat (`audit_diff_and_supply_chain.py`) |

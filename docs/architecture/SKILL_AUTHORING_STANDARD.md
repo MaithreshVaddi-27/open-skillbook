@@ -35,7 +35,7 @@ metadata:
 
 - Required: `name`, `description`. Repo-required: `license: MIT`.
 - **`compatibility` moves to the spec's top-level field** (proposed standard; decision D3).
-  Rationale: spec hosts read top-level only; `compatibility` is placed at the top level on all 59 skills (validator-enforced).
+  Rationale: spec hosts read top-level only; `compatibility` is placed at the top level on all 63 skills (validator-enforced).
 - `allowed-tools`: **omit by default.** It is experimental in spec; in Claude Code it
   pre-approves tools (a security decision, see policy doc). Add only with written justification
   per skill, least-privilege, and a note that non-Claude hosts ignore it.
