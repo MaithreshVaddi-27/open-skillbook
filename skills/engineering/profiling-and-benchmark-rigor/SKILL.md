@@ -1,6 +1,6 @@
 ---
 name: profiling-and-benchmark-rigor
-description: Profile CPU, memory, and I/O bottlenecks before optimizing code and run statistically honest microbenchmarks free of cold-warmup bias, dead-code elimination, debug builds, or mean-only traps. Use when investigating slow functions, writing benchmarks, comparing algorithm performance, or validating speedups. Do not use for browser Core Web Vitals alone (use web-performance-and-cwv) or async loop blocking audits alone.
+description: Profile CPU/memory/I/O before optimizing and run fair microbenchmarks with warmup, DCE prevention, release builds, and p50/p95/p99 tail stats. Use when measuring speedups or comparing algorithms. Do not use for Core Web Vitals or async blocking audits.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Profiling strategy and benchmark design require only standard language profilers and file reading. Optional statistical comparison of benchmark samples uses Python 3.10+ stdlib via scripts/compare_benchmarks.py."
 metadata:

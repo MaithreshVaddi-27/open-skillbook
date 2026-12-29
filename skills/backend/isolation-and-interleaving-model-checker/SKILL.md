@@ -1,6 +1,6 @@
 ---
 name: isolation-and-interleaving-model-checker
-description: Model-check concurrent workflows, multi-step cache/DB races, and SQL transaction isolation anomalies (write skew, phantoms, lost updates, gap locks, fencing bugs) across PostgreSQL, MySQL InnoDB, and SQLite WAL. Use when proving whether concurrent requests preserve an invariant, analyzing transaction histories, or diagnosing rare race/deadlock bugs. Do not use for single-threaded SQL query tuning or simple DDL migrations (use database-and-migration-safety).
+description: Model-check concurrent DB/cache/lease races and SQL isolation anomalies (write skew, phantoms, lost updates, gap locks, fencing tokens) in PG, MySQL, and SQLite WAL. Use when proving concurrency invariants or diagnosing rare race bugs. Do not use for DDL migrations or SQL tuning.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core Adya anomaly analysis and dialect reasoning require only file reading. Optional deterministic DSG cycle detection and bounded BFS interleaving model checking use Python 3.10+ stdlib via scripts/model_check_interleavings.py."
 metadata:

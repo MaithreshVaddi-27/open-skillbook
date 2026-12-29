@@ -1,6 +1,6 @@
 ---
 name: aria-widgets-and-keyboard-a11y
-description: Engineer and audit interactive WAI-ARIA widgets, full keyboard navigation, focus management, focus traps, roving tabindex, and screen-reader announcements across React, Vue, Svelte, and HTML/CSS. Use when building modals, drawers, dropdown menus, tabs, accordions, comboboxes, or toasts, or fixing keyboard/screen-reader bugs. Do not use for general layout heuristics alone (use ui-ux-laws), color tokens, or backend API contracts.
+description: Engineer and audit WAI-ARIA widgets, focus traps, roving tabindex, keyboard navigation, and live regions (React, Vue, Svelte, HTML). Use when building modals, drawers, tabs, menus, comboboxes, or toasts. Do not use for UX laws alone or color tokens.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. WAI-ARIA APG design and screen-reader reviews require only file reading. Optional static widget auditing uses Python 3.10+ stdlib via scripts/audit_aria_widgets.py."
 metadata:

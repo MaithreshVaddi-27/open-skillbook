@@ -1,6 +1,6 @@
 ---
 name: rag-and-retrieval-architect
-description: Design, audit, and optimize production RAG and search pipelines including chunking, hybrid BM25+vector retrieval, reranking, tenant ACL filtering, prompt-injection segregation, and offline evaluation. Use when building document search, knowledge bases, vector/hybrid indexes, diagnosing poor recall or hallucinations, or reviewing RAG code. Do not use for fine-tuning LLM weights or generic frontend chat UI styling.
+description: "Design and audit RAG/search pipelines: structure-aware chunking, hybrid BM25+dense+RRF retrieval, tenant ACL pre-filters, reranking, and citations. Use when building vector/hybrid search or recall/hallucination fixes. Do not use for fine-tuning or chat UI CSS."
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core architecture and audit workflows require only file reading and text search. Optional deterministic retrieval-eval and chunk hygiene checks use Python 3.10+ stdlib via scripts/eval_retrieval.py."
 metadata:

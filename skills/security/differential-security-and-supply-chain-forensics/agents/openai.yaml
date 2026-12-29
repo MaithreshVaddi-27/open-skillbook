@@ -1,0 +1,3 @@
+interface:
+  display_name: "Differential Security And Supply Chain Forensics"
+  short_description: "Audit PR diffs and lockfiles for new exec/network/secret capabilities, removed auth/guard checks, 3-hop Python taint,..."

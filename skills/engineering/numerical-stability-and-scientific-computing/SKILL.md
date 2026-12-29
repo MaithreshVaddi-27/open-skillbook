@@ -1,6 +1,6 @@
 ---
 name: numerical-stability-and-scientific-computing
-description: Design, implement, and audit IEEE-754 floating-point algorithms, NumPy/SciPy numerical pipelines, physical unit boundaries, and deterministic scientific simulations. Use when writing linear algebra, probabilities/log-likelihoods, statistics, PDE/optimization solvers, NumPy array code, or debugging NaN/precision drift. Do not use for binary currency/ledger math (use payments-ledger-and-billing-safety) or microbenchmark timing methodology alone (use profiling-and-benchmark-rigor).
+description: Audit IEEE-754 floating-point stability (logsumexp, expm1, isclose, float64 sums), NumPy/SciPy pipelines, unit bounds, and isolated PRNGs. Use when writing math, likelihoods, solvers, or NaN/drift bugs. Do not use for currency ledgers or microbenchmarks.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_numerical_hazards.py when available; falls back to manual IEEE-754 and array AST inspection."
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: zero-slop
-description: Eliminate synthetic AI filler across prose, docs, code, comments, UI templates, and commit messages—producing crisp, top-1% human-engineered artifacts while preserving working behavior and exact facts. Use when rewriting robotic LLM drafts, cleaning bloated READMEs or vibe-coded files, removing narrator comments or swallowed errors, replacing generic template UI patterns, or tightening PR/commit text. Do not use for generating synthetic filler, rewriting legal contracts, or inventing unverified claims.
+description: Strip synthetic AI filler from prose, docs, code, narrator comments, empty catches, UI clichés, and commits while preserving facts and behavior. Use when tightening robotic drafts or bloated READMEs. Do not use for legal contracts or inventing claims.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit and rewriting workflows require only file reading and text search. Optional deterministic scanning of Markdown prose and code files uses Python 3.10+ stdlib via scripts/check_craft.py."
 metadata:

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Binary Protocol And Pcap Forensics"
+  short_description: "Reverse-engineer binary protocols, hex dumps, .pcap/.pcapng traces, endianness/bitfields, TLV, protobuf zigzag varint..."

@@ -1,6 +1,6 @@
 ---
 name: realtime-streaming-and-ws
-description: Design, implement, and audit realtime streaming backends and clients across WebSockets, Server-Sent Events (SSE), long polling, and webhooks. Use when building AI token streaming, live dashboards, chat/collaboration sockets, presence systems, or realtime reconnect clients. Do not use for static REST CRUD contracts, batch async queues alone, or general frontend CSS animations.
+description: Design and audit realtime streaming across WebSockets, SSE, long polling, and webhooks. Use when building AI token streaming, live dashboards, chat sockets, presence, or reconnect clients. Do not use for static REST APIs or batch queues.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture and security audits require only file reading. Optional static checks on Python/JS/TS realtime handlers use Python 3.10+ stdlib via scripts/audit_realtime.py."
 metadata:

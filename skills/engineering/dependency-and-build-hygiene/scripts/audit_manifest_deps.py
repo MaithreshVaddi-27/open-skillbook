@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -176,6 +177,18 @@ def audit_pyproject(path: Path, rel: str) -> list[DepFinding]:
     return findings
 
 
+
+def _walk_files(root: Path, skip_dirs: set[str]) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit npm/Python dependency manifests for floating specs and bloat.")
     parser.add_argument("target", type=Path, help="Manifest file or repository directory.")
@@ -186,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Target not found: {args.target}", file=sys.stderr)
         return 2
 
-    files = [args.target] if args.target.is_file() else sorted(args.target.rglob("*"))
+    files = [args.target] if args.target.is_file() else _walk_files(args.target, SKIP_DIRS)
     base = args.target.parent if args.target.is_file() else args.target
     findings: list[DepFinding] = []
 

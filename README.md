@@ -4,7 +4,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-spec_compliant-2ea44f)](https://agentskills.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Open Skillbook is a portable, model-agnostic catalog of **52 engineering Agent Skills** built on the [Agent Skills specification](https://agentskills.io), backed by **46 standalone Python 3.10+ stdlib verification helpers**, **171 focused reference playbooks**, and an evaluation harness with **69 golden rubrics**, **113 trigger queries (`52/52` positive & negative coverage)**, and **deterministic verifier-backed task fixtures**.
+Open Skillbook is a portable, model-agnostic catalog of **55 engineering Agent Skills** built on the [Agent Skills specification](https://agentskills.io), backed by **49 standalone Python 3.10+ stdlib verification helpers**, **180 focused reference playbooks**, and an evaluation harness with **72 golden rubrics**, **125 trigger queries (`55/55` positive & negative coverage)**, and **7 deterministic verifier-backed task fixtures**.
 
 Skills define what to inspect, when to stop, and what evidence proves a claim. Static helpers flag specific concrete patterns and enforce invariants; they do not substitute for runtime verification inside a live production system.
 
@@ -21,7 +21,7 @@ Skills define what to inspect, when to stop, and what evidence proves a claim. S
 Requires **Node.js ≥ 22.20** (`npx`). Skills live one category level deep under `skills/<category>/<skill-name>/`, so `npx skills` discovers the full catalog automatically without `--full-depth`. For reproducible project installs, commit the generated `skills-lock.json` and restore with `npx skills install`. Review a skill's `scripts/` folder before installing globally with `--all -g`.
 
 ```bash
-# Preview all 52 skills without modifying anything
+# Preview all 55 skills without modifying anything
 npx skills add MaithreshVaddi-27/open-skillbook --list
 
 # Install interactively (pick skills, target agents, and project vs. global scope)
@@ -58,8 +58,10 @@ npx skills remove <skill-name>
 # Core engineering, debugging, verification & contracts
 npx skills add MaithreshVaddi-27/open-skillbook \
   --skill using-skillbook --skill spec-grilling-and-safe-refactor --skill root-cause-debugger \
-  --skill behavioral-test-and-mutation-audit --skill change-verification-gate --skill data-correctness-and-invariants \
-  --skill api-and-schema-evolution --skill state-machines-and-transition-invariants \
+  --skill behavioral-test-and-mutation-audit --skill differential-fuzzing-and-metamorphic-testing \
+  --skill change-verification-gate --skill data-correctness-and-invariants \
+  --skill api-and-schema-evolution --skill binary-protocol-and-pcap-forensics \
+  --skill state-machines-and-transition-invariants \
   --skill performance-and-concurrency-laws --skill profiling-and-benchmark-rigor \
   --skill env-config-and-monorepo-dx --skill dependency-and-build-hygiene
 
@@ -79,6 +81,7 @@ npx skills add MaithreshVaddi-27/open-skillbook \
 # Security, cryptography, CI/CD & cloud infrastructure
 npx skills add MaithreshVaddi-27/open-skillbook \
   --skill using-skillbook --skill auth-session-and-rbac-architect --skill applied-cryptography-and-key-hygiene \
+  --skill differential-security-and-supply-chain-forensics \
   --skill file-uploads-and-storage-safety --skill cicd-and-container-hardening --skill iac-and-kubernetes-hardening \
   --skill synthetic-fixtures-and-pii-scrubbing --skill regex-safety-and-bounded-parsing \
   --skill ai-agent-and-llm-security
@@ -114,12 +117,12 @@ npx skills add MaithreshVaddi-27/open-skillbook -a opencode -g
 
 Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Windows via [`scripts/distribution_smoke.py`](scripts/distribution_smoke.py). **File placement ≠ live activation:** see the [Harness Support Matrix](docs/distribution/HARNESS_SUPPORT_MATRIX.md) for per-harness evidence levels and the [Installation Guide](docs/distribution/INSTALLATION.md) for `--copy` mode, troubleshooting, and offline setups.
 
-**Release status:** `v1.8.0` baseline carried a **CONDITIONAL** verdict (CI runs `48745676054`–`48767786651` green 12/12 across 3 OS × 3 Python versions). Unreleased commits on `main` complete Phase 0 contract hotfixes (`a4f650b`), Phase 1 evaluation infrastructure, Phase 2 AST/semantic script upgrades, and Phase 3 Batch 1 (`isolation-and-interleaving-model-checker` & `eval-statistics-and-bias-calibration`); see [`docs/roadmap/`](docs/roadmap/README.md) and [`docs/archive/v1.8.0/`](docs/archive/v1.8.0/REMAINING_ISSUES.md).
+**Release status:** `v1.8.0` baseline carried a **CONDITIONAL** verdict (CI runs `48745676054`–`48767786651` green 12/12 across 3 OS × 3 Python versions). Unreleased commits on `main` complete Phase 0 contract hotfixes (`a4f650b`), Phase 1 evaluation infrastructure, Phase 2 AST/semantic script upgrades, and Phase 3 Top-5 specialist skills (Batches 1 & 2); see [`docs/roadmap/`](docs/roadmap/README.md) and [`docs/archive/v1.8.0/`](docs/archive/v1.8.0/REMAINING_ISSUES.md).
 
 <details>
 <summary>Alternative installs: Claude Code plugin manifest &amp; offline manual copy</summary>
 
-- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 52 categorized skill folders (generated by `scripts/generate_manifests.py`, drift-checked in CI).
+- **Claude Code plugin manifest:** [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) registers all 55 categorized skill folders (generated by `scripts/generate_manifests.py`, drift-checked in CI).
 - **Offline copy (macOS & Linux):**
   ```bash
   git clone https://github.com/MaithreshVaddi-27/open-skillbook.git
@@ -135,7 +138,7 @@ Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Win
 
 </details>
 
-## Skill Catalog (52 Skills)
+## Skill Catalog (55 Skills)
 
 ### Backend, Data, Concurrency & SRE (`skills/backend/` — 10)
 | Skill | Scope | Verification & Tooling |
@@ -159,11 +162,12 @@ Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Win
 | [eval-statistics-and-bias-calibration](skills/rag/eval-statistics-and-bias-calibration/SKILL.md) | Exact binomial McNemar, Wilson 95% CI, task-level cluster bootstrap, `pass@k` vs `pass^k`, κ/PABAK/QWK/α, swap & length bias, n-gram leakage. | Stdlib statistical eval engine (`scripts/analyze_eval_runs.py`) |
 | [agent-context-and-tool-design](skills/rag/agent-context-and-tool-design/SKILL.md) | Workflow-consolidated tools, self-correcting error recovery, bounded payloads, observation masking, loss-safe compaction. | Stdlib tool-schema auditor (`scripts/audit_tool_schemas.py`) |
 
-### Security, AppSec & Cloud Infra (`skills/security/` — 7)
+### Security, AppSec & Cloud Infra (`skills/security/` — 8)
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [auth-session-and-rbac-architect](skills/security/auth-session-and-rbac-architect/SKILL.md) | Session regeneration, hashed refresh-family rotation, OAuth2 `PKCE`+`state`+`nonce`, JWT pinning, tenant RBAC. | Stdlib auth auditor (`scripts/audit_auth.py`) |
 | [applied-cryptography-and-key-hygiene](skills/security/applied-cryptography-and-key-hygiene/SKILL.md) | AEAD (`AES-GCM`/ChaCha20), `Argon2id`/`scrypt`, `HKDF`, CSPRNG tokens, timing-safe compares, `key_id` rotation. | Stdlib crypto AST/mode auditor (`scripts/audit_crypto_usage.py`) |
+| [differential-security-and-supply-chain-forensics](skills/security/differential-security-and-supply-chain-forensics/SKILL.md) | PR capability deltas, removed auth/tenant/SSRF guards, bounded 3-hop Python AST taint traces, lockfile SRI/host swaps, lifecycle hooks, typosquats. | Stdlib differential & lockfile auditor (`scripts/audit_diff_and_supply_chain.py`) |
 | [file-uploads-and-storage-safety](skills/security/file-uploads-and-storage-safety/SKILL.md) | Magic bytes, UUID keys, Zip Slip & decompression-bomb containment, SVG XSS isolation, EXIF strip, presigned bounds. | Stdlib upload & archive auditor (`scripts/audit_upload_paths.py`) |
 | [ai-agent-and-llm-security](skills/security/ai-agent-and-llm-security/SKILL.md) | Control/data-plane separation, server tool AuthZ, MCP schema pinning, secret exclusion, DOM/SQL/shell output sinks, loop caps. | Stdlib boundary auditor (`scripts/audit_agent_surface.py`) |
 | [cicd-and-container-hardening](skills/security/cicd-and-container-hardening/SKILL.md) | Fork-trigger safety, `env:` & AI-action injection defense, 40-char SHA pinning, OIDC scoping, frozen lockfiles, non-root Dockerfiles. | Stdlib CI/Dockerfile linter (`scripts/audit_pipeline_and_docker.py`) |
@@ -189,7 +193,7 @@ Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Win
 | [responsive-and-i18n-layout](skills/web/responsive-and-i18n-layout/SKILL.md) | Intrinsic Grid/Flexbox, `@container` queries, `dvh`/`svh`, RTL logical properties, WCAG `1.4.10`/`1.4.12` checks. | Stdlib CSS layout linter (`scripts/audit_css_layout.py`) |
 | [web-data-viz-and-dashboards](skills/web/web-data-viz-and-dashboards/SKILL.md) | Chart selection, zero-baseline bars, Okabe-Ito colorblind palettes, SVG `<table>` parity, `tabular-nums`, edge states. | Accessible HTML/SVG starters (`assets/`) |
 
-### Core Engineering (`skills/engineering/` — 20)
+### Core Engineering (`skills/engineering/` — 22)
 | Skill | Scope | Verification & Tooling |
 | :--- | :--- | :--- |
 | [using-skillbook](skills/engineering/using-skillbook/SKILL.md) | Session router mapping multi-domain tasks to matching skills with evidence-before-done discipline. | Multi-skill composition map |
@@ -199,6 +203,8 @@ Installer placement (`npx skills@1.10.1`) is CI-tested on Ubuntu, macOS, and Win
 | [regex-safety-and-bounded-parsing](skills/engineering/regex-safety-and-bounded-parsing/SKILL.md) | ReDoS-free regexes, escaped dynamic queries, safe YAML/XML deserialization, nesting depth and byte caps. | Stdlib regex & parser auditor (`scripts/audit_regex_and_parsing.py`) |
 | [numerical-stability-and-scientific-computing](skills/engineering/numerical-stability-and-scientific-computing/SKILL.md) | IEEE-754 conditioning (`logsumexp`/`expm1`/`isclose`), AST-tracked `float32` reductions, isolated PRNGs, explicit unit bounds. | Stdlib numerical AST auditor (`scripts/audit_numerical_hazards.py`) |
 | [api-and-schema-evolution](skills/engineering/api-and-schema-evolution/SKILL.md) | Additive wire evolution, request/response variance, `$ref`/parameter/composition diffing, Protobuf tags, RFC 9457/OWASP security mode. | Stdlib OpenAPI/JSON Schema diff (`scripts/diff_wire_contracts.py`) |
+| [binary-protocol-and-pcap-forensics](skills/engineering/binary-protocol-and-pcap-forensics/SKILL.md) | Unknown binary framing, `.pcap`/`.pcapng` TCP stream reassembly & gap warnings, endianness, CRC-16/32 solver, entropy, zigzag varints. | Stdlib wire & CRC inspector (`scripts/inspect_wire_capture.py`) |
+| [differential-fuzzing-and-metamorphic-testing](skills/engineering/differential-fuzzing-and-metamorphic-testing/SKILL.md) | Read-only Hypothesis/`fast-check`/`proptest` harness audit, opt-in isolated differential/metamorphic fuzzing, 3/3 flakiness check, `ddmin` shrinking. | Stdlib harness auditor & fuzzer (`scripts/run_metamorphic_diff.py`) |
 | [git-archaeology-and-conflict-resolution](skills/engineering/git-archaeology-and-conflict-resolution/SKILL.md) | Intent-aware merge/rebase conflict resolution, lockfile regeneration, semantic conflict sweeps, `git bisect` forensics. | Stdlib conflict-marker scanner (`scripts/scan_conflict_markers.py`) |
 | [env-config-and-monorepo-dx](skills/engineering/env-config-and-monorepo-dx/SKILL.md) | Fail-fast typed startup config, `.env.example` parity, acyclic module boundaries (DAG), reproducible local scripts. | Stdlib env & AST cycle checker (`scripts/check_env_and_cycles.py`) |
 | [dependency-and-build-hygiene](skills/engineering/dependency-and-build-hygiene/SKILL.md) | Isolated major upgrades, frozen lockfiles, stdlib-first threshold, runtime vs. dev dependency boundaries. | Stdlib manifest auditor (`scripts/audit_manifest_deps.py`) |
@@ -223,24 +229,26 @@ open-skillbook/
 ├── skills/
 │   ├── backend/                          # 10 skills (incl. isolation-and-interleaving-model-checker)
 │   ├── rag/                              # 4 skills (incl. eval-statistics-and-bias-calibration)
-│   ├── security/                         # 7 skills
+│   ├── security/                         # 8 skills (incl. differential-security-and-supply-chain-forensics)
 │   ├── ui-ux/                            # 5 skills
 │   ├── web/                              # 6 skills
-│   └── engineering/                      # 20 skills
+│   └── engineering/                      # 22 skills (incl. binary-protocol & differential-fuzzing)
 ├── evals/
-│   ├── cases.jsonl                       # 69 golden prompts & rubrics (100% coverage)
-│   ├── trigger-cases.jsonl               # 113 trigger queries (52/52 positive & negative coverage)
+│   ├── cases.jsonl                       # 72 golden prompts & rubrics (100% coverage)
+│   ├── trigger-cases.jsonl               # 125 trigger queries (55/55 positive & negative coverage)
 │   ├── score_ablation.py                 # Catalog schema & paired JSONL scorer
 │   ├── runners/                          # analyze_eval_runs.py, run_ablation.py, render_review.py
-│   └── tasks/                            # 4 hard verifier-backed fixture tasks (broken fail, golden pass)
+│   └── tasks/                            # 7 hard verifier-backed fixture tasks (broken fail, golden pass)
 ├── scripts/
 │   ├── _common.py                        # Shared repo-only stdlib helpers (pruned walk, safe_run)
 │   ├── validate_skills.py                # Spec, link, symlink, duplicate, and line-budget validator
 │   ├── audit_project.py                  # Auto-detecting umbrella scanner (pruned walk, timeouts)
 │   ├── generate_manifests.py             # Single-source generator for plugin.json, openai.yaml & versions
 │   ├── trigger_eval.py                   # Lexical pre-screen, isolated & batched trigger evaluator
+│   ├── render_harness_matrix.py          # Evidence-gated 5-stage harness matrix renderer (--check)
 │   ├── harness_smoke.py                  # Headless in-host activation smoke (strict JSON event parsing)
 │   └── distribution_smoke.py             # Pinned npx skills install/lock/list/remove smoke
+├── catalog.json                          # 7 installable role packs covering all 55 skills
 ├── docs/
 │   ├── roadmap/                          # Deep audit, 18-skill backlog, Top-5 designs & Phase 0–5 plan
 │   ├── distribution/                     # Installation, harness matrix, cross-platform & update guides

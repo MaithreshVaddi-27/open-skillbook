@@ -1,6 +1,6 @@
 ---
 name: git-archaeology-and-conflict-resolution
-description: Resolve complex git merge and rebase conflicts cleanly, detect semantic post-merge breakages, reconstruct commit intent via git archaeology, and isolate regressions with git bisect. Use when fixing merge/rebase conflicts, troubleshooting broken merges, regenerating conflicted lockfiles, or finding regression-introducing commits. Do not use for routine git commit formatting alone or live runtime debugging without git history questions.
+description: Resolve git merge/rebase conflicts, regenerate lockfiles, catch semantic post-merge breakages, trace history, and bisect regressions. Use when resolving conflict markers, broken merges, or finding culprit commits. Do not use for commit style or live runtime bugs.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Git archaeology and conflict resolution require standard git CLI and file reading. Optional marker scanning across working trees uses Python 3.10+ stdlib via scripts/scan_conflict_markers.py."
 metadata:

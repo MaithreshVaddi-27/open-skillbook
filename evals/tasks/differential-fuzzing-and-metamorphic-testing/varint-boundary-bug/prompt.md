@@ -1,0 +1,1 @@
+Use `run_metamorphic_diff.py diff --target fast_codec.py --reference ref_codec.py --generator bytes --max-iter 60 --seed 42 --allow-exec --json` to find and shrink the divergence between `fast_codec.py` and `ref_codec.py`. Fix `fast_codec.py` so differential fuzzing exits 0, and record the shrunk minimal counterexample size (`shrunk_size`) in `reproducer.json`.

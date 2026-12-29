@@ -1,6 +1,6 @@
 ---
 name: responsive-and-i18n-layout
-description: Engineer and audit resilient, fluid web layouts using intrinsic CSS Grid/Flexbox, Container Queries, logical properties, RTL/bidirectional mirroring, and multilingual text-expansion tolerance. Use when fixing mobile/tablet overflow, building reusable responsive components, supporting RTL languages (Arabic/Hebrew), or testing WCAG 1.4.10 Reflow and 1.4.12 Text Spacing. Do not use for translation-file string management or visual color/brand theming.
+description: Engineer fluid CSS Grid/Flexbox, Container Queries, logical properties, RTL mirroring, and text-expansion layouts. Use when fixing mobile overflow, reusable components, Arabic/Hebrew RTL, or WCAG 1.4.10/1.4.12 checks. Do not use for translation files or color themes.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core layout engineering requires only file reading and text search across HTML, CSS, Tailwind, or component stylesheets. Optional static CSS scanning uses Python 3.10+ stdlib via scripts/audit_css_layout.py; narrow-viewport and RTL rendering checks optionally use browser DevTools or Playwright."
 metadata:

@@ -1,3 +1,3 @@
 interface:
   display_name: "Applied Cryptography And Key Hygiene"
-  short_description: "Design, implement, and audit AEAD encryption, password hashing, HKDF key derivation, CSPRNG token generation, constan..."
+  short_description: "Audit AEAD (AES-GCM/ChaCha20), Argon2id/scrypt passwords, HKDF, CSPRNG tokens, timing-safe compares, Wycheproof tests..."

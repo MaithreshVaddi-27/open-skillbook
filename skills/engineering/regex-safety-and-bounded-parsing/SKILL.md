@@ -1,6 +1,6 @@
 ---
 name: regex-safety-and-bounded-parsing
-description: Design, audit, and harden regular expressions, globs, and structured text parsers against ReDoS backtracking, dynamic pattern injection, XML entity bombs, and unbounded recursion/input sizes. Use when writing validation regexes, search/filter matchers, template/Markdown/CSV/YAML/XML parsers, or reviewing parser performance on untrusted input. Do not use for binary file uploads/Zip Slip (use file-uploads-and-storage-safety) or CSV/NDJSON streaming memory batching alone (use streaming-etl-and-memory-bounds).
+description: Harden regexes, globs, and text parsers (YAML/XML/CSV/Markdown) against ReDoS backtracking, dynamic pattern injection, entity bombs, and depth/size blowups. Use when writing validation regexes or untrusted parsing. Do not use for Zip Slip uploads or streaming ETL.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_regex_and_parsing.py when available; falls back to manual AST and pattern inspection."
 metadata:

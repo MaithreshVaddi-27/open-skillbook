@@ -1,6 +1,6 @@
 ---
 name: using-skillbook
-description: Choose Open Skillbook skills for a task that spans multiple domains or has an unclear match. Use when asked which skill applies or when several installed skills plausibly overlap. Do not use at session start by default, for tasks with one clear skill, or in place of reading a selected skill.
+description: Choose Open Skillbook skills for multi-domain or ambiguous requests. Use when asked which skill applies or when skills overlap. Do not use at session start by default, when one skill clearly matches, or instead of reading the selected skill.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Requires only file reading to inspect matched SKILL.md workflows across installed open-skillbook categories."
 metadata:
@@ -54,12 +54,15 @@ metadata:
 | **Terraform/OpenTofu, K8s manifests, Compose, cloud cost traps** | `iac-and-kubernetes-hardening` (`security`) | Restricted pods, `for_each`, RBAC, CIDRs + FinOps pass: NAT endpoints, `gp3`, log TTL, ASG/HPA caps (`audit_iac.py`, `audit_finops_iac.py`) |
 | **Test factories, seed dumps, PII anonymization** | `synthetic-fixtures-and-pii-scrubbing` (`security`) | RFC 2606 domains, keyed HMAC pepper, zero dumps (`audit_fixtures_and_pii.py`) |
 | **AEAD encryption, passwords, CSPRNG, HMAC compare** | `applied-cryptography-and-key-hygiene` (`security`) | GCM/Argon2id/timing-safe checks + key rotation (`audit_crypto_usage.py`) |
+| **PR diffs, removed guards, taint paths, lockfile attacks** | `differential-security-and-supply-chain-forensics` (`security`) | Capability delta, 3-hop Python taint, SRI/host/typosquat (`audit_diff_and_supply_chain.py`) |
 | **Vague specs, decision trees, legacy refactoring** | `spec-grilling-and-safe-refactor` (`engineering`) | Consequential decisions, behavior parity, rollback-safe cutovers |
 | **Creating, rewriting, merging, or reviewing a skill** | `skill-authoring` (`engineering`) | Repo authoring standard: budgets, scripts, evals, manifest sync |
 | **Orders, jobs, status enums, workflow transitions** | `state-machines-and-transition-invariants` (`engineering`) | Explicit table, atomic CAS, no boolean soup (`audit_state_machines.py`) |
 | **Validation regexes, YAML/XML/text parsers** | `regex-safety-and-bounded-parsing` (`engineering`) | Linear non-ReDoS regex, escaped inputs, depth caps (`audit_regex_and_parsing.py`) |
 | **IEEE-754 floats, NumPy, unit bounds, RNG state** | `numerical-stability-and-scientific-computing` (`engineering`) | `isclose`, `logsumexp`/`expm1`, float64 sum, RNG seeds (`audit_numerical_hazards.py`) |
 | **DTO, OpenAPI, Protobuf, webhook schema changes; API security audit** | `api-and-schema-evolution` (`engineering`) | Request/response variance, 3-deploy evolution, RFC 9457 + OWASP security mode (`diff_wire_contracts.py`) |
+| **Unknown binary protocols, hex dumps, `.pcap`/`.pcapng`, CRCs** | `binary-protocol-and-pcap-forensics` (`engineering`) | Framing/endianness, CRC-16/32 solver, zigzag varints (`inspect_wire_capture.py`) |
+| **Differential/metamorphic fuzzing, `ddmin`, property harnesses** | `differential-fuzzing-and-metamorphic-testing` (`engineering`) | Read-only harness audit + opt-in isolated fuzzing/shrinking (`run_metamorphic_diff.py`) |
 | **Git merge/rebase conflicts, lockfiles, `git bisect`** | `git-archaeology-and-conflict-resolution` (`engineering`) | Intent-preserving merges (`scan_conflict_markers.py`) |
 | **Startup config, `.env.example` drift, import cycles** | `env-config-and-monorepo-dx` (`engineering`) | Fail-fast config, AST cycle check (`check_env_and_cycles.py`) |
 | **Package upgrades, lockfiles, dev/prod split** | `dependency-and-build-hygiene` (`engineering`) | 1-major bumps, zero `*`/`latest` (`audit_manifest_deps.py`) |

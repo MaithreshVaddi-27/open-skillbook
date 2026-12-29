@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -82,14 +83,24 @@ def scan_css_file(path: Path, root: Path) -> list[CssFinding]:
     return findings
 
 
+def _walk_files(root: Path) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
+
+
 def audit_target(target: Path) -> list[CssFinding]:
     """Audit a single CSS file or directory tree."""
     findings: list[CssFinding] = []
     if target.is_file():
         return scan_css_file(target, target.parent)
-    for p in sorted(target.rglob("*")):
-        if any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
-            continue
+    for p in _walk_files(target):
         if p.suffix.lower() in CSS_EXTENSIONS:
             findings.extend(scan_css_file(p, target))
     return findings

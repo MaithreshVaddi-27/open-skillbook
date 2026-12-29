@@ -1,6 +1,6 @@
 ---
 name: spec-grilling-and-safe-refactor
-description: Resolve consequential contract decisions before coding, or change legacy structure without changing the behavior callers depend on. Use when asked to clarify an ambiguous spec, split a shared module, retire a compatibility path, or plan a staged cutover. Do not use for mechanical edits, diagnosis of an active failure, or final patch verification alone.
+description: Resolve consequential contract decisions before coding and refactor legacy structure with behavior parity and staged cutovers. Use when clarifying ambiguous specs, module splits, or deprecations. Do not use for mechanical edits, failure diagnosis, or final PR gates.
 license: MIT
 compatibility: "Uses file inspection, caller search, and existing project checks."
 metadata:

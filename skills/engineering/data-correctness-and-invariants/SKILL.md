@@ -1,6 +1,6 @@
 ---
 name: data-correctness-and-invariants
-description: Prevent subtle data-corruption bugs involving timezones, DST schedules, Unicode/UTF-8 lengths, zero/empty falsy traps, Windows cp1252 encoding, CSV formula injection, and invalid state-machine transitions. Use when writing date/time scheduling, text parsing, file/CSV importers or exporters, locale formatting, or reviewing edge-case data bugs. Do not use for binary float currency ledgers (use payments-ledger-and-billing-safety) or UI CSS layout.
+description: Prevent data bugs across timezones, DST wall times, UTF-8/grapheme lengths, zero/falsy traps, cp1252 encoding, and CSV formula injection. Use when writing scheduling, text/CSV import-export, or locale formatting. Do not use for currency ledgers or CSS layout.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core correctness analysis requires only file reading and text search. Optional static AST/regex hazard scanning (Python open() without encoding, datetime.utcnow, JS uncomparator .sort() and date-string traps) uses Python 3.10+ stdlib via scripts/check_data_hazards.py."
 metadata:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -113,7 +114,7 @@ def scan_code(path: Path, root: Path) -> list[SlopFinding]:
 
 def scan_target(target: Path) -> list[SlopFinding]:
     findings: list[SlopFinding] = []
-    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    files = [target] if target.is_file() else _walk_files(target, SKIP_DIRS)
     base = target.parent if target.is_file() else target
     for p in files:
         if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink() or p.stat().st_size > MAX_BYTES:
@@ -125,6 +126,18 @@ def scan_target(target: Path) -> list[SlopFinding]:
             findings.extend(scan_code(p, base))
     return findings
 
+
+
+def _walk_files(root: Path, skip_dirs: set[str]) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Static craft checker for synthetic prose and code patterns.")

@@ -1,6 +1,6 @@
 ---
 name: cicd-and-container-hardening
-description: Design and audit CI/CD pipelines (GitHub Actions, GitLab CI), dependency lockfiles, OIDC cloud trust policies, and Dockerfiles for supply-chain, expression-injection, token-permission, and container-escape risks. Use when writing or reviewing workflows, Dockerfiles, release pipelines, or fixing Pwn Request and root-container hazards. Do not use for Kubernetes runtime RBAC clusters or product application code audits.
+description: Harden CI/CD workflows (GitHub Actions/GitLab CI), SHA pins, fork triggers, OIDC trust, lockfiles, and non-root Dockerfiles. Use when fixing Pwn Request, expression injection, or container escapes. Do not use for K8s RBAC or app code diffs.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core pipeline and container auditing require only file reading and text search. Optional static linting of GitHub Actions YAML and Dockerfiles uses Python 3.10+ stdlib via scripts/audit_pipeline_and_docker.py (no zizmor/trivy required)."
 metadata:

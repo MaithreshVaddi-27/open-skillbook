@@ -1,6 +1,6 @@
 ---
 name: iac-and-kubernetes-hardening
-description: Design, review, and harden Terraform/OpenTofu, Kubernetes/Helm, and Docker Compose against privilege escalation, exposed networks, state-secret leakage, destructive drift, and cost traps (NAT egress, unbounded autoscaling, log retention, missing tags). Use when writing or auditing .tf files, K8s Deployments/RBAC/NetworkPolicies, Compose configs, or diagnosing IaC cost spikes. Do not use for CI workflows/Dockerfiles alone (cicd-and-container-hardening), API quotas alone (rate-limiting-and-quota-metering), or Linux forensics.
+description: Harden Terraform/OpenTofu, Kubernetes/Helm, and Docker Compose (restricted pods, RBAC, NetworkPolicy, state secrets) plus cloud FinOps cost traps (NAT, gp3, log TTL, autoscaling). Use when auditing .tf, K8s, or Compose configs. Do not use for CI YAML or Dockerfiles alone.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. IaC architecture and K8s policy reviews require only file reading. Optional static scanning of .tf, Kubernetes YAML, and Compose files uses Python 3.10+ stdlib via scripts/audit_iac.py."
 metadata:

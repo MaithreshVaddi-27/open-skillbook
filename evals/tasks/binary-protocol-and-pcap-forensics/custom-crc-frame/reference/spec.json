@@ -1,0 +1,9 @@
+{
+  "magic_hex": "aa55",
+  "length_encoding": "u16le",
+  "length_frame_minus_field": 6,
+  "crc_algorithm": "CRC-16/MODBUS",
+  "crc_endian": "little",
+  "crc_window": "[0:-2]",
+  "decoded_deltas": [0, -1, 1, -2, 150, -300]
+}

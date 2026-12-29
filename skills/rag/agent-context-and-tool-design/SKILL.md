@@ -1,6 +1,6 @@
 ---
 name: agent-context-and-tool-design
-description: Architect LLM agent context windows, memory compaction, subagent handoffs, and MCP/function tool contracts so agents avoid context rot, tool confusion, and retry loops. Use when designing MCP or agent tool schemas, debugging long-horizon agent degradation, compacting conversation history, or reducing token bloat. Do not use for tool authorization/prompt-injection security (use ai-agent-and-llm-security) or RAG vector chunking alone.
+description: Architect LLM agent context windows, compaction, subagent handoffs, and MCP/function tool schemas to prevent context rot and retry loops. Use when designing tools, long-horizon degradation, or token bloat. Do not use for prompt-injection security or RAG chunking.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Context architecture and tool consolidation require only file reading. Optional JSON/MCP tool schema linting uses Python 3.10+ stdlib via scripts/audit_tool_schemas.py."
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: observability-and-slo-engineering
-description: Design and audit OpenTelemetry instrumentation, structured JSON logs, metric cardinality budgets, RED/USE dashboards, and SLI/SLO error-budget alerting without leaking secrets or PII. Use when adding logging, Prometheus/OTel metrics, distributed tracing, defining SLO alerts, or auditing high-cardinality metric explosions and noisy alerts. Do not use for UI analytics funnels or billing/product growth tracking.
+description: Design and audit OpenTelemetry tracing, structured JSON logs, metric cardinality budgets, RED/USE dashboards, and SLO burn alerts without leaking secrets/PII. Use when configuring logging, metrics, tracing, or alert tuning. Do not use for UI analytics funnels.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core telemetry architecture and SLO math require only file reading and text search. Optional static scanning for sensitive log fields and high-cardinality metric labels uses Python 3.10+ stdlib via scripts/check_telemetry.py."
 metadata:

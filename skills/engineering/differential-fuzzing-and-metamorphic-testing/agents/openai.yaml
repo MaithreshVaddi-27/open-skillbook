@@ -1,0 +1,3 @@
+interface:
+  display_name: "Differential Fuzzing And Metamorphic Testing"
+  short_description: "Design and run differential, metamorphic, stateful, and property-based fuzz tests with ddmin shrinking and Hypothesis..."

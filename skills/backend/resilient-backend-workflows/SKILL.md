@@ -1,6 +1,6 @@
 ---
 name: resilient-backend-workflows
-description: Design and audit reliable backend jobs, queues, caches, transactional outbox pipelines, idempotent retries, distributed locks, and circuit breakers across any language. Use when building async workers, payment/email/webhook workflows, Redis caching, or diagnosing duplicate jobs, cache stampedes, or cascading timeouts. Do not use for frontend React state or browser network UI alone.
+description: Design and audit reliable backend jobs, queues, transactional outbox, idempotent retries with jitter/DLQ, distributed locks, and circuit breakers. Use when building async workers, Redis caches, or duplicate/timeout bugs. Do not use for frontend state.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit needs only file reading; optional deterministic scanning of Python/JS/TS/Go/Java code uses Python 3.10+ stdlib via scripts/audit_resilient.py."
 metadata:

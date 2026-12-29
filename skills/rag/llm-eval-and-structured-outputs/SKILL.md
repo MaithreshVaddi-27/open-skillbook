@@ -1,6 +1,6 @@
 ---
 name: llm-eval-and-structured-outputs
-description: Design, implement, and audit reliable LLM structured outputs (JSON Schema / constrained decoding) and regression evaluation suites across models and providers. Use when enforcing typed LLM outputs, designing prompt/model eval harnesses, auditing LLM-as-judge rubrics, or gating prompt/model upgrades. Do not use for RAG chunking/retrieval tuning alone, security red-teaming/prompt-injection hardening alone, or classical ML model training.
+description: Design constrained JSON Schema LLM outputs, abstention enums, and regression eval suites/rubrics across models. Use when building typed outputs, eval harnesses, or prompt upgrade gates. Do not use for McNemar/kappa statistics, RAG chunking, or prompt injection.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Schema design and eval audits require only file reading. Optional deterministic JSONL eval analysis uses Python 3.10+ stdlib via scripts/check_eval_suite.py."
 metadata:

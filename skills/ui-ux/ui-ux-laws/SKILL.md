@@ -1,6 +1,6 @@
 ---
 name: ui-ux-laws
-description: Audit, improve, and engineer website and web-app interfaces using 20 foundational UX laws, Gestalt psychology, Nielsen usability heuristics, and WCAG 2.2 AA criteria. Use when auditing website UX, reducing cognitive load, fixing visual hierarchy, navigation, responsive layouts, forms, micro-interactions, or designing accessible user flows. Do not use for backend-only APIs, purely decorative brand illustrations, or automated visual theme cloning.
+description: Audit web interfaces with 20 UX laws, Gestalt principles, Nielsen heuristics, and WCAG 2.2 AA. Use when auditing cognitive load, hierarchy, navigation, forms, and accessible flows. Do not use for backend APIs or automated theme cloning.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit and implementation require only file reading and text search. Optional rendered verification (narrow overflow, computed WCAG contrast, keyboard focus order, latency states) uses Playwright, browser DevTools, or Lighthouse when available."
 metadata:

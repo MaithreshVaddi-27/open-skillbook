@@ -65,7 +65,7 @@ jobs:
           code=0
           NO_COLOR=1 npx -y skills@1.10.1 add . --list -a opencode > /tmp/skills-list.txt 2>&1 || code=$?
           cat /tmp/skills-list.txt
-          test "$code" -eq 0 && grep -q "Found 52 skills" /tmp/skills-list.txt
+          test "$code" -eq 0 && grep -q "Found 55 skills" /tmp/skills-list.txt
 
   distribution:
     strategy:

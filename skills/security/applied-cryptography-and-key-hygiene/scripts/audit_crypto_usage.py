@@ -27,7 +27,7 @@ MAX_BYTES = 1_500_000
 SELF_PATH = Path(__file__).resolve()
 
 SECRET_COMPARE_NAME_RE = re.compile(
-    r"(?:hmac|mac|sig|signature|digest|webhook_sig|expected_sig|actual_sig|reset_token|csrf_token|verify_token|secret_token)",
+    r"(?:hmac|signature|digest|webhook_?sig|expected_?sig|actual_?sig|reset_?token|csrf_?token|verify_?token|secret_?token|(?:^|_)sig(?:$|_)|(?:^|_)mac(?:$|_))",
     re.I,
 )
 SECURITY_FN_OR_VAR_RE = re.compile(r"(?:token|secret|nonce|salt|otp|csrf|session|api_key|apikey|reset_code|iv)", re.I)

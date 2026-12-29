@@ -1,6 +1,6 @@
 ---
 name: browser-storage-and-offline-sync
-description: Design, implement, and audit resilient client-side persistence (`localStorage`, `sessionStorage`, `IndexedDB`, `Cache API`) and offline-first sync queues. Use when persisting form drafts, caching structured client data, coordinating state across tabs, handling Safari/Private-mode storage quotas, writing IndexedDB schema migrations, or building offline mutation outboxes. Do not use for React query caching or SSR hydration alone (use frontend-state-and-data-fetching) or backend session cookie signing (use auth-session-and-rbac-architect).
+description: Design and audit client persistence (localStorage, IndexedDB, Cache API) and offline sync queues with quota/parse guards, migrations, and cross-tab locks. Use when persisting drafts, client caches, or offline outboxes. Do not use for React query caching or session cookies.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_browser_storage.py when available; falls back to manual TypeScript/JavaScript inspection."
 metadata:

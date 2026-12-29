@@ -1,6 +1,6 @@
 ---
 name: technical-review-and-adr-craft
-description: Perform high-signal code reviews, respond to review comments with technical verification rather than sycophancy, and author concise numbered Architecture Decision Records (ADRs) with clear alternatives and revisit triggers. Use when reviewing PRs, triaging reviewer feedback, pushing back on unsafe suggestions, or recording architectural decisions. Do not use for pre-merge CI proof gates alone (use change-verification-gate) or UI aesthetic critiques alone.
+description: Perform evidence-first PR reviews, non-sycophantic pushback on review comments, and concise numbered ADRs with alternatives and revisit triggers. Use when doing code reviews or architectural decisions. Do not use for pre-merge CI gates or UI critiques.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. PR review and ADR authoring require only file reading. Optional ADR directory auditing uses Python 3.10+ stdlib via scripts/audit_adrs.py."
 metadata:

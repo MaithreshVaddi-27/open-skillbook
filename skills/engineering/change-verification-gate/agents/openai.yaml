@@ -1,3 +1,3 @@
 interface:
   display_name: "Change Verification Gate"
-  short_description: "Decide whether a specific patch is ready to commit, merge, or call done"
+  short_description: "Decide PASS, FAIL, CONDITIONAL, or BLOCKED for a specific commit, staged diff, or PR with snapshot-matched evidence"

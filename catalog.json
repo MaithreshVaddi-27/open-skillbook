@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "version": "1.8.0",
+  "packs": {
+    "core": {
+      "description": "Essential engineering, debugging, contracts, verification, and differential fuzzing pack.",
+      "skills": [
+        "using-skillbook",
+        "root-cause-debugger",
+        "spec-grilling-and-safe-refactor",
+        "behavioral-test-and-mutation-audit",
+        "differential-fuzzing-and-metamorphic-testing",
+        "change-verification-gate",
+        "data-correctness-and-invariants",
+        "api-and-schema-evolution",
+        "dependency-and-build-hygiene",
+        "env-config-and-monorepo-dx",
+        "performance-and-concurrency-laws",
+        "profiling-and-benchmark-rigor"
+      ]
+    },
+    "systems": {
+      "description": "Databases, concurrency model checking, distributed reliability, binary protocols, and SRE telemetry.",
+      "skills": [
+        "database-and-migration-safety",
+        "isolation-and-interleaving-model-checker",
+        "resilient-backend-workflows",
+        "state-machines-and-transition-invariants",
+        "binary-protocol-and-pcap-forensics",
+        "streaming-etl-and-memory-bounds",
+        "rate-limiting-and-quota-metering",
+        "realtime-streaming-and-ws",
+        "payments-ledger-and-billing-safety",
+        "observability-and-slo-engineering",
+        "feature-flags-and-experimentation"
+      ]
+    },
+    "security": {
+      "description": "Application security, cryptography, differential PR/lockfile forensics, CI/CD, and cloud/IaC hardening.",
+      "skills": [
+        "auth-session-and-rbac-architect",
+        "applied-cryptography-and-key-hygiene",
+        "differential-security-and-supply-chain-forensics",
+        "file-uploads-and-storage-safety",
+        "ai-agent-and-llm-security",
+        "cicd-and-container-hardening",
+        "iac-and-kubernetes-hardening",
+        "synthetic-fixtures-and-pii-scrubbing",
+        "regex-safety-and-bounded-parsing"
+      ]
+    },
+    "ai-evals": {
+      "description": "RAG retrieval architecture, constrained outputs, statistical eval calibration, agent tools, and skill authoring.",
+      "skills": [
+        "rag-and-retrieval-architect",
+        "llm-eval-and-structured-outputs",
+        "eval-statistics-and-bias-calibration",
+        "agent-context-and-tool-design",
+        "skill-authoring"
+      ]
+    },
+    "web-ui": {
+      "description": "UI/UX laws, Apple HIG/motion, ARIA accessibility, design tokens, frontend state, CWV, and launch readiness.",
+      "skills": [
+        "ui-ux-laws",
+        "aria-widgets-and-keyboard-a11y",
+        "ux-writing-and-microcopy",
+        "design-tokens-architect",
+        "interface-craft-and-hig",
+        "website-launch-readiness",
+        "frontend-state-and-data-fetching",
+        "browser-storage-and-offline-sync",
+        "web-performance-and-cwv",
+        "responsive-and-i18n-layout",
+        "web-data-viz-and-dashboards",
+        "e2e-and-browser-testing"
+      ]
+    },
+    "sci-comp": {
+      "description": "IEEE-754 floating-point conditioning, scientific computing, RNG isolation, and unit invariants.",
+      "skills": [
+        "numerical-stability-and-scientific-computing"
+      ]
+    },
+    "ops-editorial": {
+      "description": "Opt-in incident response, git archaeology, CLI ergonomics, technical review/ADRs, and anti-slop editing.",
+      "skills": [
+        "incident-postmortem-and-runbooks",
+        "git-archaeology-and-conflict-resolution",
+        "technical-review-and-adr-craft",
+        "cli-and-sdk-ergonomics",
+        "zero-slop"
+      ]
+    }
+  }
+}

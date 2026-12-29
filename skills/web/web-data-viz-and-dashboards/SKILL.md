@@ -1,6 +1,6 @@
 ---
 name: web-data-viz-and-dashboards
-description: Design, audit, and implement accessible, responsive web dashboards, KPI cards, charts, and data-dense tables. Use when choosing chart types, applying colorblind-safe palettes, formatting tabular numbers, making SVG/Canvas charts keyboard- and screen-reader-accessible, or handling empty, sparse, and loading data states in web UIs. Do not use for Python notebook plotting (matplotlib/seaborn) or backend SQL/ETL pipelines.
+description: Design accessible web dashboards, KPI cards, charts, and dense tables with zero-baseline bars, colorblind-safe palettes, tabular-nums, and SVG table parity. Use when building chart UI or empty/sparse states. Do not use for matplotlib notebooks or ETL.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with plain HTML/SVG/CSS or any chart/table library (Recharts, Chart.js, ECharts, Visx, D3, TanStack Table)."
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: web-performance-and-cwv
-description: Diagnose, engineer, and audit website loading speed, Core Web Vitals (LCP, INP, CLS), bundle size, third-party scripts, and asset delivery. Use when optimizing slow pages, preventing hero image/font layout shifts, trimming JS bundles, or fixing interaction lag. Do not use for backend SQL tuning, purely visual CSS animations, or server-only API rate limiting.
+description: Optimize Core Web Vitals (LCP, INP, CLS), eager hero loading, font/media geometry, bundle splitting, and third-party scripts. Use when fixing slow pages, layout shifts, or interaction lag. Do not use for SQL tuning, CSS motion, or API throttling.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. CWV optimization and bundle audits require only file reading. Optional static checks on HTML/JSX/TSX/CSS/JS use Python 3.10+ stdlib via scripts/audit_web_perf.py."
 metadata:

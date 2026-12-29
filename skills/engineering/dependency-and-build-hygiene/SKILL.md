@@ -1,6 +1,6 @@
 ---
 name: dependency-and-build-hygiene
-description: Manage major dependency upgrades incrementally, keep package manifests and lockfiles deterministic, prevent runtime dev-dependency bloat, and verify package authenticity across npm, Python, Go, and Rust. Use when upgrading dependencies, adding new third-party libraries, fixing peer/diamond dependency conflicts, or auditing package manifests. Do not use for CI workflow YAML hardening (use cicd-and-container-hardening) or runtime app code performance alone.
+description: Manage 1-major dependency upgrades, frozen lockfiles, runtime/dev splits, and package authenticity across npm, Python, Go, and Rust. Use when handling dependency bumps, peer conflicts, or manifest audits. Do not use for CI YAML hardening or perf tuning.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Upgrade planning and dependency auditing require only file reading and project package managers. Optional static scanning of package.json, pyproject.toml, and requirements files uses Python 3.10+ stdlib via scripts/audit_manifest_deps.py."
 metadata:

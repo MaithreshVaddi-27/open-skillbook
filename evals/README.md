@@ -1,12 +1,12 @@
 # Skill Evaluation
 
-[`cases.jsonl`](cases.jsonl) contains **69** prompts and review rubrics covering all **52** skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds **113** positive, near-miss, multi-intent, ambiguous, and adversarial queries covering **52/52 skills positively and negatively**, scored by [`scripts/trigger_eval.py`](../scripts/trigger_eval.py) (`--runner lexical` zero-token pre-screen + coverage/confusion matrix, `--runner opencode --mode isolated` live single-query runner, `--runner manual` offline scoring).
+[`cases.jsonl`](cases.jsonl) contains **72** prompts and review rubrics covering all **55** skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds **125** positive, near-miss, multi-intent, ambiguous, and adversarial queries covering **55/55 skills positively and negatively**, scored by [`scripts/trigger_eval.py`](../scripts/trigger_eval.py) (`--runner lexical` zero-token pre-screen + coverage/confusion matrix, `--runner opencode --mode isolated` live single-query runner, `--runner manual` offline scoring).
 
 Under `evals/runners/` and `evals/tasks/`:
 - [`runners/analyze_eval_runs.py`](runners/analyze_eval_runs.py) — pure-stdlib paired exact McNemar, Wilson 95% CI, task-level cluster bootstrap, `pass@k` vs `pass^k`, judge Cohen's κ / QWK / Krippendorff's α / swap & verbosity bias, and n-gram train/eval leakage checks.
 - [`runners/run_ablation.py`](runners/run_ablation.py) — reproducible verifier-backed harness (`--mode verify-only`, `--mode reference`, `--mode command`) with commit pinning and real activation trace checks.
 - [`runners/render_review.py`](runners/render_review.py) — HTML-escaped offline single-file evaluation viewer.
-- `tasks/<skill>/<task-id>/` — **4** hard multi-file fixture repos with deterministic `verifier.py` scripts (`api-openapi-ref-rename`, `crypto-multi-defect`, `numerics-logsumexp-drift`, `isolation-oncall-write-skew`).
+- `tasks/<skill>/<task-id>/` — **7** hard multi-file fixture repos with deterministic `verifier.py` scripts (`api-openapi-ref-rename`, `crypto-multi-defect`, `numerics-logsumexp-drift`, `isolation-oncall-write-skew`, `diff-ssrf-lockfile`, `pcap-custom-crc-frame`, `diff-fuzz-varint-boundary`).
 
 ## Catalog & offline verifier checks in CI
 

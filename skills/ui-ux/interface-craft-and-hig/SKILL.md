@@ -1,6 +1,6 @@
 ---
 name: interface-craft-and-hig
-description: Engineer high-craft web/Apple interfaces per Apple HIG (Liquid Glass, 44pt targets, Dynamic Type) with tactile pointer-down physics, purposeful web motion, interruptible springs, and anti-slop discipline. Use when crafting polished product UI, SwiftUI views, interactive gestures, glass/elevated surfaces, web animations or View Transitions, or replacing generic AI layouts. Do not use for cognitive UX law tradeoffs alone (use ui-ux-laws), DTCG/OKLCH contrast math (use design-tokens-architect), or ARIA keyboard traps alone (use aria-widgets-and-keyboard-a11y).
+description: Engineer high-craft web/Apple HIG interfaces (Liquid Glass, 44pt targets, Dynamic Type), pointer-down springs, compositor web motion, and View Transitions. Use when crafting SwiftUI, glass UI, gestures, or animations. Do not use for UX laws, DTCG math, or ARIA traps.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_interface_craft.py when available; falls back to manual CSS/React/SwiftUI inspection."
 metadata:

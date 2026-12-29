@@ -1,6 +1,6 @@
 ---
 name: ux-writing-and-microcopy
-description: Write, audit, and refine interface microcopy including button labels, form labels, error messages, empty states, toasts, onboarding hints, and destructive confirmations. Use when creating or reviewing UI copy, replacing generic AI/placeholder text, or making error and confirmation flows clear, inclusive, and localization-safe. Do not use for long-form blog/SEO articles, legal policy drafting, or visual layout/CSS styling.
+description: "Write and audit UI microcopy: action CTAs, error recovery, empty states, toasts, onboarding, confirmations, and i18n safety. Use when writing button, form, or error copy or replacing robotic text. Do not use for blog/SEO articles, legal copy, or CSS."
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Requires only file reading and text search; works with any frontend framework, template engine, or i18n JSON/YAML catalog."
 metadata:

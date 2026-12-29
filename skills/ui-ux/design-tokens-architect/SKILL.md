@@ -1,6 +1,6 @@
 ---
 name: design-tokens-architect
-description: Design, audit, migrate, and validate 3-tier design token systems (primitive, semantic, component) across W3C DTCG 2025.10 JSON, CSS custom properties, and Tailwind v4 @theme. Use when creating a color palette, OKLCH ramp, light/dark/high-contrast theme, fluid typography scale, spacing/radius/elevation tokens, or verifying WCAG contrast math. Do not use for writing marketing copy, animating layouts, or overriding an existing working brand palette without request.
+description: Build and validate 3-tier design tokens (W3C DTCG 2025.10, OKLCH, CSS vars, Tailwind v4 @theme), dark themes, and WCAG contrast math. Use when creating palettes, fluid type/spacing scales, or token audits. Do not use for copywriting or motion.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core token architecture and audit workflows require only file reading and text search. Optional deterministic WCAG contrast math and DTCG alias validation use Python 3.10+ stdlib via scripts/check_tokens.py."
 metadata:

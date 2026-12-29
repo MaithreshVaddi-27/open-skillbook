@@ -1,6 +1,6 @@
 ---
 name: state-machines-and-transition-invariants
-description: Model, implement, and audit explicit finite state machines for orders, jobs, onboarding, and billing workflows without boolean flag soup, invalid transitions, concurrency race conditions, or transaction-held external side effects. Use when designing entity lifecycles, auditing status columns, fixing zombie jobs or double-transitions, or replacing tangled status booleans. Do not use for static UI component state alone, SQL index performance alone, or network socket protocols.
+description: Model and audit finite state machines for orders, jobs, and workflows without boolean soup, invalid transitions, race updates, or tx-held side effects. Use when designing entity lifecycles or status-column bugs. Do not use for UI state or DB write-skew proofs.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. State-table design and concurrency reviews require only file reading. Optional transition-graph and boolean-soup checking uses Python 3.10+ stdlib via scripts/audit_state_machines.py."
 metadata:

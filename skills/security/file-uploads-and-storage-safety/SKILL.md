@@ -1,6 +1,6 @@
 ---
 name: file-uploads-and-storage-safety
-description: Design, implement, and audit secure file uploads, archive extraction, media processing, and untrusted blob delivery across web and backend services. Use when building upload endpoints, presigned object-storage flows, ZIP/TAR unpackers, image/SVG/PDF pipelines, or serving user-uploaded assets. Do not use for static site build assets, general SQL injection, or non-storage network firewall tuning.
+description: Secure file uploads, archive extraction (Zip Slip/bombs), SVG/image/PDF pipelines, and presigned object storage. Use when building upload endpoints, ZIP/TAR unpackers, or untrusted blobs. Do not use for static assets, SQLi, or firewalls.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core security rules and architecture audits require only file reading. Optional static code checks use Python 3.10+ stdlib via scripts/audit_upload_paths.py."
 metadata:

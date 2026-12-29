@@ -1,6 +1,6 @@
 ---
 name: api-and-schema-evolution
-description: Design, review, evolve, and security-audit HTTP/OpenAPI, JSON Schema, Protobuf/gRPC, GraphQL, and webhook contracts without breaking older live clients. Use when designing new endpoints, reviewing API PRs or specs, auditing authorization, SSRF, mass assignment, or rate limiting, or changing DTOs, schemas, enum variants, required fields, or event payloads across multi-version deployments. Do not use for frontend UI styling, low-level network packet inspection, or SQL DDL migrations alone.
+description: Evolve and security-audit HTTP/OpenAPI, JSON Schema, Protobuf/gRPC, GraphQL, and webhook contracts without breaking live clients. Use when reviewing API PRs, DTO/enum/required-field changes, or OWASP API checks. Do not use for binary packets or SQL DDL.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Compatibility analysis and expand-contract rollouts require only file reading. Optional automated JSON Schema / OpenAPI contract diffing uses Python 3.10+ stdlib via scripts/diff_wire_contracts.py."
 metadata:

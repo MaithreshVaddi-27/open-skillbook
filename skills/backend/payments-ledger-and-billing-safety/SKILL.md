@@ -1,6 +1,6 @@
 ---
 name: payments-ledger-and-billing-safety
-description: Design and audit payment checkouts, subscriptions, pricing calculations, multi-currency minor-unit math, double-entry ledgers, and billing webhooks across Stripe or any payment provider. Use when implementing checkout, subscriptions, refunds, wallets/credits, or auditing price tampering, float rounding errors, and duplicate/out-of-order webhook bugs. Do not use for UI pricing page CSS or tax/legal accounting advice.
+description: Design and audit checkouts, subscriptions, minor-unit/Decimal pricing, double-entry ledgers, and billing webhooks (Stripe or other providers). Use when building refunds, credits, rounding, or webhook idempotency bugs. Do not use for UI CSS or tax advice.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core billing architecture and audit workflows require only file reading and text search. Optional static checking for float money math and client-trusted amount hazards uses Python 3.10+ stdlib via scripts/check_money_safety.py."
 metadata:

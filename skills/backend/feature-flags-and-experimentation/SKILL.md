@@ -1,6 +1,6 @@
 ---
 name: feature-flags-and-experimentation
-description: Design, implement, and audit feature flag architectures and controlled A/B experiments without SSR flicker, fail-open security defaults, stale flag debt, randomization bugs, or statistical peeking errors. Use when adding feature flags, kill switches, gradual rollouts, entitlements, or A/B tests. Do not use for general database migrations alone, static CSS layout audits, or payment ledger rounding alone.
+description: Design and audit feature flags, kill switches, and A/B experiments without SSR flicker, fail-open defaults, stale flags, or peeking/SRM errors. Use when adding rollouts, entitlements, or A/B tests. Do not use for migrations or LLM eval stats.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture, flag taxonomy, and experiment design require only file reading. Optional SRM chi-square math and static flag-hygiene scanning use Python 3.10+ stdlib via scripts/check_srm_and_flags.py."
 metadata:

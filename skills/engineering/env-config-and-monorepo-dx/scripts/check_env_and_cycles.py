@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -79,16 +80,26 @@ def _is_type_checking_if(node: ast.If) -> bool:
     return False
 
 
+def _walk_files(root: Path, suffix: str | None = None) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            if suffix is not None and not name.endswith(suffix):
+                continue
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
+
+
 def _scan_python_modules(root: Path) -> tuple[dict[str, set[str]], dict[str, str]]:
     """Build local Python module import graph and collect env var reads via AST."""
     py_files = [
         p
-        for p in sorted(root.rglob("*.py"))
-        if p.resolve() != SELF_PATH
-        and not any(part in SKIP_DIRS for part in p.parts)
-        and p.is_file()
-        and not p.is_symlink()
-        and p.stat().st_size <= MAX_BYTES
+        for p in _walk_files(root, ".py")
+        if p.resolve() != SELF_PATH and p.stat().st_size <= MAX_BYTES
     ]
 
     mod_to_file: dict[str, Path] = {}
@@ -210,8 +221,8 @@ def audit_workspace(root: Path, env_file: Path | None = None) -> list[EnvCycleFi
             )
         )
 
-    for p in sorted(root.rglob("*")):
-        if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
+    for p in _walk_files(root):
+        if p.resolve() == SELF_PATH:
             continue
         if p.suffix.lower() not in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"} or p.stat().st_size > MAX_BYTES:
             continue

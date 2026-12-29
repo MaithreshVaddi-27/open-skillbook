@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv", "__pycache__"}
 SELF_PATH = Path(__file__).resolve()
 BLAME_RE = re.compile(r"\b(?:human error|developer forgot|engineer forgot|careless|negligen\w*|user error caused outage)\b", re.I)
 HOLLOW_ACTION_RE = re.compile(r"\b(?:be more careful|pay closer attention|remember to|try harder|double[- ]check manually)\b", re.I)
@@ -94,6 +96,20 @@ def audit_markdown(path: Path, rel: str, doc_type: str = "auto") -> list[Inciden
     return findings
 
 
+def _walk_md(root: Path) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            if not name.endswith(".md"):
+                continue
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit Markdown postmortems and runbooks for SRE rigor.")
     parser.add_argument("target", type=Path, help="Markdown file or directory to audit.")
@@ -105,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Target not found: {args.target}", file=sys.stderr)
         return 2
 
-    files = [args.target] if args.target.is_file() else sorted(args.target.rglob("*.md"))
+    files = [args.target] if args.target.is_file() else _walk_md(args.target)
     base = args.target.parent if args.target.is_file() else args.target
     findings: list[IncidentDocFinding] = []
 

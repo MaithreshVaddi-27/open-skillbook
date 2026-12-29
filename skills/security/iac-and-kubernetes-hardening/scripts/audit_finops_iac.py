@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -187,7 +188,7 @@ def scan_yaml_finops(path: Path, rel: str) -> list[FinopsFinding]:
 
 
 def scan_target(target: Path) -> list[FinopsFinding]:
-    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    files = [target] if target.is_file() else _walk_files(target, SKIP_DIRS)
     findings: list[FinopsFinding] = []
     tf_files: list[tuple[Path, str]] = []
     for p in files:
@@ -206,6 +207,18 @@ def scan_target(target: Path) -> list[FinopsFinding]:
         findings.extend(scan_terraform_group(tf_files))
     return findings
 
+
+
+def _walk_files(root: Path, skip_dirs: set[str]) -> list[Path]:
+    out: list[Path] = []
+    for cur, dirs, names in os.walk(root, followlinks=False):
+        cur_path = Path(cur)
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs and not (cur_path / d).is_symlink())
+        for name in sorted(names):
+            fp = cur_path / name
+            if not fp.is_symlink() and fp.is_file():
+                out.append(fp)
+    return out
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit Terraform and Kubernetes manifests for cloud FinOps cost hazards.")

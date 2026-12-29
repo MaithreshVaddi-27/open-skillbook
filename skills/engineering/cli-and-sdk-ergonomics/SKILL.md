@@ -1,6 +1,6 @@
 ---
 name: cli-and-sdk-ergonomics
-description: Design, implement, and audit cross-platform command-line tools (CLIs) and developer SDKs with clean stdout/stderr streams, POSIX exit codes, non-interactive CI safety, NO_COLOR support, and actionable errors. Use when building CLIs in Python, Node/TS, Go, or Rust, adding --json output, or fixing terminal/pipe hangs. Do not use for browser web UI design, backend HTTP REST APIs alone, or CI workflow security.
+description: Design and audit cross-platform CLIs and SDKs with stdout/stderr separation, --json pipe safety, non-TTY CI guards, NO_COLOR, and POSIX exit codes. Use when building CLI tools or terminal/pipe hangs. Do not use for web UI or HTTP REST APIs.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. CLI ergonomics and POSIX stream design require only file reading. Optional static checks on Python/JS/TS CLIs use Python 3.10+ stdlib via scripts/audit_cli_ergonomics.py."
 metadata:

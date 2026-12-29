@@ -1,6 +1,6 @@
 ---
 name: ai-agent-and-llm-security
-description: Design, audit, and harden LLM applications, RAG pipelines, and tool-using AI agents against prompt injection, indirect data poisoning, excessive tool agency, credential leakage, and unsafe output sinks. Use when building AI/MCP tool handlers, reviewing LLM prompts/orchestrators, auditing RAG trust boundaries, or bounding token/loop abuse. Do not use for traditional network pentesting, non-AI CRUD authorization alone, or adversarial red-teaming on unauthorized third-party targets.
+description: Harden LLM apps, RAG pipelines, and MCP agents against prompt injection, data poisoning, excessive tool agency, secret leaks, and unsafe sinks. Use when building agent tool handlers, RAG trust boundaries, or loop caps. Do not use for CRUD RBAC or network pentesting.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core threat modeling and boundary auditing require only file reading and text search. Optional static scanning of Python/JS/TS LLM handlers uses Python 3.10+ stdlib via scripts/audit_agent_surface.py."
 metadata:

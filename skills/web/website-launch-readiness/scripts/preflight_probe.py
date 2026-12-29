@@ -11,6 +11,7 @@ import argparse
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
 import ssl
@@ -504,12 +505,21 @@ def audit_repo(repo_path: Path, report: ProbeReport) -> None:
         report.add(2, "P2", "FAIL", "Missing `.gitignore` file", str(repo_path), "Add `.gitignore` excluding `.env*`, build artifacts, and secrets.")
 
     scanned = 0
-    for path in repo_path.rglob("*"):
+    def _iter_repo_files(root: Path) -> list[Path]:
+        out: list[Path] = []
+        for cur, dirs, names in os.walk(root, followlinks=False):
+            cur_path = Path(cur)
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not (cur_path / d).is_symlink())
+            for name in sorted(names):
+                fp = cur_path / name
+                if not fp.is_symlink() and fp.is_file():
+                    out.append(fp)
+        return out
+
+    for path in _iter_repo_files(repo_path):
         if scanned >= MAX_REPO_FILES:
             report.blocked.append(f"Repo scan capped at {MAX_REPO_FILES} files.")
             break
-        if any(part in SKIP_DIRS for part in path.parts) or not path.is_file() or path.is_symlink():
-            continue
         if path.name.startswith(".env") and path.name not in {".env.example", ".env.sample", ".env.template"}:
             report.add(2, "P0", "FAIL", "Environment file present in workspace", path.relative_to(repo_path).as_posix(), "Ensure `.env*` files are untracked, gitignored, and never bundled.")
             continue

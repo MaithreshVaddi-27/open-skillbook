@@ -1,6 +1,6 @@
 ---
 name: synthetic-fixtures-and-pii-scrubbing
-description: Design, implement, and audit deterministic synthetic test factories, staging database anonymizers, and PII scrubbing pipelines before exporting logs, LLM prompts, CI fixtures, or staging snapshots. Use when generating seed data, scrubbing production dumps, masking user fields before LLM calls or support bundles, or validating fixture hygiene. Do not use for production auth/RBAC enforcement (use auth-session-and-rbac-architect) or runtime OTel secret-field logging rules alone (use observability-and-slo-engineering).
+description: Build deterministic synthetic test factories, RFC 2606 seed data, and keyed-HMAC PII scrubbing before exporting dumps, logs, or LLM prompts. Use when building anonymizers or fixture hygiene. Do not use for auth/RBAC or runtime OTel logging rules.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_fixtures_and_pii.py when available; falls back to manual factory and fixture inspection."
 metadata:

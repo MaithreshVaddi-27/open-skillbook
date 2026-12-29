@@ -1,6 +1,6 @@
 ---
 name: frontend-state-and-data-fetching
-description: Design, implement, and audit frontend server-state fetching, caching, optimistic mutations, SSR hydration boundaries, and client state architecture across React, Next.js, Vue, and SPAs. Use when writing data hooks, fixing stale closures or race conditions, preventing hydration mismatches, eliminating fetch waterfalls, or structuring client vs. server state. Do not use for backend SQL tuning, pure CSS layout, or marketing copy.
+description: Audit frontend server-state fetching, AbortController races, optimistic rollback, SSR hydration determinism, and client state (React, Next.js, Vue). Use when writing data hooks, stale closures, or waterfalls. Do not use for SQL tuning or pure CSS.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Architecture and hydration reviews require only file reading. Optional static checks on JSX/TSX/JS/Vue files use Python 3.10+ stdlib via scripts/audit_frontend_state.py."
 metadata:

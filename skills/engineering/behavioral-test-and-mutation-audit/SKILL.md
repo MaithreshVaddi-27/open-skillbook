@@ -1,6 +1,6 @@
 ---
 name: behavioral-test-and-mutation-audit
-description: Test whether assertions would catch a specific regression in real behavior. Use when asked to write or strengthen unit or integration tests, review whether a green suite proves a claim, or find missing boundary cases or weak mocks. Do not use to find the root cause of an observed failure or to troubleshoot browser selectors and runner mechanics alone.
+description: Verify whether test assertions catch real behavior regressions and mutant flips. Use when writing unit/integration tests, reviewing weak mocks, or checking missing boundaries. Do not use for root-cause debugging or Playwright E2E selectors.
 license: MIT
 compatibility: "Uses file inspection and the project's test runner. Optional static linter uses Python 3.10+ standard library."
 metadata:

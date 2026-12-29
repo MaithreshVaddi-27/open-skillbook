@@ -1,6 +1,6 @@
 ---
 name: database-and-migration-safety
-description: Design and audit SQL queries, indexes, concurrency locks, and zero-downtime schema migrations across PostgreSQL, MySQL, SQLite, and ORMs. Use when writing migrations, debugging slow queries or N+1 loops, adding indexes to production tables, fixing race conditions, or reviewing DDL PRs. Do not use for frontend state stores or NoSQL document-only styling.
+description: Audit SQL queries, indexes, locks, and zero-downtime migrations (PostgreSQL, MySQL, SQLite, ORMs). Use when reviewing DDL PRs, slow queries, N+1 loops, or production indexes. Do not use for write-skew model checking or frontend state.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core query, indexing, and migration safety analysis requires only file reading and SQL/ORM inspection. Optional deterministic SQL lock-hazard linting uses Python 3.10+ stdlib via scripts/lint_migrations.py."
 metadata:

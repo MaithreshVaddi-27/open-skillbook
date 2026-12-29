@@ -1,6 +1,6 @@
 ---
 name: streaming-etl-and-memory-bounds
-description: Design, implement, and audit constant-memory streaming file imports, exports, HTTP downloads, NDJSON/CSV pipelines, chunked DB upserts, and poison-row isolation without container OOM crashes. Use when building CSV/JSONL importers, large data exports, ETL workers, bulk sync jobs, or streaming HTTP file relays. Do not use for WebSocket/SSE chat tokens (use realtime-streaming-and-ws) or small JSON CRUD endpoints.
+description: Design and audit constant-memory CSV/NDJSON imports, bulk exports, stream=True HTTP relays, chunked upserts, and poison-row isolation without OOMs. Use when building ETL workers or large file pipelines. Do not use for WebSocket/SSE chat tokens or small JSON CRUD.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Streaming pipeline architecture and batch error-isolation audits require only file reading. Optional AST/static detection of full-file RAM materialization uses Python 3.10+ stdlib via scripts/audit_streaming_io.py."
 metadata:

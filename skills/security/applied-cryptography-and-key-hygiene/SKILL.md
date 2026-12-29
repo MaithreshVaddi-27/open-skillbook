@@ -1,6 +1,6 @@
 ---
 name: applied-cryptography-and-key-hygiene
-description: Design, implement, and audit AEAD encryption, password hashing, HKDF key derivation, CSPRNG token generation, constant-time signature comparisons, Wycheproof edge-case tests, and zero-downtime key rotation. Use when encrypting data at rest, verifying HMAC webhooks, hashing user passwords, generating cryptographic tokens/IVs, or auditing timing side-channels. Do not use for JWT/OAuth2/session cookie architecture (use auth-session-and-rbac-architect) or staging database PII masking (use synthetic-fixtures-and-pii-scrubbing).
+description: Audit AEAD (AES-GCM/ChaCha20), Argon2id/scrypt passwords, HKDF, CSPRNG tokens, timing-safe compares, Wycheproof tests, and key_id rotation. Use when implementing encryption, HMAC webhooks, or crypto reviews. Do not use for JWT/OAuth flows or PII test fixtures.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Uses Python 3.10+ stdlib script scripts/audit_crypto_usage.py when available; falls back to manual AST and cipher inspection."
 metadata:

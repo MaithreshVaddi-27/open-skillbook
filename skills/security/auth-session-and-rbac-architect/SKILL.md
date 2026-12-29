@@ -1,6 +1,6 @@
 ---
 name: auth-session-and-rbac-architect
-description: Design and audit authentication, session management, OAuth2/OIDC PKCE flows, JWT validation, refresh-token rotation, password hashing, and multi-tenant RBAC/authorization boundaries. Use when implementing login, SSO, API keys, cookie/JWT sessions, role checks, or auditing auth bypass and account-takeover risks. Do not use for styling login screens or managing cloud infrastructure IAM roles.
+description: Design and audit auth, sessions, OAuth2/OIDC PKCE, JWT pinning, refresh rotation, and multi-tenant RBAC. Use when implementing login, SSO, API keys, cookies, or auth-bypass reviews. Do not use for login UI CSS or cloud IAM/K8s RBAC.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core auth architecture and review require only file reading and text search. Optional static scanning of session/JWT/cookie hazards uses Python 3.10+ stdlib via scripts/audit_auth.py."
 metadata:

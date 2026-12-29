@@ -1,3 +1,3 @@
 interface:
   display_name: "Rag And Retrieval Architect"
-  short_description: "Design, audit, and optimize production RAG and search pipelines including chunking, hybrid BM25+vector retrieval, rer..."
+  short_description: "Design and audit RAG/search pipelines: structure-aware chunking, hybrid BM25+dense+RRF retrieval, tenant ACL pre-filt..."

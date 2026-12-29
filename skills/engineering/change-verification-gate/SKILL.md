@@ -1,6 +1,6 @@
 ---
 name: change-verification-gate
-description: Decide whether a specific patch is ready to commit, merge, or call done. Use when asked to review a staged patch, verify a PR before merge, or substantiate completion after code changes. Do not use for listing changed files, diagnosing an unfixed failure, or reviewing test design without a readiness decision.
+description: Decide PASS, FAIL, CONDITIONAL, or BLOCKED for a specific commit, staged diff, or PR with snapshot-matched evidence. Use when deciding before commit, merge, or done. Do not use for diagnosing active failures or test design alone.
 license: MIT
 compatibility: "Uses file inspection, Git when available, and the project's existing checks. Optional report-evidence audit uses Python 3.10+ stdlib via scripts/check_verification_evidence.py."
 metadata:

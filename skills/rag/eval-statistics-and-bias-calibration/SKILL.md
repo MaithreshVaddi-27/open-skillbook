@@ -1,6 +1,6 @@
 ---
 name: eval-statistics-and-bias-calibration
-description: Compute statistically rigorous LLM and agent evaluation metrics including exact McNemar paired tests, Wilson score CIs, task-level cluster bootstrap, unbiased pass@k versus reliability pass^k, Cohen's kappa, Krippendorff's alpha, LLM-as-judge position/verbosity bias audits, and train/eval n-gram contamination checks. Use when deciding whether a model/prompt/skill delta is real or noise, calibrating a judge, or auditing benchmark leakage. Do not use for JSON Schema constrained decoding design (use llm-eval-and-structured-outputs) or vector retrieval metrics alone.
+description: Compute exact McNemar p-values, Wilson CIs, cluster bootstrap, pass@k vs pass^k, Cohen kappa/PABAK/QWK/Krippendorff alpha, judge swap/length bias, and n-gram leakage. Use when testing eval significance or calibrating judges. Do not use for JSON Schema outputs.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Statistical reasoning and audit templates require only file reading. Optional exact tests, bootstrap CIs, judge agreement, and leakage checks use Python 3.10+ stdlib via scripts/analyze_eval_runs.py."
 metadata:

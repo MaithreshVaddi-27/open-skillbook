@@ -1,6 +1,6 @@
 ---
 name: website-launch-readiness
-description: Audit and prepare websites for production launch across security, jurisdiction-aware privacy compliance, SEO, social previews, Core Web Vitals, WCAG 2.2 AA accessibility, responsive UX, forms, bot protection, analytics, conversion CTAs, and DNS/deployment operations. Use when preparing a site, marketing page, storefront, or web app for go-live, diagnosing launch blockers, or verifying a deployed URL. Do not use for backend-only APIs without a web surface, active penetration testing, or formal legal certification.
+description: Audit websites for production go-live across security headers, privacy, SEO, social tags, CWV, WCAG 2.2 AA, forms, bots, analytics, and DNS/ops. Use when auditing launch readiness or deployed URL checks. Do not use for backend-only APIs or active pentesting.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core audit requires only file reading and text search. Live HTTP/TLS/DNS checks optionally use curl, openssl, dig, or Python 3.10+ (scripts/preflight_probe.py). Rendered layout, contrast, and Core Web Vitals checks optionally use Playwright, Lighthouse CLI, or browser DevTools."
 metadata:

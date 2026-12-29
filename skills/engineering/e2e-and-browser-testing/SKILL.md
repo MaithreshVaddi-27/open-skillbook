@@ -1,6 +1,6 @@
 ---
 name: e2e-and-browser-testing
-description: Design, write, and audit reliable browser end-to-end (E2E) tests across Playwright, Cypress, and Selenium without selector brittleness, sleep flakes, shared-state collisions, or fake green runs. Use when writing E2E test suites, fixing flaky browser tests, configuring CI trace/artifacts, or designing auth fixtures. Do not use for pure Python/unit test hygiene without a browser, static CSS visual audits alone, or production telemetry dashboards.
+description: Write and audit reliable browser E2E tests (Playwright, Cypress, Selenium) using semantic locators, zero sleep flakes, worker isolation, and failure traces. Use when writing E2E suites or flaky browser specs. Do not use for pure unit tests or CSS audits.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Selector/isolation design and flake triage require only file reading. Optional static E2E suite auditing uses Python 3.10+ stdlib via scripts/audit_e2e.py."
 metadata:

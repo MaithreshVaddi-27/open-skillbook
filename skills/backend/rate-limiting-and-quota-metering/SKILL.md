@@ -1,6 +1,6 @@
 ---
 name: rate-limiting-and-quota-metering
-description: Design, implement, and audit distributed API rate limiters, spoof-proof client identity keys, backpressure headers, fail-open vs. fail-closed fallbacks, and atomic SaaS usage/credit metering. Use when adding rate limits, throttling AI/auth endpoints, returning 429 responses, or enforcing plan quotas and token budgets. Do not use for WebSocket queue memory limits alone or SQL ledger rounding math alone.
+description: Design and audit distributed rate limiters, spoof-proof client keys, 429 Retry-After headers, fail-open/closed fallbacks, and atomic usage/credit quotas. Use when throttling AI/auth APIs or plan limits. Do not use for WebSocket queues or billing ledgers.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Rate-limiter design and quota-race audits require only file reading. Optional static checks on Python/JS/TS handlers use Python 3.10+ stdlib via scripts/audit_rate_limits.py."
 metadata:

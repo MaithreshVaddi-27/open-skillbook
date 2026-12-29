@@ -1,6 +1,6 @@
 ---
 name: root-cause-debugger
-description: Find where observed behavior first diverges from the expected behavior and explain why. Use when asked why a test, build, job, or request fails, why results depend on run order, or why a previous fix did not work. Do not use to assess assertion quality without an observed failure or to decide whether a completed patch is ready to ship.
+description: Find where observed behavior first diverges from expected behavior and prove why. Use when tests, builds, jobs, or requests fail, flake, or depend on run order. Do not use to review assertions without a failure or issue pre-merge verdicts.
 license: MIT
 compatibility: "Uses file reading, text search, supplied logs, and existing project commands when authorized."
 metadata:

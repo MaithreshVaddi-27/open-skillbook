@@ -1,6 +1,6 @@
 ---
 name: env-config-and-monorepo-dx
-description: Design and audit fail-fast startup environment configuration, .env.example parity, acyclic module and monorepo boundaries, and fast reproducible developer workflows. Use when structuring app config loaders, auditing missing env vars, breaking circular imports, or setting up workspace task runners. Do not use for production secret encryption vaults alone, CI/CD security hardening (use cicd-and-container-hardening), or runtime container orchestration.
+description: Design and audit fail-fast startup env config, .env.example parity, acyclic module/monorepo DAGs, and reproducible dev workflows. Use when auditing config loaders, missing env vars, or circular imports. Do not use for secret vaults or CI/CD security.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Config contracts and module boundary reviews require only file reading. Optional .env.example parity and AST Python circular-import detection use Python 3.10+ stdlib via scripts/check_env_and_cycles.py."
 metadata:

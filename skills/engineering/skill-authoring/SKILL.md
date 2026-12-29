@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Create and improve Open Skillbook skills to this repository's authoring standard (spec-valid frontmatter, precise trigger and Do-not-use boundaries, lean progressive-disclosure bodies, deterministic stdlib scripts only where they materially help, and eval cases for activation). Use when adding a skill, substantially rewriting one, merging overlapping skills, or reviewing a skill for standard compliance. Do not use for domain work existing skills already cover, installing third-party skills unreviewed, or copying competitor skill text.
+description: Author, rewrite, merge, and review Open Skillbook skills (spec frontmatter, trigger/Do-not-use boundaries, lean bodies, stdlib scripts, evals, manifests). Use when changing skills in this repo. Do not use for domain tasks existing skills already cover.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Authoring needs file reading/writing plus the repo validators (Python 3.10+ stdlib); optional skills-ref check needs network on first install."
 metadata:

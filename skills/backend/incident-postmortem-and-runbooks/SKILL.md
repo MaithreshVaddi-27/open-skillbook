@@ -1,6 +1,6 @@
 ---
 name: incident-postmortem-and-runbooks
-description: Lead live production incident triage (mitigate first, preserve evidence, diagnose second), write executable SRE runbooks with verified rollback steps, and author blameless postmortems with preventative action items. Use when handling active outages, drafting incident runbooks, running SEV-1/SEV-2 response, or writing postmortems. Do not use for pre-ship code PR reviews alone, security vulnerability scanning, or local unit-test debugging alone.
+description: Lead live SEV-1/SEV-2 incident triage (mitigate first, diagnose second), executable rollback runbooks, and blameless postmortems with preventative actions. Use when handling outages, runbooks, or postmortems. Do not use for PR reviews or local debugging.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Triage playbooks and postmortem authoring require only file reading. Optional Markdown runbook/postmortem quality auditing uses Python 3.10+ stdlib via scripts/audit_postmortem.py."
 metadata:

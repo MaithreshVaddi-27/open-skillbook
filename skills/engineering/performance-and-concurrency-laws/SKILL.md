@@ -1,6 +1,6 @@
 ---
 name: performance-and-concurrency-laws
-description: Audit and optimize runtime latency, memory growth, event loops, connection pooling, bounded concurrency, and algorithmic scaling across Python, JS/TS, Go, Rust, and backend/frontend code. Use when diagnosing slow endpoints, event-loop stalls, O(n^2) loops, memory OOMs, or designing parallel/streaming workflows. Do not use for CSS transition timing or micro-optimizing unprofiled cold startup lines.
+description: Audit runtime latency, OOMs, async event-loop blocking, connection pools, bounded fan-out, and O(n^2) loops across Python, JS/TS, Go, and Rust. Use when fixing slow endpoints or parallel/streaming bottlenecks. Do not use for CSS motion or unprofiled micro-tweaks.
 license: MIT
 compatibility: "Portable across coding agents and LLMs. Core concurrency and bottleneck analysis require only file reading and text search. Optional static AST/regex hazard scanning (blocking sync I/O inside async functions, unbounded Promise.all) uses Python 3.10+ stdlib via scripts/audit_perf_hazards.py."
 metadata:

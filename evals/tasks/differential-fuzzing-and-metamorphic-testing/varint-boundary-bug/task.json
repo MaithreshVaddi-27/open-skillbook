@@ -1,0 +1,10 @@
+{
+  "id": "diff-fuzz-varint-boundary",
+  "skill": "differential-fuzzing-and-metamorphic-testing",
+  "prompt_file": "prompt.md",
+  "workspace_dir": "workspace",
+  "reference_dir": "reference",
+  "verifier": "verifier.py",
+  "read_only": false,
+  "timeout_s": 30
+}
