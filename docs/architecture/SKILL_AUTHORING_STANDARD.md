@@ -36,7 +36,7 @@ metadata:
 - Required: `name`, `description`. Repo-required: `license: MIT`.
 - **`compatibility` moves to the spec's top-level field** (proposed standard; decision D3).
   Rationale: spec hosts read top-level only; the current nested `metadata.compatibility`
-  `compatibility` is placed at the top level on all 50 skills (validator-enforced).
+  `compatibility` is placed at the top level on all 52 skills (validator-enforced).
 - `allowed-tools`: **omit by default.** It is experimental in spec; in Claude Code it
   pre-approves tools (a security decision, see policy doc). Add only with written justification
   per skill, least-privilege, and a note that non-Claude hosts ignore it.
@@ -88,7 +88,7 @@ Rules inside the body:
 | Layer | Target | Hard limit | Enforcement |
 |---|---|---|---|
 | L1 description | ≤600 chars | 1,024 (spec) | validator |
-| L2 `SKILL.md` | ≤100 lines / ~1,200 words | 160 lines now → propose 120 after shrink wave; spec ceiling 500 lines/<5,000 tok | validator `--max-lines` |
+| L2 `SKILL.md` | ≤150 lines / ~1,500 words | 250 lines hard cap (validator default); spec ceiling 500 lines / <5,000 tok | validator `--max-lines` / `--target-lines` |
 | L3 each reference | focused, ≤~150 lines, TOC if >100 | — | review |
 | L3 whole skill | load-on-condition only | references one level deep from `SKILL.md` | validator link check |
 

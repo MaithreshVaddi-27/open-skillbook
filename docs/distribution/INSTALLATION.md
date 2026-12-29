@@ -7,7 +7,7 @@ skill differs between harnesses, something is wrong; reinstall from canonical.
 
 ## Prerequisites
 
-- Node.js ≥ 22 with `npx` (the installer is the pinned Vercel `skills` CLI,
+- Node.js ≥ 22.20 with `npx` (the installer is the pinned Vercel `skills` CLI,
   invoked as `npx skills@1.10.1`). Check: `npx -y skills@1.10.1 --version`.
 - Python ≥ 3.10 (`python3` on macOS/Linux, `py -3` on Windows) only if you
   run a skill's optional `scripts/` helper yourself. Skills work without it —
@@ -67,7 +67,7 @@ lockfile records `installMode: "copy"` vs `"symlink"` per skill.
 
 ### Role presets
 
-Install a subset instead of all 50 — copy any preset block from the README
+Install a subset instead of all 52 — copy any preset block from the README
 (`--skill` lists), e.g. frontend-only or security-only sets. Presets are
 plain `--skill` selections over the same canonical source; there is no
 separate preset content to drift.
@@ -98,7 +98,7 @@ skill's `scripts/` first).
 ## Claude Code plugin alternative
 
 [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json) registers all
-50 skill folders for Claude Code plugin/marketplace discovery. This is a
+52 skill folders for Claude Code plugin/marketplace discovery. This is a
 second distribution surface over the same canonical folders — it does not
 replace or duplicate the `npx` path. Plugin installs namespace skills as
 `/open-skillbook:<name>`; verify in-host (see matrix for evidence level).

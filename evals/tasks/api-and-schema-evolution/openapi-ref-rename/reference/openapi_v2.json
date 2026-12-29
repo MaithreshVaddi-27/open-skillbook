@@ -1,0 +1,47 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Orders API", "version": "2.0.0"},
+  "paths": {
+    "/v1/orders": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateOrderRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/OrderResponse"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": ["item_id"],
+        "properties": {
+          "item_id": {"type": "string"},
+          "currency": {"type": "string", "default": "USD"}
+        }
+      },
+      "OrderResponse": {
+        "type": "object",
+        "required": ["user_name", "username", "tier"],
+        "properties": {
+          "user_name": {"type": "string", "deprecated": true},
+          "username": {"type": "string"},
+          "tier": {"type": "string", "enum": ["FREE", "PRO", "LEGACY"]}
+        }
+      }
+    }
+  }
+}

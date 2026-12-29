@@ -1,0 +1,3 @@
+interface:
+  display_name: "Isolation And Interleaving Model Checker"
+  short_description: "Model-check concurrent workflows, multi-step cache/DB races, and SQL transaction isolation anomalies (write skew, pha..."

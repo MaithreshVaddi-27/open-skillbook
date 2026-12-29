@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -60,7 +61,42 @@ def scan_python(path: Path, rel: str) -> list[NumericalFinding]:
 
     has_float32_cast = "float32" in source
 
+    def _is_float32_expr(node: ast.AST) -> bool:
+        seg = ast.get_source_segment(source, node) or ""
+        return "float32" in seg or "np.single" in seg
+
     class Visitor(ast.NodeVisitor):
+        def __init__(self) -> None:
+            self.f32_vars: list[set[str]] = [set()]
+
+        def _visit_scoped(self, node: ast.AST) -> None:
+            self.f32_vars.append(set(self.f32_vars[-1]))
+            self.generic_visit(node)
+            self.f32_vars.pop()
+
+        def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+            self._visit_scoped(node)
+
+        def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+            self._visit_scoped(node)
+
+        def visit_Assign(self, node: ast.Assign) -> None:
+            is_f32 = _is_float32_expr(node.value)
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name):
+                    if is_f32:
+                        self.f32_vars[-1].add(tgt.id)
+                    else:
+                        self.f32_vars[-1].discard(tgt.id)
+            self.generic_visit(node)
+
+        def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+            if isinstance(node.target, ast.Name) and node.value is not None:
+                if _is_float32_expr(node.value):
+                    self.f32_vars[-1].add(node.target.id)
+                else:
+                    self.f32_vars[-1].discard(node.target.id)
+            self.generic_visit(node)
         def visit_Compare(self, node: ast.Compare) -> None:
             if any(isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops):
                 all_operands = [node.left, *node.comparators]
@@ -141,16 +177,17 @@ def scan_python(path: Path, rel: str) -> list[NumericalFinding]:
                         )
                     )
 
-            # 3. `float32` sum/mean accumulation without upcast `dtype`
+            # 3. `float32` sum/mean accumulation without upcast `dtype` (expression or tracked variable)
             if (
                 has_float32_cast
                 and isinstance(node.func, ast.Attribute)
                 and node.func.attr in {"sum", "mean"}
                 and not any(kw.arg == "dtype" for kw in node.keywords)
             ):
-                # Check if receiver mentions float32 / astype(float32) or small accumulator variable context
-                recv_src = ast.get_source_segment(source, node.func.value) or ""
-                if "float32" in recv_src or "f32" in recv_src.lower():
+                recv = node.func.value
+                recv_src = ast.get_source_segment(source, recv) or ""
+                is_tracked_f32 = isinstance(recv, ast.Name) and recv.id in self.f32_vars[-1]
+                if "float32" in recv_src or "f32" in recv_src.lower() or is_tracked_f32:
                     findings.append(
                         NumericalFinding(
                             "P1",
@@ -167,10 +204,17 @@ def scan_python(path: Path, rel: str) -> list[NumericalFinding]:
 
 
 def scan_target(target: Path) -> list[NumericalFinding]:
-    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    if target.is_file():
+        files = [target]
+    else:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(target, topdown=True, followlinks=False):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            cur = Path(dirpath)
+            files.extend(cur / name for name in sorted(filenames))
     findings: list[NumericalFinding] = []
     for p in files:
-        if p.is_dir() or p.is_symlink() or any(part in SKIP_DIRS for part in p.parts):
+        if p.is_dir() or p.is_symlink():
             continue
         if p.resolve() == SELF_PATH or p.stat().st_size > MAX_BYTES:
             continue

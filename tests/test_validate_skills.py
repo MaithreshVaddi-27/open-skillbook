@@ -110,7 +110,7 @@ class DescriptionContractTests(unittest.TestCase):
                 _dirs, errors = mod.discover_skill_dirs(sroot)
             finally:
                 mod.ROOT = orig_root
-            self.assertTrue(any("Duplicate skill folder" in e for e in errors), errors)
+            self.assertTrue(any("Duplicate" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

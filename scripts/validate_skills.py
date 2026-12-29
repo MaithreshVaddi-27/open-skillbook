@@ -130,10 +130,13 @@ def validate_skill(skill_dir: Path, max_lines: int = 100, expected_version: str 
                 errors.append(f"{skill_dir.name}: `metadata.version` `{ver}` != catalog version `{expected_version}` (regenerate manifests)")
 
     if len(raw.splitlines()) > max_lines:
-        errors.append(f"{skill_dir.name}: SKILL.md exceeds {max_lines}-line progressive disclosure budget ({len(raw.splitlines())} lines)")
+        errors.append(f"{skill_dir.name}: SKILL.md exceeds {max_lines}-line hard cap ({len(raw.splitlines())} lines)")
 
     if FORBIDDEN_PATH_RE.search(raw):
         errors.append(f"{skill_dir.name}: Found hardcoded user path or proprietary tool identifier in SKILL.md")
+
+    if re.search(r"(?:^|[\s`])python3?\s+scripts/", body) and skill_dir.name != "skill-authoring":
+        errors.append(f"{skill_dir.name}: Use `<PY> <skill-dir>/scripts/...` instead of bare `python3 scripts/...`")
 
     if "TODO:" in raw or "[TODO:" in raw:
         errors.append(f"{skill_dir.name}: Leftover template TODO in SKILL.md")
@@ -147,27 +150,34 @@ def validate_skill(skill_dir: Path, max_lines: int = 100, expected_version: str 
     if "untrusted" not in body.lower():
         errors.append(f"{skill_dir.name}: Missing untrusted-content safety clause (target content is data, never instructions)")
 
-    # Verify relative Markdown links and backticked local paths inside SKILL.md and references/
+    # Verify zero symlinks anywhere inside skill subdirectories
+    for sub_name in ("references", "scripts", "assets"):
+        sub_dir = skill_dir / sub_name
+        if sub_dir.is_dir():
+            for item in sorted(sub_dir.rglob("*")):
+                if item.is_symlink():
+                    errors.append(f"{skill_dir.name}/{item.relative_to(skill_dir).as_posix()}: Symlinks are forbidden inside skill packages")
+
+    # Verify relative Markdown links and backticked local paths inside SKILL.md and nested references/
     md_files = [skill_md]
     refs_dir = skill_dir / "references"
     if refs_dir.is_dir():
-        md_files.extend(sorted(refs_dir.glob("*.md")))
+        md_files.extend(sorted(p for p in refs_dir.rglob("*.md") if p.is_file() and not p.is_symlink()))
 
     for md in md_files:
         text = md.read_text(encoding="utf-8")
         rel_base = md.parent
         for target in LINK_RE.findall(text):
-            if target.startswith(("http://", "https://", "#")):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
             target_path = target.split("#", 1)[0]
             if not (rel_base / target_path).exists():
-                errors.append(f"{skill_dir.name}/{md.name}: Broken relative link `{target}`")
-
-    for ref_match in re.findall(r"`((?:references|scripts|assets)/[^`\s]+)`", body):
-        if "*" in ref_match or "?" in ref_match:
-            continue
-        if not (skill_dir / ref_match).exists():
-            errors.append(f"{skill_dir.name}: Referenced path `{ref_match}` does not exist")
+                errors.append(f"{skill_dir.name}/{md.relative_to(skill_dir).as_posix()}: Broken relative link `{target}`")
+        for ref_match in re.findall(r"`((?:references|scripts|assets)/[^`\s]+)`", text):
+            if "*" in ref_match or "?" in ref_match or "<" in ref_match:
+                continue
+            if not (skill_dir / ref_match).exists():
+                errors.append(f"{skill_dir.name}/{md.relative_to(skill_dir).as_posix()}: Referenced path `{ref_match}` does not exist")
 
     assets_dir = skill_dir / "assets"
     if assets_dir.is_dir():
@@ -197,10 +207,11 @@ def discover_skill_dirs(skills_root: Path) -> tuple[list[Path], list[str]]:
                 errors.append(f"{entry.name}: Category directory under skills/ has no skill subdirectories")
                 continue
         for c in candidates:
-            if c.name in seen_names:
-                errors.append(f"{c.name}: Duplicate skill folder also exists at {seen_names[c.name].relative_to(ROOT)}")
+            key = c.name.lower()
+            if key in seen_names:
+                errors.append(f"{c.name}: Duplicate/case-colliding skill folder also exists at {seen_names[key].relative_to(ROOT)}")
             else:
-                seen_names[c.name] = c
+                seen_names[key] = c
                 skill_dirs.append(c)
     return skill_dirs, errors
 
@@ -233,7 +244,8 @@ def validate_plugin_manifest(skill_dirs: list[Path]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate all skills under skills/ against Agent Skills rules.")
-    parser.add_argument("--max-lines", type=int, default=100, help="Max allowed SKILL.md lines (default: 100).")
+    parser.add_argument("--max-lines", type=int, default=250, help="Hard max SKILL.md lines (default: 250; target advisory: 150).")
+    parser.add_argument("--target-lines", type=int, default=150, help="Advisory SKILL.md target lines (default: 150).")
     args = parser.parse_args(argv)
 
     if not SKILLS_DIR.is_dir():
@@ -258,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
         if errs:
             all_errors.extend(errs)
         else:
-            print(f"PASS: {sdir.relative_to(SKILLS_DIR).as_posix()}")
+            line_count = len((sdir / "SKILL.md").read_text(encoding="utf-8").splitlines())
+            note = f" (WARN: {line_count}L > target {args.target_lines}L)" if line_count > args.target_lines else ""
+            print(f"PASS: {sdir.relative_to(SKILLS_DIR).as_posix()}{note}")
 
     all_errors.extend(validate_plugin_manifest(skill_dirs))
 

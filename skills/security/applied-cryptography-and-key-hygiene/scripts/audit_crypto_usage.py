@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -31,6 +32,9 @@ SECRET_COMPARE_NAME_RE = re.compile(
 )
 SECURITY_FN_OR_VAR_RE = re.compile(r"(?:token|secret|nonce|salt|otp|csrf|session|api_key|apikey|reset_code|iv)", re.I)
 PASSWORD_FN_RE = re.compile(r"(?:password|passwd|pwd|credential)", re.I)
+_JS_SECRET_TOK = r"[A-Za-z0-9_]*(?:hmac|signature|webhookSig|expectedSig|digest|resetToken)"
+JS_SECRET_CMP_RE = re.compile(rf"\b({_JS_SECRET_TOK})\s*(?:===?|!==?)\s*([A-Za-z0-9_.]+)", re.I)
+JS_SECRET_CMP_REV_RE = re.compile(rf"\b([A-Za-z0-9_.]+)\s*(?:===?|!==?)\s*({_JS_SECRET_TOK})\b", re.I)
 
 
 @dataclass
@@ -59,6 +63,15 @@ def scan_python(path: Path, rel: str) -> list[CryptoFinding]:
     except SyntaxError:
         return findings
 
+    const_bindings: dict[str, bool] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and isinstance(node.value, (ast.Constant, ast.BinOp)):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name):
+                    const_bindings[tgt.id] = True
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and isinstance(node.value, (ast.Constant, ast.BinOp)):
+            const_bindings[node.target.id] = True
+
     class Visitor(ast.NodeVisitor):
         def __init__(self) -> None:
             self.fn_name = ""
@@ -82,6 +95,12 @@ def scan_python(path: Path, rel: str) -> list[CryptoFinding]:
             for t in node.targets:
                 names.extend(_extract_names(t))
             self.assigned_target = " ".join(names)
+            self.generic_visit(node)
+            self.assigned_target = prev
+
+        def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+            prev = self.assigned_target
+            self.assigned_target = " ".join(_extract_names(node.target))
             self.generic_visit(node)
             self.assigned_target = prev
 
@@ -142,15 +161,35 @@ def scan_python(path: Path, rel: str) -> list[CryptoFinding]:
                     )
                 )
 
-            # 2. Static hardcoded IV/nonce literal
+            # 2. Static hardcoded IV/nonce literal (keyword, constant var, or 3rd positional arg to AES/DES.new)
             for kw in node.keywords:
-                if kw.arg in {"iv", "nonce"} and isinstance(kw.value, (ast.Constant, ast.BinOp)):
+                is_static = isinstance(kw.value, (ast.Constant, ast.BinOp)) or (
+                    isinstance(kw.value, ast.Name) and const_bindings.get(kw.value.id, False)
+                )
+                if kw.arg in {"iv", "nonce"} and is_static:
                     findings.append(
                         CryptoFinding(
                             "P0",
                             "static-crypto-nonce",
                             loc,
                             f"Static/literal `{kw.arg}=` passed to cipher; generate a fresh CSPRNG {kw.arg} per encryption.",
+                        )
+                    )
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr == "new"
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id in {"AES", "ChaCha20", "ChaCha20_Poly1305"}
+                and len(node.args) >= 3
+            ):
+                pos_iv = node.args[2]
+                if isinstance(pos_iv, ast.Constant) or (isinstance(pos_iv, ast.Name) and const_bindings.get(pos_iv.id, False)):
+                    findings.append(
+                        CryptoFinding(
+                            "P0",
+                            "static-crypto-nonce",
+                            loc,
+                            "Static/literal positional IV/nonce passed to cipher.new(); generate a fresh CSPRNG nonce per encryption.",
                         )
                     )
 
@@ -222,12 +261,10 @@ def scan_js(path: Path, rel: str) -> list[CryptoFinding]:
                     "Math.random() is not cryptographically secure; use crypto.randomBytes() or crypto.getRandomValues().",
                 )
             )
-        m_cmp = re.search(
-            r"\b([A-Za-z0-9_]*(?:hmac|signature|webhookSig|expectedSig|digest|resetToken))\s*(?:===?|!==?)\s*([A-Za-z0-9_.]+)",
-            line,
-            re.I,
-        )
-        if m_cmp and m_cmp.group(2) not in {"null", "undefined", "true", "false", "''", '""'}:
+        m_cmp = JS_SECRET_CMP_RE.search(line)
+        m_rev = JS_SECRET_CMP_REV_RE.search(line)
+        other_side = m_cmp.group(2) if m_cmp else (m_rev.group(1) if m_rev else None)
+        if other_side is not None and other_side not in {"null", "undefined", "true", "false", "''", '""'}:
             findings.append(
                 CryptoFinding(
                     "P0",
@@ -240,10 +277,17 @@ def scan_js(path: Path, rel: str) -> list[CryptoFinding]:
 
 
 def scan_target(target: Path) -> list[CryptoFinding]:
-    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    if target.is_file():
+        files = [target]
+    else:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(target, topdown=True, followlinks=False):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            cur = Path(dirpath)
+            files.extend(cur / name for name in sorted(filenames))
     findings: list[CryptoFinding] = []
     for p in files:
-        if p.is_dir() or p.is_symlink() or any(part in SKIP_DIRS for part in p.parts):
+        if p.is_dir() or p.is_symlink():
             continue
         if p.resolve() == SELF_PATH or p.stat().st_size > MAX_BYTES:
             continue

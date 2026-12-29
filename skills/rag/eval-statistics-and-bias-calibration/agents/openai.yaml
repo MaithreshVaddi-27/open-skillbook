@@ -1,0 +1,3 @@
+interface:
+  display_name: "Eval Statistics And Bias Calibration"
+  short_description: "Compute statistically rigorous LLM and agent evaluation metrics including exact McNemar paired tests, Wilson score CI..."

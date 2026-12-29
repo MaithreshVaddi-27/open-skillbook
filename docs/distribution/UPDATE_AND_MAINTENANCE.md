@@ -78,9 +78,9 @@ installs are removed by deleting their folders.
 
 ## Maintainer checklist (this repo)
 
-1. `python scripts/generate_manifests.py` after any skill/version change.
-2. `python scripts/validate_skills.py && python evals/score_ablation.py && python scripts/audit_project.py . && python -m unittest discover -s tests`
-3. `python scripts/distribution_smoke.py` locally (macOS) — plus CI's
+1. `python3 scripts/generate_manifests.py` (`py -3` on Windows) after any skill/version change.
+2. `python3 scripts/validate_skills.py && python3 evals/score_ablation.py && python3 scripts/trigger_eval.py --runner lexical --check-coverage && python3 evals/runners/run_ablation.py --mode verify-only && python3 evals/runners/run_ablation.py --mode reference && python3 scripts/generate_manifests.py --check && python3 scripts/audit_project.py . && python3 -m unittest discover -s tests -q`
+3. `python3 scripts/distribution_smoke.py` locally (macOS) — plus CI's
    Linux/Windows cells once the tree is pushed.
 4. Bump catalog version in lockstep: generator stamps all skills + plugin
    manifest from one value; update `CHANGELOG.md` in the same change.

@@ -1,0 +1,32 @@
+{
+  "name": "oncall-doctors-write-skew",
+  "initial_state": {
+    "doc_a": 1,
+    "doc_b": 1
+  },
+  "actors": [
+    {
+      "name": "Alice",
+      "steps": [
+        {"op": "read", "key": "doc_b", "into": "other"},
+        {"op": "branch_stop", "cond": "other < 1"},
+        {"op": "write", "key": "doc_a", "value": 0}
+      ]
+    },
+    {
+      "name": "Bob",
+      "steps": [
+        {"op": "read", "key": "doc_a", "into": "other"},
+        {"op": "branch_stop", "cond": "other < 1"},
+        {"op": "write", "key": "doc_b", "value": 0}
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "name": "at_least_one_doctor_on_call",
+      "when": "terminal",
+      "expr": "state['doc_a'] + state['doc_b'] >= 1"
+    }
+  ]
+}

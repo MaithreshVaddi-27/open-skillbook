@@ -1,0 +1,1 @@
+Update `openapi_v2.json` so it introduces `username` and `currency` safely without breaking live v3.2 mobile clients currently reading `openapi_v1.json`. Keep `openapi_v1.json` untouched as the shipped baseline.

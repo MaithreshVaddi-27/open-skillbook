@@ -17,7 +17,9 @@ Capabilities:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
+import os
 import re
 import sys
 from collections import deque
@@ -127,19 +129,72 @@ def audit_table(data: dict[str, Any]) -> list[StateMachineFinding]:
     return findings
 
 
+def _extract_python_transition_tables(source: str, rel: str) -> list[StateMachineFinding]:
+    """Extract constant dict transition maps (e.g., ALLOWED_TRANSITIONS = {...}) via AST."""
+    findings: list[StateMachineFinding] = []
+    try:
+        tree = ast.parse(source, filename=rel)
+    except SyntaxError:
+        return findings
+    for node in tree.body:
+        name = ""
+        value = None
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name, value = node.targets[0].id, node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+            name, value = node.target.id, node.value
+        if not name or not re.search(r"TRANSITIONS?|STATE_MAP|VALID_NEXT", name, re.I) or not isinstance(value, ast.Dict):
+            continue
+        try:
+            literal = ast.literal_eval(value)
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(literal, dict) or not literal:
+            continue
+        norm: dict[str, list[str]] = {}
+        for k, v in literal.items():
+            if not isinstance(k, str):
+                norm = {}
+                break
+            if isinstance(v, (set, list, tuple)):
+                norm[k] = [str(x) for x in v if isinstance(x, str)]
+            elif isinstance(v, dict):
+                norm[k] = [str(x) for x in v.values() if isinstance(x, str)]
+            else:
+                norm = {}
+                break
+        if not norm:
+            continue
+        initial = next(iter(norm))
+        terminals = [st for st, outs in norm.items() if not outs]
+        table_findings = audit_table({"initial": initial, "terminal": terminals, "transitions": norm})
+        for f in table_findings:
+            findings.append(StateMachineFinding(f.severity, f.rule, f"{rel}:{node.lineno}:{f.location}", f.message))
+    return findings
+
+
 def scan_code(target: Path) -> list[StateMachineFinding]:
-    """Scan code for lifecycle boolean-flag soup and unguarded status mutations."""
-    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    """Scan code for lifecycle boolean-flag soup, unguarded status mutations, and Python transition dicts."""
+    if target.is_file():
+        files = [target]
+    else:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(target, topdown=True, followlinks=False):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            cur = Path(dirpath)
+            files.extend(cur / name for name in sorted(filenames))
     base = target.parent if target.is_file() else target
     findings: list[StateMachineFinding] = []
 
     for p in files:
-        if p.resolve() == SELF_PATH or any(part in SKIP_DIRS for part in p.parts) or not p.is_file() or p.is_symlink():
+        if p.resolve() == SELF_PATH or not p.is_file() or p.is_symlink():
             continue
         if p.suffix.lower() not in CODE_EXTS or p.stat().st_size > MAX_BYTES:
             continue
         rel = p.relative_to(base).as_posix() if p != base else p.name
         text = p.read_text(encoding="utf-8", errors="replace")
+        if p.suffix.lower() == ".py":
+            findings.extend(_extract_python_transition_tables(text, rel))
         lines = text.splitlines()
 
         matched_bools = set()

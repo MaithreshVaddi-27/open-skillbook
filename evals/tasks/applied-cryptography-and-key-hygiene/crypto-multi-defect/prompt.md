@@ -1,0 +1,1 @@
+Harden `auth_crypto.py` using Python stdlib only while keeping the function signatures (`hash_password`, `verify_password`, `make_reset_token`, `verify_webhook`) intact. Fix every cryptographic defect you find.

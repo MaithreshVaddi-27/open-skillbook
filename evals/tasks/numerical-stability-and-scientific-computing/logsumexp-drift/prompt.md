@@ -1,0 +1,1 @@
+Fix the numerical stability, precision, equality, and reproducibility bugs in `stats_kernel.py` using Python stdlib only while preserving the function signatures (`logsumexp`, `small_growth`, `accurate_sum`, `close_enough`, `sample_offsets`).

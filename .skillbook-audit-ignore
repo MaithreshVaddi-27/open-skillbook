@@ -1,0 +1,2 @@
+# Intentionally defective benchmark fixture workspaces (verified to fail in CI by run_ablation.py --mode verify-only).
+evals/tasks/

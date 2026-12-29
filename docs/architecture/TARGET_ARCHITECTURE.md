@@ -1,9 +1,6 @@
 # Open Skillbook — Target Architecture (Next Generation)
 
-> **Status: IMPLEMENTED (v1.8.0, committed on `main`).** Phase 2 design from
-> the Phase 1 audit (`docs/audit/`), implemented in the Phase 3 wave: decisions D1–D10
-> resolved as the proposed defaults in §9 (merges executed, rewrites shrunk, `skill-authoring`
-> added, adapters generated, Python floor 3.10–3.13 in CI). Deferred with cause:
+> **Status: IMPLEMENTED (v1.8.0 baseline, committed on `main`).** Historical Phase 2 design snapshot; for current strategy, verified defects, and Phases 0–5 roadmap see [`docs/roadmap/README.md`](../roadmap/README.md). Decisions D1–D10 were resolved as proposed in §9. Deferred with cause:
 > `skills-ref` CI gate and marketplace/discovery-index schemas (no verified local install;
 > see `HARNESS_ADAPTER_STRATEGY.md`). Existing valuable work was preserved throughout.
 

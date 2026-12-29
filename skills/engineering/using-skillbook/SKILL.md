@@ -35,8 +35,10 @@ metadata:
 | **Charts, KPI cards, dense data tables** | `web-data-viz-and-dashboards` (`web`) | Zero-baseline bars, Okabe-Ito palettes, `<table>` parity |
 | **Vector/BM25 search, chunking, RAG evals, ACLs** | `rag-and-retrieval-architect` (`rag`) | Tenant pre-filters, RRF hybrid retrieval (`eval_retrieval.py`) |
 | **JSON schemas, LLM evals, LLM-as-judge** | `llm-eval-and-structured-outputs` (`rag`) | Constrained decoding, swap-consistent evals (`check_eval_suite.py`) |
+| **Eval stats, McNemar, `pass^k`, judge κ/α, leakage** | `eval-statistics-and-bias-calibration` (`rag`) | Exact McNemar, Wilson CI, cluster bootstrap, judge bias (`analyze_eval_runs.py`) |
 | **Agent tools, MCP schemas, context compaction** | `agent-context-and-tool-design` (`rag`) | Workflow consolidation, error recovery (`audit_tool_schemas.py`) |
 | **SQL indexes, `EXPLAIN`, locks, schema migrations** | `database-and-migration-safety` (`backend`) | Zero-downtime expand-contract (`lint_migrations.py`) |
+| **SQL write skew, phantoms, DB/cache/lease races** | `isolation-and-interleaving-model-checker` (`backend`) | Adya DSG cycles + bounded BFS interleavings (`model_check_interleavings.py`) |
 | **Queues, outbox, retries, caching, fencing locks** | `resilient-backend-workflows` (`backend`) | At-least-once idempotency, jitter + DLQ, stampede defense |
 | **WebSockets, SSE, live streams, reconnects** | `realtime-streaming-and-ws` (`backend`) | SSE vs WS fit, CSWSH Origin, jitter (`audit_realtime.py`) |
 | **Feature flags, kill switches, A/B experiments** | `feature-flags-and-experimentation` (`backend`) | Fail-safe defaults, SSR hydration, SRM math (`check_srm_and_flags.py`) |

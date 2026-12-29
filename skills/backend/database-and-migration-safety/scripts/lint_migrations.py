@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -78,7 +79,16 @@ def lint_sql_file(path: Path, root: Path) -> list[MigrationFinding]:
         if rule not in allowed:
             findings.append(MigrationFinding(sev, rule, f"{rel}:{line}", msg))
 
+    in_tx = False
     for line_no, stmt in split_statements(cleaned):
+        if re.match(r"^\s*(?:BEGIN|START\s+TRANSACTION)\b", stmt, re.I):
+            in_tx = True
+            continue
+        if re.match(r"^\s*(?:COMMIT|END|ROLLBACK)\b", stmt, re.I):
+            in_tx = False
+            continue
+        if re.search(r"\b(?:CREATE\s+(?:UNIQUE\s+)?INDEX|DROP\s+INDEX)\s+CONCURRENTLY\b", stmt, re.I) and in_tx:
+            add("P0", "concurrently-in-transaction", line_no, "PostgreSQL CONCURRENTLY index DDL fails inside an explicit BEGIN/COMMIT transaction block.")
         if re.search(r"\bDROP\s+(?:TABLE|COLUMN)\b", stmt, re.I):
             add("P0", "destructive-drop", line_no, "DROP TABLE/COLUMN breaks running old app code unless guarded in contract phase.")
         if re.search(r"\bTRUNCATE\b", stmt, re.I):
@@ -107,11 +117,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Target not found: {args.target}", file=sys.stderr)
         return 2
 
-    files = [args.target] if args.target.is_file() else sorted(args.target.rglob("*.sql"))
+    if args.target.is_file():
+        files = [args.target]
+    else:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(args.target, topdown=True, followlinks=False):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            cur = Path(dirpath)
+            files.extend(cur / name for name in sorted(filenames) if name.lower().endswith(".sql"))
     base = args.target.parent if args.target.is_file() else args.target
     findings: list[MigrationFinding] = []
     for f in files:
-        if any(part in SKIP_DIRS for part in f.parts) or not f.is_file() or f.is_symlink() or f.stat().st_size > MAX_BYTES:
+        if not f.is_file() or f.is_symlink() or f.stat().st_size > MAX_BYTES:
             continue
         findings.extend(lint_sql_file(f, base))
 

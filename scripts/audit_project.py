@@ -138,6 +138,25 @@ def _select_auditors(target: Path, surfaces: set[str]) -> list[tuple[str, Path, 
     return plan
 
 
+def _load_ignore_prefixes(target: Path) -> tuple[str, ...]:
+    ignore_file = target / ".skillbook-audit-ignore"
+    if not ignore_file.is_file() or ignore_file.is_symlink():
+        return ()
+    prefixes: list[str] = []
+    for raw in ignore_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip().replace("\\", "/")
+        if line and not line.startswith("#"):
+            prefixes.append(line.lstrip("./"))
+    return tuple(prefixes)
+
+
+def _is_ignored_finding(row: dict[str, Any], prefixes: tuple[str, ...]) -> bool:
+    if not prefixes:
+        return False
+    loc = str(row.get("location") or "").replace("\\", "/").lstrip("./")
+    return any(loc.startswith(prefix) for prefix in prefixes)
+
+
 def run_project_audit(
     target: Path,
     only: set[str] | None = None,
@@ -145,6 +164,7 @@ def run_project_audit(
     timeout: int = DEFAULT_TIMEOUT_S,
 ) -> dict[str, Any]:
     """Execute applicable auditors and aggregate results."""
+    ignore_prefixes = _load_ignore_prefixes(target)
     surfaces = _discover_surfaces(target)
     plan = _select_auditors(target, surfaces)
     errors: list[str] = []
@@ -190,10 +210,10 @@ def run_project_audit(
                 for row in rows
             ):
                 raise ValueError("Expected a findings list with P0–P3 severities")
-            findings = rows
-            expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in findings))
+            expected_exit = int(any(row["severity"] in {"P0", "P1"} for row in rows))
             if exit_code != expected_exit:
                 raise ValueError(f"Exit {exit_code} contradicts reported findings (expected {expected_exit})")
+            findings = [row for row in rows if not _is_ignored_finding(row, ignore_prefixes)]
         except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             error_text = str(exc)
             errors.append(f"{auditor_id}: {error_text}")

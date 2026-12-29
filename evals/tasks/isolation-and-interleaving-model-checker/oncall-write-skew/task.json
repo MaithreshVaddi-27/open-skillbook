@@ -1,0 +1,10 @@
+{
+  "id": "isolation-oncall-write-skew",
+  "skill": "isolation-and-interleaving-model-checker",
+  "prompt_file": "prompt.md",
+  "workspace_dir": "workspace",
+  "reference_dir": "reference",
+  "verifier": "verifier.py",
+  "read_only": false,
+  "timeout_s": 30
+}
