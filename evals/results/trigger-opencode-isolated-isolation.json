@@ -1,0 +1,181 @@
+{
+  "runner": "opencode",
+  "mode": "isolated",
+  "trials": 1,
+  "trial_meta": [
+    {
+      "trial": 1,
+      "duration_ms": 50475,
+      "tokens": {
+        "input": 224187,
+        "output": 163,
+        "reasoning": 2568,
+        "cache_read": 647480,
+        "total": 226918
+      }
+    }
+  ],
+  "cases": 6,
+  "catalog_size": 68,
+  "coverage": {
+    "catalog_size": 68,
+    "covered_positive": 68,
+    "covered_negative": 68,
+    "missing_positive": [],
+    "missing_negative": [],
+    "full_coverage": true
+  },
+  "top_confusion_pairs": [
+    {
+      "skill_a": "skill-authoring",
+      "skill_b": "using-skillbook",
+      "tfidf_cosine": 0.3028
+    },
+    {
+      "skill_a": "agent-context-and-tool-design",
+      "skill_b": "ai-agent-and-llm-security",
+      "tfidf_cosine": 0.2333
+    },
+    {
+      "skill_a": "iac-and-kubernetes-hardening",
+      "skill_b": "k8s-rbac-graph-and-cloud-blast-radius",
+      "tfidf_cosine": 0.2084
+    },
+    {
+      "skill_a": "numerical-stability-and-scientific-computing",
+      "skill_b": "scientific-solver-verification-and-uq",
+      "tfidf_cosine": 0.2005
+    },
+    {
+      "skill_a": "auth-session-and-rbac-architect",
+      "skill_b": "protocol-state-confusion-and-auth-proofs",
+      "tfidf_cosine": 0.1925
+    },
+    {
+      "skill_a": "isolation-and-interleaving-model-checker",
+      "skill_b": "state-machines-and-transition-invariants",
+      "tfidf_cosine": 0.1468
+    },
+    {
+      "skill_a": "build-hermeticity-and-reproducibility-forensics",
+      "skill_b": "env-config-and-monorepo-dx",
+      "tfidf_cosine": 0.1458
+    },
+    {
+      "skill_a": "dependency-and-build-hygiene",
+      "skill_b": "performance-and-concurrency-laws",
+      "tfidf_cosine": 0.1419
+    },
+    {
+      "skill_a": "agent-context-and-tool-design",
+      "skill_b": "multi-agent-orchestration-and-failure-modes",
+      "tfidf_cosine": 0.1361
+    },
+    {
+      "skill_a": "ui-ux-laws",
+      "skill_b": "website-launch-readiness",
+      "tfidf_cosine": 0.1267
+    }
+  ],
+  "results": {
+    "train": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "correct": 4,
+      "total": 4,
+      "forbidden_activations": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "per_case": [
+        {
+          "id": "pos-46",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-55",
+          "expected": "database-and-migration-safety",
+          "predicted": "database-and-migration-safety",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-56",
+          "expected": "state-machines-and-transition-invariants",
+          "predicted": "state-machines-and-transition-invariants",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-76",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        }
+      ]
+    },
+    "test": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "correct": 2,
+      "total": 2,
+      "forbidden_activations": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "per_case": [
+        {
+          "id": "pos-47",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-68",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        }
+      ]
+    },
+    "test_single_intent": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "correct": 2,
+      "total": 2,
+      "forbidden_activations": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accuracy": 1.0,
+      "per_case": [
+        {
+          "id": "pos-47",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        },
+        {
+          "id": "neg-68",
+          "expected": "isolation-and-interleaving-model-checker",
+          "predicted": "isolation-and-interleaving-model-checker",
+          "consistent": true,
+          "correct": true
+        }
+      ]
+    },
+    "consistency": {
+      "train": 1.0,
+      "test": 1.0
+    }
+  }
+}

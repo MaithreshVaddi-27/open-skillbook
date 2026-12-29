@@ -32,10 +32,13 @@ class Finding:
 
 def check_recurrence(data: dict[str, Any]) -> tuple[list[Finding], dict[str, Any]]:
     tz_name = str(data.get("timezone", "UTC"))
-    try:
-        tz = ZoneInfo(tz_name)
-    except ZoneInfoNotFoundError as exc:
-        raise ValueError(f"Unknown IANA timezone '{tz_name}' (ensure tzdata is available)") from exc
+    if tz_name.upper() in {"UTC", "ETC/UTC", "Z"}:
+        tz: timezone | ZoneInfo = timezone.utc
+    else:
+        try:
+            tz = ZoneInfo(tz_name)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError(f"Unknown IANA timezone '{tz_name}' (install tzdata on Windows)") from exc
 
     year = int(data.get("start_year", 2026))
     month = int(data.get("start_month", 1))

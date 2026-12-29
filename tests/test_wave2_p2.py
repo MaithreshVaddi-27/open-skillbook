@@ -92,18 +92,27 @@ class TestWave2P2Skills(unittest.TestCase):
             self.assertEqual(json.loads(rb.stdout)["summary"]["format"], "ELF64")
 
     def test_temporal_drift_dst_and_intervals(self) -> None:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        has_ny = True
+        try:
+            ZoneInfo("America/New_York")
+        except ZoneInfoNotFoundError:
+            has_ny = False
+
         with tempfile.TemporaryDirectory() as td:
             sp = Path(td) / "rec.json"
             sp.write_text(json.dumps({
-                "timezone": "America/New_York", "start_year": 2026, "start_month": 1,
+                "timezone": "America/New_York" if has_ny else "UTC", "start_year": 2026, "start_month": 1,
                 "anchor_day": 31, "hour": 2, "minute": 30, "months": 4,
-                "anchor_mode": "iterative", "check_daily_dst": True,
+                "anchor_mode": "iterative", "check_daily_dst": has_ny,
             }), encoding="utf-8")
             r1 = _run([str(TEMP), "recurrence", str(sp), "--json"])
-            self.assertEqual(r1.returncode, 1)
+            self.assertEqual(r1.returncode, 1, r1.stderr)
             trules = {f["rule"] for f in json.loads(r1.stdout)["findings"]}
             self.assertIn("month-end-iterative-drift", trules)
-            self.assertIn("dst-nonexistent-wall-time", trules)
+            if has_ny:
+                self.assertIn("dst-nonexistent-wall-time", trules)
 
             iv = Path(td) / "iv.json"
             iv.write_text(json.dumps({"intervals": [

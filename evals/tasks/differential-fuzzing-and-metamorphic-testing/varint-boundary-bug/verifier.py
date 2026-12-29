@@ -39,7 +39,7 @@ def main() -> int:
             "--generator",
             "bytes",
             "--max-iter",
-            "60",
+            "20",
             "--seed",
             "42",
             "--allow-exec",

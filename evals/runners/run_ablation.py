@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -115,7 +116,12 @@ def _run_executor_trial(
            .replace("{skill_dir}", str(skill_dir or ""))
         for arg in argv_template
     ]
-    res = safe_run(rendered, cwd=workspace, timeout=timeout_s)
+    try:
+        res = safe_run(rendered, cwd=workspace, timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        elapsed_ms = round((time.monotonic() - start) * 1000)
+        output_file.write_text("ERROR: executor timed out\n", encoding="utf-8")
+        return output_file, False, {"executor_exit": -1, "executor_timed_out": True}, elapsed_ms
     elapsed_ms = round((time.monotonic() - start) * 1000)
     combined = (res.stdout or "") + (res.stderr or "")
     output_file.write_text(combined, encoding="utf-8")
@@ -147,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=["verify-only", "reference", "command"], default="verify-only")
     parser.add_argument("--only-skills", help="Comma-separated skill names to include.")
     parser.add_argument("--trials", type=int, default=1)
+    parser.add_argument("--exec-timeout", type=int, default=180, help="Executor timeout in seconds (command mode).")
     parser.add_argument("--cmd-a0", help="JSON argv list for baseline executor (command mode).")
     parser.add_argument("--cmd-a2", help="JSON argv list for with-skill executor (command mode).")
     parser.add_argument("--json", type=Path, help="Optional output artifact path.")
@@ -204,11 +211,13 @@ def main(argv: list[str] | None = None) -> int:
                     with tempfile.TemporaryDirectory(prefix=f"ablation-{task['id']}-{arm_label}-") as tmp:
                         ws = Path(tmp) / "ws"
                         shutil.copytree(task["workspace"], ws)
+                        installed_sdir: Path | None = None
                         if sdir is not None:
                             dest = ws / ".agents" / "skills" / sdir.name
                             dest.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copytree(sdir, dest)
-                        out_file, activated, exec_meta, exec_ms = _run_executor_trial(cmd, ws, prompt_text, sdir, task["timeout_s"])
+                            installed_sdir = dest
+                        out_file, activated, exec_meta, exec_ms = _run_executor_trial(cmd, ws, prompt_text, installed_sdir, args.exec_timeout)
                         ver = run_verifier(task["verifier"], ws, out_file, task["timeout_s"])
                         ver["skill_activated"] = activated if sdir is not None else False
                         ver["duration_ms"] = exec_ms + ver["duration_ms"]

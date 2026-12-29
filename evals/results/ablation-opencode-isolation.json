@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "commit": "17fab9cccd422418199a04aee66f3b64288ea63c",
+  "timestamp": "2026-12-29T10:16:44Z",
+  "runner": "run_ablation.py",
+  "mode": "command",
+  "trials": 1,
+  "tasks_count": 1,
+  "tasks": [
+    {
+      "id": "isolation-oncall-write-skew",
+      "skill": "isolation-and-interleaving-model-checker",
+      "arms": {
+        "A0": {
+          "passed": false,
+          "trials": [
+            false
+          ],
+          "duration_ms": 96080,
+          "skill_activated": false
+        },
+        "A2": {
+          "passed": true,
+          "trials": [
+            true
+          ],
+          "duration_ms": 80138,
+          "skill_activated": true
+        }
+      }
+    }
+  ],
+  "stats": {
+    "n_tasks": 1,
+    "baseline": {
+      "majority_pass": 0,
+      "majority_rate": 0.0,
+      "wilson_95_ci": [
+        0.0,
+        0.7935
+      ],
+      "k_effective": 1,
+      "min_trials_per_task": 1,
+      "pass_at_k": 0.0,
+      "pass_pow_k_empirical": 0.0,
+      "mean_task_rate": 0.0
+    },
+    "candidate": {
+      "majority_pass": 1,
+      "majority_rate": 1.0,
+      "wilson_95_ci": [
+        0.2065,
+        1.0
+      ],
+      "k_effective": 1,
+      "min_trials_per_task": 1,
+      "pass_at_k": 1.0,
+      "pass_pow_k_empirical": 1.0,
+      "mean_task_rate": 1.0
+    },
+    "paired": {
+      "improved_b": 1,
+      "regressed_c": 0,
+      "exact_mcnemar_p": 1.0,
+      "mean_rate_delta": 1.0,
+      "bootstrap_95_ci": [
+        1.0,
+        1.0
+      ],
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 42,
+      "statistically_significant_05": false,
+      "approx_n_for_10pp_80pct_power": 783,
+      "improved_ids": [
+        "isolation-oncall-write-skew"
+      ],
+      "regressed_ids": []
+    },
+    "saturation": {
+      "all_pass_count": 0,
+      "all_fail_count": 0,
+      "saturated_ratio": 0.0,
+      "all_pass_ids": [],
+      "all_fail_ids": []
+    },
+    "claim_status": "DIRECTIONAL_OR_INCONCLUSIVE"
+  }
+}

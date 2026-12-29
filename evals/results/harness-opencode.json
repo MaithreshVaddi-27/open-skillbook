@@ -7,6 +7,6 @@
   "installed": true,
   "discovered": true,
   "activated": true,
-  "execution_tested": null,
-  "evidence_summary": "scripts/harness_smoke.py --host opencode --json passed (root-cause-debugger): match.invoked=true (ses_d3ebbac3effes5Pz8mGCf0M2Tm, exit 0), nomatch.invoked=false (ses_d3ebb0a65ffeDdyNXklBd0ByHy, exit 0); npx skills@1.10.1 add . --list -a opencode found 68 skills on macOS."
+  "execution_tested": true,
+  "evidence_summary": "scripts/harness_smoke.py --host opencode --json passed (root-cause-debugger: match.invoked=true, nomatch.invoked=false). Isolated trigger eval passed 100% on isolation-and-interleaving-model-checker (evals/results/trigger-opencode-isolated-isolation.json). Live A0-vs-A2 execution pilot (n=1, evals/results/ablation-opencode-isolation.json): A0=FAIL (96.1s), A2=PASS (80.1s, skill_activated=true); claim_status=DIRECTIONAL_OR_INCONCLUSIVE (exact McNemar p=1.0 at n=1). npx skills@1.10.1 add . --list found 68 skills on macOS."
 }

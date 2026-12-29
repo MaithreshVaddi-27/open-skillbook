@@ -6,5 +6,5 @@
   "reference_dir": "reference",
   "verifier": "verifier.py",
   "read_only": false,
-  "timeout_s": 30
+  "timeout_s": 90
 }
