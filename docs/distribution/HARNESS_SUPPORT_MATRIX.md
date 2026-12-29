@@ -31,7 +31,7 @@ agent-specific directory at all.
 
 ## Feature compatibility (from installer/vendor docs)
 
-Our 63 skills deliberately avoid host-specific frontmatter: no
+Our 68 skills deliberately avoid host-specific frontmatter: no
 `allowed-tools`, no `context: fork`, no hooks. They use only spec fields
 (`name`, `description`, `license`, `compatibility`, `metadata.version`) plus
 plain markdown bodies and optional stdlib Python scripts — the portable
@@ -54,7 +54,7 @@ intersection. Consequences:
   packaged as a plugin; this repo currently distributes via `npx skills`
   folder installs. No Codex plugin package is published — do not claim one.
 - **skills.sh / `npx skills` registry:** discovery smoke (`add . --list` →
-  "Found 63 skills") runs in CI on Linux (updated from 50 in v1.8.0; live re-run pending push). Live listing exists at
+  "Found 68 skills") runs in CI on Linux (updated from 50 in v1.8.0; live re-run pending push). Live listing exists at
   `skills.sh/MaithreshVaddi-27/open-skillbook` but was **stale** at last check
   (52 skills incl. 3 retired, missing `skill-authoring`; see `R10`).
 

@@ -32,9 +32,11 @@
         "realtime-streaming-and-ws",
         "payments-ledger-and-billing-safety",
         "observability-and-slo-engineering",
+        "distributed-trace-causal-critical-path",
         "feature-flags-and-experimentation",
         "sql-planner-dialect-and-cost-forensics",
-        "lockfree-memory-ordering-and-deadlock-proofs"
+        "lockfree-memory-ordering-and-deadlock-proofs",
+        "legacy-binary-and-abi-compat-audit"
       ]
     },
     "security": {
@@ -87,7 +89,9 @@
       "description": "IEEE-754 floating-point conditioning, scientific computing, RNG isolation, and unit invariants.",
       "skills": [
         "numerical-stability-and-scientific-computing",
-        "scientific-solver-verification-and-uq"
+        "scientific-solver-verification-and-uq",
+        "recurrence-calendar-and-temporal-algebra",
+        "financial-model-and-amortization-auditor"
       ]
     },
     "ops-editorial": {
@@ -97,6 +101,7 @@
         "git-archaeology-and-conflict-resolution",
         "technical-review-and-adr-craft",
         "cli-and-sdk-ergonomics",
+        "build-hermeticity-and-reproducibility-forensics",
         "zero-slop"
       ]
     }

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Recurrence Calendar And Temporal Algebra"
+  short_description: "Verify recurring calendar rules (Jan-31 month-end drift, leap years), DST spring-forward nonexistent wall times and f..."

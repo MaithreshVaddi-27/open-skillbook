@@ -1,0 +1,3 @@
+interface:
+  display_name: "Legacy Binary And Abi Compat Audit"
+  short_description: "Audit C/C++/FFI struct ABI compatibility across LP64 vs LLP64 (Windows long=32-bit trap), field reordering/padding/si..."

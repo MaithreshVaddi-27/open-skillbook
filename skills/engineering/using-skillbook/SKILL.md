@@ -45,7 +45,9 @@ metadata:
 | **WebSockets, SSE, live streams, reconnects** | `realtime-streaming-and-ws` (`backend`) | SSE vs WS fit, CSWSH Origin, jitter (`audit_realtime.py`) |
 | **Feature flags, kill switches, A/B experiments** | `feature-flags-and-experimentation` (`backend`) | Fail-safe defaults, SSR hydration, SRM math (`check_srm_and_flags.py`) |
 | **Stripe, checkout totals, subscriptions, ledgers** | `payments-ledger-and-billing-safety` (`backend`) | Minor-unit/`Decimal` math, `JPY=0`, webhook (`check_money_safety.py`) |
+| **Amortization, day-count, penny allocation, XIRR** | `financial-model-and-amortization-auditor` (`backend`) | `Decimal` reconciliation, `ACT/360`, XIRR (`audit_financial_math.py`) |
 | **OTel traces, structured logs, Prometheus, SLOs** | `observability-and-slo-engineering` (`backend`) | Zero secret logs, bounded labels (`check_telemetry.py`) |
+| **OTel/Jaeger critical path, clock skew, retry storms** | `distributed-trace-causal-critical-path` (`backend`) | Backward critical path & union self-time (`analyze_otel_traces.py`) |
 | **API throttling, 429 headers, usage/credit quotas** | `rate-limiting-and-quota-metering` (`backend`) | Sliding window, XFF safety, atomic quotas (`audit_rate_limits.py`) |
 | **CSV/NDJSON imports, bulk exports, HTTP downloads** | `streaming-etl-and-memory-bounds` (`backend`) | Constant-RAM chunks, `stream=True`, poison isolation (`audit_streaming_io.py`) |
 | **Live SEV outages, SRE runbooks, postmortems** | `incident-postmortem-and-runbooks` (`backend`) | Mitigate first, blameless guardrails (`audit_postmortem.py`) |
@@ -67,10 +69,13 @@ metadata:
 | **IEEE-754 floats, NumPy, unit bounds, RNG state** | `numerical-stability-and-scientific-computing` (`engineering`) | `isclose`, `logsumexp`/`expm1`, float64 sum, RNG seeds (`audit_numerical_hazards.py`) |
 | **DTO, OpenAPI, Protobuf, webhook schema changes; API security audit** | `api-and-schema-evolution` (`engineering`) | Request/response variance, 3-deploy evolution, RFC 9457 + OWASP security mode (`diff_wire_contracts.py`) |
 | **Unknown binary protocols, hex dumps, `.pcap`/`.pcapng`, CRCs** | `binary-protocol-and-pcap-forensics` (`engineering`) | Framing/endianness, CRC-16/32 solver, zigzag varints (`inspect_wire_capture.py`) |
+| **C/FFI struct ABI compat, LP64/LLP64, ELF/PE headers** | `legacy-binary-and-abi-compat-audit` (`engineering`) | Offset/padding diff & binary headers (`audit_abi_layout.py`) |
+| **Jan-31 recurrence drift, DST gaps/folds, `[s,e)` intervals** | `recurrence-calendar-and-temporal-algebra` (`engineering`) | `zoneinfo` DST sim & interval checks (`verify_temporal_rules.py`) |
 | **Differential/metamorphic fuzzing, `ddmin`, property harnesses** | `differential-fuzzing-and-metamorphic-testing` (`engineering`) | Read-only harness audit + opt-in isolated fuzzing/shrinking (`run_metamorphic_diff.py`) |
 | **Git merge/rebase conflicts, lockfiles, `git bisect`** | `git-archaeology-and-conflict-resolution` (`engineering`) | Intent-preserving merges (`scan_conflict_markers.py`) |
 | **Startup config, `.env.example` drift, import cycles** | `env-config-and-monorepo-dx` (`engineering`) | Fail-fast config, AST cycle check (`check_env_and_cycles.py`) |
 | **Package upgrades, lockfiles, dev/prod split** | `dependency-and-build-hygiene` (`engineering`) | 1-major bumps, zero `*`/`latest` (`audit_manifest_deps.py`) |
+| **Reproducible builds, `.whl`/`.tar` mtime/order drift** | `build-hermeticity-and-reproducibility-forensics` (`engineering`) | Read-only artifact diff & flag audit (`diff_build_artifacts.py`) |
 | **PR code review pushback, signal triage, ADRs** | `technical-review-and-adr-craft` (`engineering`) | Evidence-first pushback, `Blocking` vs `[nit]` (`audit_adrs.py`) |
 | **CPU/memory profiling, microbenchmarks, `p99`** | `profiling-and-benchmark-rigor` (`engineering`) | Warmup/DCE safety, tail stats (`compare_benchmarks.py`) |
 | **Flaky tests, bugs, crashes, build regressions** | `root-cause-debugger` (`engineering`) | Reproduce -> Trace -> Fix Once -> Prove |

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Build Hermeticity And Reproducibility Forensics"
+  short_description: "Audit build artifacts (dirs, .tar, .zip, .whl) and build configs for non-reproducible drift including embedded timest..."

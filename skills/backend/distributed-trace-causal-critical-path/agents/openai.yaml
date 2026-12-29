@@ -1,0 +1,3 @@
+interface:
+  display_name: "Distributed Trace Causal Critical Path"
+  short_description: "Analyze OpenTelemetry/Jaeger JSON distributed traces to reconstruct the true causal critical path (without double-cou..."

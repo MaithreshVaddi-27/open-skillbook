@@ -1,0 +1,3 @@
+interface:
+  display_name: "Financial Model And Amortization Auditor"
+  short_description: "Audit exact Decimal loan amortization schedules, day-count conventions (ACT/360, ACT/365F, 30E/360), APR vs APY, Hami..."

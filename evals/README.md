@@ -1,6 +1,6 @@
 # Skill Evaluation
 
-[`cases.jsonl`](cases.jsonl) contains **80** prompts and review rubrics covering all **63** skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds **157** positive, near-miss, multi-intent, ambiguous, and adversarial queries covering **63/63 skills positively and negatively**, scored by [`scripts/trigger_eval.py`](../scripts/trigger_eval.py) (`--runner lexical` zero-token pre-screen + coverage/confusion matrix, `--runner opencode --mode isolated` live single-query runner, `--runner manual` offline scoring).
+[`cases.jsonl`](cases.jsonl) contains **85** prompts and review rubrics covering all **68** skills (merged hosts carry their retired skills' cases). [`trigger-cases.jsonl`](trigger-cases.jsonl) holds **177** positive, near-miss, multi-intent, ambiguous, and adversarial queries covering **68/68 skills positively and negatively**, scored by [`scripts/trigger_eval.py`](../scripts/trigger_eval.py) (`--runner lexical` zero-token pre-screen + coverage/confusion matrix, `--runner opencode --mode isolated` live single-query runner, `--runner manual` offline scoring).
 
 Under `evals/runners/` and `evals/tasks/`:
 - [`runners/analyze_eval_runs.py`](runners/analyze_eval_runs.py) — pure-stdlib paired exact McNemar, Wilson 95% CI, task-level cluster bootstrap, `pass@k` vs `pass^k`, judge Cohen's κ / QWK / Krippendorff's α / swap & verbosity bias, and n-gram train/eval leakage checks.
