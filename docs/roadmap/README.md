@@ -1,8 +1,7 @@
 # Open Skillbook — Deep Audit & Innovation Roadmap (`docs/roadmap/`)
 
 **Audit Baseline:** commit `1e1fbda` (`main`), 2026-12-29  
-**Mode:** Read-only repository audit + new planning documents only (zero existing skills, scripts, tests, or docs modified).  
-**Status:** **Awaiting Maintainer Approval** before any Phase 0+ implementation begins.
+**Execution Status (updated 2026-12-29):** All in-repo phases (**0, 1, 2, 3, 4 tooling, and 5 — all 18/18 innovation backlog skills**) are implemented and pushed on `main` (`a4f650b` → `0cd79c1` → `ccf01da` → `bc5554e` → `2964a64` → `1f5d6d4` → `f2c821d`): **68 skills**, **62 stdlib helpers**, **219 refs**, **85 golden cases**, **177 trigger cases (`68/68` pos & neg)**, **21 deterministic verifier tasks**, **7 role packs** (`catalog.json`), `0` `rglob(` in `skills/`, −42.5% L1 description chars, and `0`-finding self-audit. Only external/auth-gated items remain open (live Phase 4 smokes, second-model A0-vs-A2 LLM evals, `skills.sh` re-index `R10`, Antigravity global path conflict `R4`). *(Tables below preserve the original `1e1fbda` read-only baseline snapshot for historical auditability.)*
 
 ## Evidence Labeling Convention
 

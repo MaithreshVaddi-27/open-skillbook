@@ -1,0 +1,1 @@
+{"nodes": [{"id": "a", "retries": 3, "writes": ["src/x.py"], "side_effect": true}, {"id": "b", "retries": 3, "writes": ["src/x.py"]}, {"id": "c", "retries": 3}], "edges": [["a", "b"], ["b", "c"], ["c", "a"]], "parallel_groups": [["a", "b"]]}

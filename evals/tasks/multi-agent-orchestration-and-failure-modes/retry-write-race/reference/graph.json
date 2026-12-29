@@ -1,0 +1,1 @@
+{"max_hops": 6, "nodes": [{"id": "a", "retries": 2, "timeout_s": 30, "writes": ["src/a.py"], "side_effect": true, "idempotent": true}, {"id": "b", "retries": 1, "timeout_s": 30, "writes": ["src/b.py"]}, {"id": "c", "retries": 1, "timeout_s": 30}], "edges": [["a", "b"], ["b", "c"], ["c", "a"]], "parallel_groups": [["a", "b"]]}

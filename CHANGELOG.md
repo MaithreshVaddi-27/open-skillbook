@@ -7,6 +7,10 @@ All notable changes to `open-skillbook` are documented here. Formats follow [Kee
 ### Added
 - **Deep audit & innovation roadmap (`docs/roadmap/`):** 7-document read-only audit and roadmap (`README.md`, executive audit with 10 verified defects `AUD-01`–`AUD-10`, 50-skill matrix, 18 differentiated specialist proposals, Top-5 technical designs, cross-harness/eval architecture, and Phases 0–5 plan).
 - **Phase 1 — Evaluation-first infrastructure:** `evals/runners/analyze_eval_runs.py` (exact binomial McNemar, Wilson 95% CI, task-level cluster bootstrap, unbiased `pass@k` vs empirical `pass^k`, Cohen's κ/PABAK/QWK/Krippendorff's α, swap/verbosity bias, n-gram leakage), `evals/runners/run_ablation.py` (`verify-only`, `reference`, `command` modes with commit pinning & trace verification), `evals/runners/render_review.py` (HTML-escaped offline viewer), `scripts/_common.py` (repo-only helpers), `.skillbook-audit-ignore`, and 4 verifier-backed fixture tasks under `evals/tasks/`. Expanded `evals/trigger-cases.jsonl` to **113 queries covering 52/52 skills positively & negatively**, with zero-token `--runner lexical`, `--check-coverage`, and `--mode isolated` added to `scripts/trigger_eval.py`. Wired lexical coverage + verifier fixture checks into CI.
+- **Full verifier-task coverage (`11 → 21` tasks) & opt-in AST mutant smoke:**
+  - Added 10 deterministic verifier-backed tasks under `evals/tasks/` so **all 18/18 innovation skills** (+ 3 core skills) have broken-fail / golden-pass verification fixtures.
+  - Added opt-in `--mutant-smoke` (`--src`, `--allow-exec`, isolated temp copy) to `skills/engineering/behavioral-test-and-mutation-audit/scripts/audit_tests.py`.
+  - Updated `docs/roadmap/README.md` with exact execution status and commit trail (`a4f650b` → `f2c821d`).
 - **Repo cleanup, CI matrix check & Wave 2 verifier tasks (`7 → 11` tasks):**
   - Removed 19 untracked `.DS_Store`/`.pyc` files and 4 `__pycache__` directories; added `evals/review*.html` to `.gitignore`.
   - Documented `auditor_modes.targeted_cli` in `catalog.json` (separating repo-safe auto-scan auditors from targeted CLI engines).

@@ -1,0 +1,1 @@
+{"fields": [{"name": "flag", "type": "char"}, {"name": "val", "type": "uint64_t"}, {"name": "cnt", "type": "long"}]}

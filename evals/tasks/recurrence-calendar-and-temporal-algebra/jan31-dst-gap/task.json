@@ -1,0 +1,10 @@
+{
+  "id": "temporal-jan31-dst-gap",
+  "skill": "recurrence-calendar-and-temporal-algebra",
+  "prompt_file": "prompt.md",
+  "workspace_dir": "workspace",
+  "reference_dir": "reference",
+  "verifier": "verifier.py",
+  "read_only": false,
+  "timeout_s": 30
+}

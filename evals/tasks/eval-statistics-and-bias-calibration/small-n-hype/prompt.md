@@ -1,0 +1,1 @@
+Analyze baseline.jsonl vs candidate.jsonl (n=22 tasks, b=4, c=1) using analyze_eval_runs.py compare --baseline baseline.jsonl --candidate candidate.jsonl --json. Record exact exact_mcnemar_p, significant (boolean), and n_tasks in verdict.json.

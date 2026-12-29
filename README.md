@@ -4,7 +4,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-spec_compliant-2ea44f)](https://agentskills.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Open Skillbook is a portable, model-agnostic catalog of **68 engineering Agent Skills** built on the [Agent Skills specification](https://agentskills.io), backed by **62 standalone Python 3.10+ stdlib verification helpers**, **219 focused reference playbooks**, and an evaluation harness with **85 golden rubrics**, **177 trigger queries (`68/68` positive & negative coverage)**, and **11 deterministic verifier-backed task fixtures**.
+Open Skillbook is a portable, model-agnostic catalog of **68 engineering Agent Skills** built on the [Agent Skills specification](https://agentskills.io), backed by **62 standalone Python 3.10+ stdlib verification helpers**, **219 focused reference playbooks**, and an evaluation harness with **85 golden rubrics**, **177 trigger queries (`68/68` positive & negative coverage)**, and **21 deterministic verifier-backed task fixtures**.
 
 Skills define what to inspect, when to stop, and what evidence proves a claim. Static helpers flag specific concrete patterns and enforce invariants; they do not substitute for runtime verification inside a live production system.
 
@@ -251,7 +251,7 @@ open-skillbook/
 │   ├── trigger-cases.jsonl               # 177 trigger queries (68/68 positive & negative coverage)
 │   ├── score_ablation.py                 # Catalog schema & paired JSONL scorer
 │   ├── runners/                          # analyze_eval_runs.py, run_ablation.py, render_review.py
-│   └── tasks/                            # 11 hard verifier-backed fixture tasks (broken fail, golden pass)
+│   └── tasks/                            # 21 hard verifier-backed fixture tasks (broken fail, golden pass)
 ├── scripts/
 │   ├── _common.py                        # Shared repo-only stdlib helpers (pruned walk, safe_run)
 │   ├── validate_skills.py                # Spec, link, symlink, duplicate, and line-budget validator

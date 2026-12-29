@@ -1,0 +1,1 @@
+[{"Plan": {"Node Type": "Index Only Scan", "Relation Name": "orders", "Actual Total Time": 4.2, "Actual Loops": 1, "Plan Rows": 500, "Actual Rows": 480, "Heap Fetches": 0}}]

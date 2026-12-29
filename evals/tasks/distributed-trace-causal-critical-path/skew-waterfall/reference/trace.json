@@ -1,0 +1,1 @@
+{"spans": [{"span_id": "r", "parent_id": null, "service": "api", "operation": "checkout", "start_ms": 100, "end_ms": 300}, {"span_id": "c0", "parent_id": "r", "service": "auth", "operation": "verify", "start_ms": 105, "end_ms": 140}, {"span_id": "i0", "parent_id": "r", "service": "inv", "operation": "batch_get", "start_ms": 150, "end_ms": 220, "status": "OK"}]}

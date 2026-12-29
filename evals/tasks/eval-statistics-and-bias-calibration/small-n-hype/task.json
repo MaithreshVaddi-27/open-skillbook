@@ -1,0 +1,10 @@
+{
+  "id": "eval-stats-small-n-hype",
+  "skill": "eval-statistics-and-bias-calibration",
+  "prompt_file": "prompt.md",
+  "workspace_dir": "workspace",
+  "reference_dir": "reference",
+  "verifier": "verifier.py",
+  "read_only": false,
+  "timeout_s": 30
+}

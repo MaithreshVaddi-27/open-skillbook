@@ -1,0 +1,1 @@
+{"timezone": "America/New_York", "start_year": 2026, "start_month": 1, "anchor_day": 31, "hour": 2, "minute": 30, "months": 4, "anchor_mode": "anchored", "dst_policy": "shift-forward", "check_daily_dst": true}

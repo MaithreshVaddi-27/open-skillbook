@@ -1,0 +1,1 @@
+Fix graph.json by adding max_hops, timeouts, disjoint writes across parallel_groups, idempotency on side-effect retries, and keeping retry amplification <= 16. Verify exit 0 with audit_agent_graph.py.

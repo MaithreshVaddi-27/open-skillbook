@@ -116,6 +116,38 @@ class TestMonorepoPruningPerformance(unittest.TestCase):
 
 
 class TestHarnessMatrixRenderer(unittest.TestCase):
+    def test_audit_tests_mutant_smoke_requires_allow_exec_and_catches_survivor(self) -> None:
+        audit_tests = ROOT / "skills/engineering/behavioral-test-and-mutation-audit/scripts/audit_tests.py"
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "calc.py"
+            tst = Path(td) / "test_calc.py"
+            src.write_text("def is_adult(age):\n    return age >= 18\n", encoding="utf-8")
+            tst.write_text(
+                "import unittest\nfrom calc import is_adult\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_weak(self):\n"
+                "        self.assertTrue(is_adult(25))\n",
+                encoding="utf-8",
+            )
+            refused = _run([str(audit_tests), str(tst), "--mutant-smoke", "--src", str(src)])
+            self.assertEqual(refused.returncode, 2)
+
+            weak = _run([str(audit_tests), str(tst), "--mutant-smoke", "--src", str(src), "--allow-exec", "--json"])
+            self.assertEqual(weak.returncode, 1)
+            self.assertEqual(json.loads(weak.stdout)["summary"]["survived"], 1)
+
+            tst.write_text(
+                "import unittest\nfrom calc import is_adult\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_boundary(self):\n"
+                "        self.assertTrue(is_adult(18))\n"
+                "        self.assertFalse(is_adult(17))\n",
+                encoding="utf-8",
+            )
+            strong = _run([str(audit_tests), str(tst), "--mutant-smoke", "--src", str(src), "--allow-exec", "--json"])
+            self.assertEqual(strong.returncode, 0, strong.stderr)
+            self.assertEqual(json.loads(strong.stdout)["summary"]["killed"], 1)
+
     def test_rejects_unpinned_live_claim_and_accepts_pinned(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             rdir = Path(td)
