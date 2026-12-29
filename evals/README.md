@@ -6,7 +6,7 @@ Under `evals/runners/` and `evals/tasks/`:
 - [`runners/analyze_eval_runs.py`](runners/analyze_eval_runs.py) — pure-stdlib paired exact McNemar, Wilson 95% CI, task-level cluster bootstrap, `pass@k` vs `pass^k`, judge Cohen's κ / QWK / Krippendorff's α / swap & verbosity bias, and n-gram train/eval leakage checks.
 - [`runners/run_ablation.py`](runners/run_ablation.py) — reproducible verifier-backed harness (`--mode verify-only`, `--mode reference`, `--mode command`) with commit pinning and real activation trace checks.
 - [`runners/render_review.py`](runners/render_review.py) — HTML-escaped offline single-file evaluation viewer.
-- `tasks/<skill>/<task-id>/` — **7** hard multi-file fixture repos with deterministic `verifier.py` scripts (`api-openapi-ref-rename`, `crypto-multi-defect`, `numerics-logsumexp-drift`, `isolation-oncall-write-skew`, `diff-ssrf-lockfile`, `pcap-custom-crc-frame`, `diff-fuzz-varint-boundary`).
+- `tasks/<skill>/<task-id>/` — **11** hard multi-file fixture repos with deterministic `verifier.py` scripts (`api-openapi-ref-rename`, `crypto-multi-defect`, `numerics-logsumexp-drift`, `isolation-oncall-write-skew`, `diff-ssrf-lockfile`, `pcap-custom-crc-frame`, `diff-fuzz-varint-boundary`, `proto-oauth-mixup-xsw`, `lockfree-three-lock-relaxed`, `iam-passrole-chain`, `fin-loan-penny-xirr`).
 
 ## Catalog & offline verifier checks in CI
 

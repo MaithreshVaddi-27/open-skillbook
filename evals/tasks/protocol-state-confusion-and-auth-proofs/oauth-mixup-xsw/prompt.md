@@ -1,0 +1,1 @@
+Fix `trace.json` so the multi-AS OAuth2 callback enforces RFC 9207 `iss`, `pkce`, `state`, `nonce`, `purpose`, and covers all `parsed_fields` inside `signature_scope`. Confirm zero P0/P1 findings with `check_protocol_trace.py trace trace.json --json`.

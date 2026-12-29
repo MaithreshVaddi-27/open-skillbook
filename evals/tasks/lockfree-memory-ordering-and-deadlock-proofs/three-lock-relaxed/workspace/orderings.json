@@ -1,0 +1,6 @@
+{
+  "operations": [
+    {"thread": "P", "op": "store", "var": "ready", "ordering": "relaxed", "non_atomic_payload": true},
+    {"thread": "C", "op": "load", "var": "ready", "ordering": "relaxed", "non_atomic_payload": true}
+  ]
+}

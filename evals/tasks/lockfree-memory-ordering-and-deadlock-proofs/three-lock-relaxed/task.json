@@ -1,0 +1,10 @@
+{
+  "id": "lockfree-three-lock-relaxed",
+  "skill": "lockfree-memory-ordering-and-deadlock-proofs",
+  "prompt_file": "prompt.md",
+  "workspace_dir": "workspace",
+  "reference_dir": "reference",
+  "verifier": "verifier.py",
+  "read_only": false,
+  "timeout_s": 30
+}

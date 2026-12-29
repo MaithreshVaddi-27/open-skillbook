@@ -59,6 +59,9 @@ jobs:
       - name: Generated manifests are in sync
         run: python scripts/generate_manifests.py --check
 
+      - name: Verify evidence-gated harness matrix claims
+        run: python scripts/render_harness_matrix.py --check
+
       - name: Installer discovery smoke (Linux only, pinned CLI)
         if: runner.os == 'Linux'
         run: |

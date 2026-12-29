@@ -1,0 +1,1 @@
+Break the deadlock cycle in `locks.json` so lock acquisition forms a strict DAG, and upgrade `orderings.json` from `relaxed` to safe `release`/`acquire` pairing. Verify both exit `0` under `check_lock_graph.py`.

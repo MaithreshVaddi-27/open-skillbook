@@ -1,0 +1,1 @@
+Eliminate the 2-hop AWS IAM `iam:PassRole` + `lambda:CreateFunction` privilege escalation and wildcard `Principal: "*"` trust policy in `policy.json`. Verify zero P0/P1 findings with `trace_rbac_escalation.py iam policy.json --json`.

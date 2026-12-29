@@ -1,0 +1,7 @@
+{
+  "principal": "10000.00",
+  "apr": "0.06",
+  "periods": 12,
+  "schedule_principal_sum": "10000.00",
+  "allocation_parts": ["33.34", "33.33", "33.33"]
+}

@@ -1,0 +1,1 @@
+Reconcile `loan.json` so `schedule_principal_sum` equals `principal` exactly (`0.00` residual), and record the exact Hamilton 3-way split of `100.00` (`allocation_parts`) in `loan.json`. Confirm zero P0/P1 findings with `audit_financial_math.py amortize loan.json --json`.

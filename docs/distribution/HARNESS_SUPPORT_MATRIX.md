@@ -54,7 +54,7 @@ intersection. Consequences:
   packaged as a plugin; this repo currently distributes via `npx skills`
   folder installs. No Codex plugin package is published — do not claim one.
 - **skills.sh / `npx skills` registry:** discovery smoke (`add . --list` →
-  "Found 68 skills") runs in CI on Linux (updated from 50 in v1.8.0; live re-run pending push). Live listing exists at
+  "Found 68 skills") runs in CI on Linux (verified green on `52492430419` @ 55 skills and `52493488341` @ 59 skills; 68-skill run queued). Live listing exists at
   `skills.sh/MaithreshVaddi-27/open-skillbook` but was **stale** at last check
   (52 skills incl. 3 retired, missing `skill-authoring`; see `R10`).
 

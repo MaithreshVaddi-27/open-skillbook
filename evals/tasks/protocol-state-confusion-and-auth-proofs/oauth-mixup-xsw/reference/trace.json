@@ -1,0 +1,24 @@
+{
+  "protocol": "oauth2",
+  "multi_as": true,
+  "messages": [
+    {
+      "step": 1,
+      "sender": "as",
+      "receiver": "client",
+      "kind": "auth_callback",
+      "state_changing": true,
+      "fields": {
+        "code": "c1",
+        "iss": "https://as.example",
+        "pkce": true,
+        "state": "s1",
+        "nonce": "n1",
+        "aud": "client-1",
+        "purpose": "login"
+      },
+      "parsed_fields": ["code", "role"],
+      "signature_scope": ["code", "role"]
+    }
+  ]
+}

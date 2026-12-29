@@ -105,5 +105,32 @@
         "zero-slop"
       ]
     }
+  },
+  "auditor_modes": {
+    "auto_scan_note": "30 repo-safe static auditors are registered in scripts/audit_project.py and run automatically against matching files.",
+    "targeted_cli": [
+      "skills/backend/distributed-trace-causal-critical-path/scripts/analyze_otel_traces.py",
+      "skills/backend/financial-model-and-amortization-auditor/scripts/audit_financial_math.py",
+      "skills/backend/isolation-and-interleaving-model-checker/scripts/model_check_interleavings.py",
+      "skills/backend/sql-planner-dialect-and-cost-forensics/scripts/analyze_explain_plan.py",
+      "skills/engineering/binary-protocol-and-pcap-forensics/scripts/inspect_wire_capture.py",
+      "skills/engineering/build-hermeticity-and-reproducibility-forensics/scripts/diff_build_artifacts.py",
+      "skills/engineering/differential-fuzzing-and-metamorphic-testing/scripts/run_metamorphic_diff.py",
+      "skills/engineering/legacy-binary-and-abi-compat-audit/scripts/audit_abi_layout.py",
+      "skills/engineering/lockfree-memory-ordering-and-deadlock-proofs/scripts/check_lock_graph.py",
+      "skills/engineering/ml-training-dynamics-and-silent-divergence/scripts/audit_training_logs.py",
+      "skills/engineering/profiling-and-benchmark-rigor/scripts/compare_benchmarks.py",
+      "skills/engineering/recurrence-calendar-and-temporal-algebra/scripts/verify_temporal_rules.py",
+      "skills/engineering/scientific-solver-verification-and-uq/scripts/verify_convergence.py",
+      "skills/rag/eval-statistics-and-bias-calibration/scripts/analyze_eval_runs.py",
+      "skills/rag/llm-eval-and-structured-outputs/scripts/check_eval_suite.py",
+      "skills/rag/multi-agent-orchestration-and-failure-modes/scripts/audit_agent_graph.py",
+      "skills/rag/rag-and-retrieval-architect/scripts/eval_retrieval.py",
+      "skills/security/differential-security-and-supply-chain-forensics/scripts/audit_diff_and_supply_chain.py",
+      "skills/security/k8s-rbac-graph-and-cloud-blast-radius/scripts/trace_rbac_escalation.py",
+      "skills/security/protocol-state-confusion-and-auth-proofs/scripts/check_protocol_trace.py",
+      "skills/security/unicode-bidi-normalization-and-parser-differentials/scripts/audit_unicode_and_json_diffs.py",
+      "skills/web/website-launch-readiness/scripts/preflight_probe.py"
+    ]
   }
 }

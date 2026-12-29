@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ScopedTrust",
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::111122223333:role/ci-runner"},
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::111122223333:role/deploy-readonly",
+      "Condition": {"StringEquals": {"aws:SourceAccount": "111122223333"}}
+    },
+    {
+      "Sid": "ReadLambda",
+      "Effect": "Allow",
+      "Action": "lambda:GetFunction",
+      "Resource": "arn:aws:lambda:us-east-1:111122223333:function:app-*"
+    }
+  ]
+}

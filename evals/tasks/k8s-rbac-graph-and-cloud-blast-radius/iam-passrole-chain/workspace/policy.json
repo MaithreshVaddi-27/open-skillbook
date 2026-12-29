@@ -1,0 +1,8 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "WildTrust", "Effect": "Allow", "Principal": "*", "Action": "sts:AssumeRole", "Resource": "*"},
+    {"Sid": "Pass", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "*"},
+    {"Sid": "Deploy", "Effect": "Allow", "Action": "lambda:CreateFunction", "Resource": "*"}
+  ]
+}

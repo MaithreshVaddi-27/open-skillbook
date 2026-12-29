@@ -17,3 +17,4 @@ venv/
 *.log
 launch-report*.html
 launch-report*.json
+evals/review*.html
